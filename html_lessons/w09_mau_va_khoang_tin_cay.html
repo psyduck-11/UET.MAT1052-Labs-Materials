@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 09: Từ Mẫu đến Tổng thể &amp; Khoảng tin cậy — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W09">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 09 · Từ Mẫu đến Tổng thể &amp; Khoảng tin cậy</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 09</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Chệch (Bias) vs Phương sai</a></li>
+        <li><a href="#s2">2. Phân phối mẫu &amp; FPC</a></li>
+        <li><a href="#s3">3. 100 Khoảng tin cậy 95%</a></li>
+        <li><a href="#s4">4. Khoảng z vs Student t</a></li>
+        <li><a href="#s5">5. Wald vs Wilson &amp; Cỡ mẫu</a></li>
+        <li><a href="#s6">6. Luyện tập PS09 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 09</span>
+          <span id="toc-progress-text">0 / 11 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 09 · Khối 3: Suy diễn Thống kê</span>
+        <h1>Từ Mẫu đến Tổng thể &amp; Khoảng tin cậy</h1>
+        <p class="hero-lead">
+          Học cách đi ngược từ một mẫu quan sát để suy luận về tham số tổng thể chưa biết: phân biệt Chệch và Phương sai, hiểu đúng bản chất tần suất của Khoảng tin cậy 95%, chọn giữa $z$ và $t_{n-1}$, giữa Wald và Wilson, và quy hoạch cỡ mẫu $n$.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W9 + PS09 + MAT1052</span>
+          <span class="meta-chip">🧪 5 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 5 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Bản đồ Tổng quát hóa, Chệch (Bias) vs Phương sai &amp; 3 Tiêu chí</h2>
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/01_stat20_generalization_map.jpg" alt="Bản đồ tổng quát hóa từ mẫu đến tổng thể">
+          <figcaption>Quá trình suy diễn thống kê: từ <strong>mẫu</strong> (quan sát được $\bar{x}, \hat{p}, s$) khái quát hóa lên <strong>tổng thể</strong> (tham số cố định nhưng chưa biết $\mu, p, \sigma$). (Nguồn: <code>figures/01_stat20_generalization_map.jpg</code>)</figcaption>
+        </figure>
+
+        <p>Một ước lượng $\hat{\theta}$ tốt được đánh giá qua 3 tiêu chí: (1) <strong>Không chệch</strong>: $E(\hat{\theta}) = \theta$, (2) <strong>Hiệu quả</strong>: phương sai $\mathrm{Var}(\hat{\theta})$ nhỏ nhất trong nhóm ước lượng không chệch, và (3) <strong>Vững</strong>: sai số toàn phương trung bình $\mathrm{MSE}(\hat{\theta}) = \mathrm{Bias}^2 + \mathrm{Var} \to 0$ khi $n \to \infty$.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Bia bắn Chệch (Bias) vs Phương sai (Variance)</span>
+            <button class="btn btn-sm btn-primary" id="bv-shoot">Bắn lại 25 phát</button>
+          </div>
+          <div class="lab-controls" id="bv-modes">
+            <button class="btn btn-sm btn-active" data-mode="ll">Bias thấp · Var thấp (Lý tưởng)</button>
+            <button class="btn btn-sm" data-mode="lh">Bias thấp · Var cao (Ồn ào)</button>
+            <button class="btn btn-sm" data-mode="hl">Bias cao · Var thấp (Lệch có hệ thống)</button>
+            <button class="btn btn-sm" data-mode="hh">Bias cao · Var cao (Tệ nhất)</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-bias-var" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Bias²</div><div class="stat-value" id="bv-bias2">—</div></div>
+            <div class="stat-box"><div class="stat-label">Variance</div><div class="stat-value" id="bv-var">—</div></div>
+            <div class="stat-box"><div class="stat-label">MSE = Bias² + Var</div><div class="stat-value" id="bv-mse" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Đánh giá</div><div class="stat-value" id="bv-verdict" style="font-size:0.9rem;">—</div></div>
+          </div>
+          <p class="lab-caption">Tâm bia vàng là tham số thật $\theta$. Chấm xanh là các ước lượng $\hat{\theta}$ từ 25 mẫu ngẫu nhiên; chữ thập cam là vị trí trung bình $E(\hat{\theta})$.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w09-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Nếu một ước lượng $\hat{\theta}$ có <strong>Bias cao nhưng Variance rất thấp</strong>, việc tăng cỡ mẫu $n$ lên gấp 100 lần (giữ nguyên cách lấy mẫu lỗi) sẽ:</div>
+          <div class="qc-options">
+            <button class="qc-opt">Làm tâm các phát bắn tự động dịch chuyển về đúng tâm bia $\theta$.</button>
+            <button class="qc-opt">Chỉ gom các phát bắn chụm chặt hơn quanh một điểm <em>vẫn bị lệch</em> khỏi $\theta$.</button>
+            <button class="qc-opt">Làm tăng gấp đôi phương sai ước lượng.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Tăng cỡ mẫu $n$ giúp giảm phương sai (độ phân tán), nhưng <strong>không thể sửa được chệch chọn mẫu</strong> hay chệch hệ thống.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Phân phối mẫu &amp; Hệ số hiệu chỉnh tổng thể hữu hạn (FPC)</h2>
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W9_book_00.jpg" alt="Minh họa từ tổng thể đến phân phối mẫu">
+          <figcaption>Mỗi mẫu ngẫu nhiên khác nhau cho một ước lượng điểm khác nhau. Tập hợp mọi ước lượng đó tạo nên <strong>phân phối mẫu</strong> có độ lệch chuẩn gọi là Sai số chuẩn (SE). (Nguồn: <code>figures/W9_book_00.jpg</code>)</figcaption>
+        </figure>
+
+        <p>Khi rút mẫu cỡ $n$ <strong>không hoàn lại</strong> từ một tổng thể hữu hạn cỡ $N$, phương sai trung bình mẫu nhỏ hơn trường hợp độc lập (hoặc có hoàn lại) bởi hệ số hiệu chỉnh tổng thể hữu hạn <strong>FPC</strong>:</p>
+        <p style="text-align:center;">$$\mathrm{SE}_{\text{FPC}}(\bar{X}) = \frac{\sigma}{\sqrt{n}} \cdot \sqrt{\frac{N - n}{N - 1}}$$</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Ảnh hưởng của Hệ số hiệu chỉnh FPC</span>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>Tổng thể $N = $ <strong id="fpc-N-val">200</strong></span>
+              <input type="range" id="fpc-N" min="50" max="1000" step="10" value="200">
+            </label>
+            <label class="slider-group">
+              <span>Cỡ mẫu $n = $ <strong id="fpc-n-val">60</strong></span>
+              <input type="range" id="fpc-n" min="5" max="190" step="5" value="60">
+            </label>
+            <label class="slider-group">
+              <span>$\sigma = $ <strong id="fpc-s-val">20</strong></span>
+              <input type="range" id="fpc-s" min="5" max="50" step="1" value="20">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-fpc" width="760" height="235"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Tỉ lệ lấy mẫu $n/N$</div><div class="stat-value" id="fpc-ratio">—</div></div>
+            <div class="stat-box"><div class="stat-label">Hệ số FPC</div><div class="stat-value" id="fpc-factor" style="color:var(--accent);">—</div></div>
+            <div class="stat-box"><div class="stat-label">SE không FPC</div><div class="stat-value" id="fpc-se0">—</div></div>
+            <div class="stat-box"><div class="stat-label">SE có FPC</div><div class="stat-value" id="fpc-se1" style="color:var(--accent-3);">—</div></div>
+          </div>
+          <p class="lab-caption">Đường cam nét đứt: phân phối mẫu không FPC ($\sigma/\sqrt{n}$). Đường xanh đặc: phân phối mẫu có FPC. Khi $n/N \le 10\%$, $\text{FPC} \ge 0{,}95$ nên thường bỏ qua.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w09-q2" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Khi $n = N$ (khảo sát toàn bộ tổng thể — tổng điều tra 100%), sai số chuẩn $\mathrm{SE}_{\text{FPC}}$ bằng bao nhiêu?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Bằng đúng $0$, vì đã biết hết mọi phần tử trong tổng thể nên không còn sai số lấy mẫu.</button>
+            <button class="qc-opt">Bằng $\sigma / \sqrt{N}$.</button>
+            <button class="qc-opt">Tiến tới vô cùng.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Khi $n = N$, tử số $\sqrt{N - n} = 0$ khiến $\mathrm{SE}_{\text{FPC}} = 0$ — phản ánh đúng trực giác thống kê tổng điều tra.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Ý nghĩa thật sự của 100 Khoảng tin cậy 95%</h2>
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W9_book_02.png" alt="Minh họa nhiều khoảng tin cậy lặp lại quanh tham số thật">
+          <figcaption>Tham số tổng thể $\mu$ là <strong>cố định</strong>; chính các <em>khoảng tin cậy</em> mới thay đổi ngẫu nhiên từ mẫu này sang mẫu khác. (Nguồn: <code>figures/W9_book_02.png</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Mô phỏng 100 Khoảng tin cậy</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div class="btn-group" id="ci-levels">
+                <button class="btn btn-sm" data-cl="0.90">90%</button>
+                <button class="btn btn-sm btn-active" data-cl="0.95">95%</button>
+                <button class="btn btn-sm" data-cl="0.99">99%</button>
+              </div>
+              <button class="btn btn-sm btn-primary" id="ci-rerun">Lấy 100 mẫu mới</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-100ci" width="760" height="310"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Mức tin cậy đặt trước</div><div class="stat-value" id="ci-stat-cl">95%</div></div>
+            <div class="stat-box"><div class="stat-label">Số khoảng phủ $\mu$ (xanh)</div><div class="stat-value" id="ci-stat-hit" style="color:var(--accent-3);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Số khoảng trượt $\mu$ (đỏ)</div><div class="stat-value" id="ci-stat-miss" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Giá trị tới hạn $z^*$</div><div class="stat-value" id="ci-stat-z">1,960</div></div>
+          </div>
+          <p class="lab-caption">Mỗi hàng ngang là 1 khoảng tin cậy tính từ 1 mẫu $n=25$ rút từ $\mathcal{N}(\mu=100, \sigma=15)$. Đường thẳng đứng là $\mu = 100$ cố định.</p>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển (PS09 Bài 3)</div>
+          <strong>TUYỆT ĐỐI KHÔNG nói:</strong> “Có xác suất 95% để $\mu$ rơi vào khoảng $(128, 147)$ này.” Vì sau khi tính ra số cụ thể, $\mu$ là hằng số — nó hoặc nằm trong khoảng đó (100%) hoặc không (0%). Cách nói đúng: <em>“Quy trình tạo khoảng tin cậy này có độ tin cậy 95%: nếu lặp lại việc lấy mẫu nhiều lần, khoảng 95% số khoảng thu được sẽ phủ giá trị thật $\mu$.”</em>
+        </div>
+
+        <div class="quick-check" data-qid="w09-q3" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Cùng từ một mẫu dữ liệu, so sánh Khoảng tin cậy <strong>99%</strong> và Khoảng tin cậy <strong>95%</strong> cho $\mu$:</div>
+          <div class="qc-options">
+            <button class="qc-opt">KTC 99% hẹp hơn vì ta “chắc chắn” hơn.</button>
+            <button class="qc-opt">Hai khoảng có cùng độ rộng, chỉ khác cách viết lời kết luận.</button>
+            <button class="qc-opt">KTC 99% rộng hơn vì hệ số tới hạn $z^*_{0{,}995} = 2{,}576 &gt; z^*_{0{,}975} = 1{,}960$.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Để tăng độ tin cậy bao phủ (chấp nhận rủi ro trượt nhỏ hơn từ 5% xuống 1%), khoảng tin cậy bắt buộc phải nới rộng hơn.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>So sánh Khoảng $z$ vs Student $t_{n-1}$</h2>
+        </div>
+
+        <div class="anatomy-box" id="anat-ci">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác — KTC Student t cho $\mu$ (chưa biết $\sigma$)
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="xbar" data-label="x̄ (ước lượng điểm)" data-meaning="Trung bình mẫu — luôn nằm chính giữa khoảng tin cậy đối xứng.">$\bar{x}$</span>
+            <span class="anat-op">±</span>
+            <span class="anat-term" data-key="tstar" data-color="purple" data-label="t*_{α/2, n−1}" data-meaning="Giá trị tới hạn của phân phối Student t với bậc tự do df = n − 1. Luôn lớn hơn z* để bù cho bất định khi ước lượng σ bằng s.">$t^*_{\alpha/2,\,n-1}$</span>
+            <span class="anat-op">·</span>
+            <span class="anat-term" data-key="se" data-color="orange" data-label="s / √n (sai số chuẩn SE)" data-meaning="Độ lệch chuẩn mẫu chia căn bậc hai cỡ mẫu. Muốn SE giảm một nửa phải tăng n gấp 4 lần.">$\frac{s}{\sqrt{n}}$</span>
+          </div>
+          <div class="anat-explain">Biên sai số $\mathrm{ME} = t^*_{\alpha/2,\,n-1}\cdot \frac{s}{\sqrt{n}}$ quyết định nửa độ rộng của khoảng tin cậy.</div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> So sánh mật độ &amp; ngưỡng tới hạn $z^*$ vs $t^*_{n-1}$</span>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>Cỡ mẫu $n = $ <strong id="zt-n-val">6</strong> ($\mathrm{df} = $ <strong id="zt-df-val">5</strong>)</span>
+              <input type="range" id="zt-n" min="3" max="80" value="6">
+            </label>
+            <div class="btn-group" id="zt-cl">
+              <button class="btn btn-sm" data-cl="0.90">90%</button>
+              <button class="btn btn-sm btn-active" data-cl="0.95">95%</button>
+              <button class="btn btn-sm" data-cl="0.99">99%</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-zt" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$z^*$ (Chuẩn tắc)</div><div class="stat-value" id="zt-zstar" style="color:var(--accent);">1,960</div></div>
+            <div class="stat-box"><div class="stat-label">$t^*_{n-1}$ (Student t)</div><div class="stat-value" id="zt-tstar" style="color:var(--accent-2);">2,571</div></div>
+            <div class="stat-box"><div class="stat-label">Độ rộng $t$ / $z$</div><div class="stat-value" id="zt-ratio">1,31×</div></div>
+            <div class="stat-box"><div class="stat-label">Chênh lệch</div><div class="stat-value" id="zt-diff">+31,2%</div></div>
+          </div>
+          <p class="lab-caption">Đường xanh nét đứt: $\mathcal{N}(0,1)$. Đường cam đặc: $t_{n-1}$ có <strong>đuôi dày hơn</strong> khi $n$ nhỏ. Kéo $n$ lên $40\text{–}80$ để thấy hai đường gần như chập làm một.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w09-q4" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Tại sao khi chưa biết $\sigma$ và thay bằng $s$ với $n=10$, ta phải dùng phân phối $t_9$ thay vì chuẩn tắc $z$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Vì $s$ cũng là một biến ngẫu nhiên có sai số, làm tỉ số $T = \frac{\bar{X}-\mu}{s/\sqrt{n}}$ có đuôi dày hơn chuẩn.</button>
+            <button class="qc-opt">Vì phân phối $t_9$ không đối xứng quanh 0.</button>
+            <button class="qc-opt">Vì $t_9$ làm khoảng tin cậy hẹp hơn để dễ kết luận hơn.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Thay $\sigma$ cố định bằng $s$ ngẫu nhiên làm tăng thêm bất định ở mẫu số, sinh ra phân phối $t_{n-1}$ đối xứng nhưng đuôi dày hơn $\mathcal{N}(0,1)$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>KTC tỉ lệ Wald vs Wilson &amp; Quy hoạch cỡ mẫu ($n \propto 1/E^2$)</h2>
+        </div>
+
+        <p>Khi ước lượng tỉ lệ $p$, khoảng <strong>Wald</strong> ($\hat{p} \pm z^*\sqrt{\hat{p}(1-\hat{p})/n}$) rất gọn nhưng hoạt động kém khi $p$ gần 0 hoặc 1 (điều kiện $n\hat{p} \ge 10$ và $n(1-\hat{p}) \ge 10$ không đạt). Lúc đó khoảng <strong>Wilson</strong> cho độ bao phủ chính xác hơn và không bao giờ vượt khỏi $[0, 1]$.</p>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Vì sao giảm biên $E$ đi nửa phải tăng $n$ gấp 4 lần?</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1:</strong> Đặt yêu cầu biên sai số tối đa $E$: $z^*\sqrt{\frac{p_0(1-p_0)}{n}} \le E$.
+            </div>
+            <div class="step-content">
+              <strong>Bước 2:</strong> Bình phương hai vế và cô lập $n$:
+              $$n \ge \frac{(z^*)^2\, p_0(1-p_0)}{E^2}$$
+            </div>
+            <div class="step-content">
+              <strong>Bước 3:</strong> Khi chưa biết trước $p_0$, chọn $p_0 = 0{,}5$ để tối đa hóa $p_0(1-p_0) = 0{,}25$ (phương án bảo thủ nhất).
+            </div>
+            <div class="step-content">
+              <strong>Bước 4 (Quy tắc $4n$ &amp; Làm tròn lên):</strong> Thay $E \to E/2$ làm mẫu số giảm 4 lần $\Rightarrow n$ tăng <strong>4 lần</strong>. Luôn <strong>làm tròn lên</strong> ($\lceil \cdot \rceil$) để không vượt quá $E$.
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> So sánh KTC Wald vs Wilson &amp; Tính cỡ mẫu</span>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>$n = $ <strong id="ww-n-val">20</strong></span>
+              <input type="range" id="ww-n" min="10" max="150" step="5" value="20">
+            </label>
+            <label class="slider-group">
+              <span>Số thành công $x = $ <strong id="ww-x-val">2</strong></span>
+              <input type="range" id="ww-x" min="0" max="20" value="2">
+            </label>
+            <label class="slider-group">
+              <span>Biên mong muốn $E = $ <strong id="ww-e-val">0,05</strong></span>
+              <input type="range" id="ww-e" min="0.01" max="0.15" step="0.01" value="0.05">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-wald-wilson" width="760" height="240"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">KTC 95% Wald</div><div class="stat-value" id="ww-wald" style="font-size:0.86rem;color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">KTC 95% Wilson</div><div class="stat-value" id="ww-wilson" style="font-size:0.86rem;color:var(--accent-3);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Cỡ mẫu $n$ ($p_0=0{,}5$)</div><div class="stat-value" id="ww-n05">—</div></div>
+            <div class="stat-box"><div class="stat-label">Nếu giảm $E \to E/2$</div><div class="stat-value" id="ww-n4" style="color:var(--accent);">—</div></div>
+          </div>
+          <p class="lab-caption">Khi $x=0$ hoặc $x$ rất nhỏ, khoảng Wald thậm chí thò ra dưới $0\%$ hoặc sập về $[0, 0]$, còn Wilson luôn nằm gọn trong $[0, 1]$ và an toàn hơn.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w09-q5" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Một khảo sát cần $n = 385$ người để đạt biên sai số $E = 5\%$ ở mức tin cậy 95%. Nếu muốn thu hẹp biên sai số xuống còn $E = 2{,}5\%$ (giảm một nửa), ta cần khoảng bao nhiêu người?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$n \approx 770$ (gấp 2 lần).</button>
+            <button class="qc-opt">$n \approx 1537$ (gấp 4 lần).</button>
+            <button class="qc-opt">$n \approx 578$ (gấp 1,5 lần).</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Vì $n \propto 1/E^2$, giảm biên sai số đi một nửa đòi hỏi tăng cỡ mẫu lên gấp $2^2 = 4$ lần!</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6: PS09 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Luyện tập Problem Set 09 (6 bài tự chấm)</h2>
+        </div>
+
+        <!-- Problem 1: PS09 Bai 1e -->
+        <article class="problem-card" data-pid="w09-p1" data-answer="0.0229" data-tol="0.001" data-is-prob="false" data-display-ans="0,0229">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS09 Bài 1e (Sai số chuẩn tỉ lệ)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Kiểm tra ngẫu nhiên $n = 212$ vi mạch phát hiện $27$ vi mạch lỗi ($\hat{p} = 27/212 \approx 0{,}1274$). Tính sai số chuẩn ước lượng $\mathrm{SE}(\hat{p})$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.0229">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Thay ước lượng điểm $\hat{p}$ vào công thức độ lệch chuẩn của tỉ lệ mẫu.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\mathrm{SE}(\hat{p}) = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\mathrm{SE} = \sqrt{\frac{0{,}1274 \times 0{,}8726}{212}} \approx \mathbf{0{,}0229}$.</div>
+        </article>
+
+        <!-- Problem 2: PS09 Bai 4b -->
+        <article class="problem-card" data-pid="w09-p2" data-answer="0.01018" data-tol="0.0008" data-is-prob="false" data-display-ans="0,0102">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS09 Bài 4b (SE khách đăng ký)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trong $n = 752$ khách truy cập lần đầu vào giao diện mới, có $x = 64$ người đăng ký ($\hat{p} \approx 0{,}0851$). Tính $\mathrm{SE}(\hat{p})$ (làm tròn 4 chữ số thập phân).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.0102">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Kiểm tra điều kiện $n\hat{p}=64\ge 10$, sau đó áp dụng công thức SE cho tỉ lệ.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\mathrm{SE} = \sqrt{\frac{0{,}0851(1-0{,}0851)}{752}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\mathrm{SE} \approx \mathbf{0{,}0102}$ ($0{,}01018$).</div>
+        </article>
+
+        <!-- Problem 3: PS09 Bai 5c -->
+        <article class="problem-card" data-pid="w09-p3" data-answer="55" data-tol="0.5" data-is-prob="false" data-display-ans="55">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS09 Bài 5c (Chọn cỡ mẫu)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Độ rỗng heli của vỉa than có $\sigma = 0{,}75$ đã biết. Muốn khoảng tin cậy 95% ($z^* = 1{,}96$) có <strong>tổng độ rộng bằng $0{,}40$</strong> (tức biên sai số $E = 0{,}20$), cần cỡ mẫu tối thiểu $n$ bằng bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 55">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Cẩn thận: độ rộng là $2E$, nên $E = 0{,}40 / 2 = 0{,}20$. Nhớ làm tròn LÊN!</div>
+          <div class="hint-panel tier-2" data-tier="2">$n = \lceil (z^*\sigma / E)^2 \rceil = \lceil (1{,}96 \times 0{,}75 / 0{,}20)^2 \rceil$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$(7{,}35)^2 = 54{,}0225 \Rightarrow$ làm tròn lên được $n = \mathbf{55}$.</div>
+        </article>
+
+        <!-- Problem 4: PS09 Bai 7 -->
+        <article class="problem-card" data-pid="w09-p4" data-answer="385" data-tol="0.5" data-is-prob="false" data-display-ans="385">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS09 Bài 7 (Cỡ mẫu khảo sát)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Khảo sát tiền tiết kiệm bảo hiểm ô tô giả định $\sigma = 100$ USD. Muốn biên sai số không vượt quá $E = 10$ USD ở mức tin cậy 95% ($z^* = 1{,}96$), cần thu thập tối thiểu bao nhiêu người?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 385">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Áp dụng công thức cỡ mẫu với $z^* = 1{,}96$, $\sigma = 100$, $E = 10$ và làm tròn lên.</div>
+          <div class="hint-panel tier-2" data-tier="2">$n = \lceil (1{,}96 \times 100 / 10)^2 \rceil = \lceil 19{,}6^2 \rceil$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$19{,}6^2 = 384{,}16 \Rightarrow n = \mathbf{385}$ người.</div>
+        </article>
+
+        <!-- Problem 5: PS09 Bai 9 -->
+        <article class="problem-card" data-pid="w09-p5" data-answer="3" data-tol="0.05" data-is-prob="false" data-display-ans="3,000">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS09 Bài 9 (Truy ngược $s$ từ KTC $t$)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Biết khoảng tin cậy 95% Student-$t$ cho trung bình $\mu$ từ mẫu $n = 36$ là $(18{,}985;\; 21{,}015)$, với $t^*_{35;\,0{,}975} = 2{,}0301$. Hãy truy ngược độ lệch chuẩn mẫu $s$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 3 hoặc 3.0">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tính biên sai số $E$ bằng nửa độ rộng khoảng trước, rồi suy ra $s$ từ công thức $E = t^*\cdot s/\sqrt{n}$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$E = \frac{21{,}015 - 18{,}985}{2} = 1{,}015$; $s = \frac{E\sqrt{n}}{t^*_{35}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$s = \frac{1{,}015 \times 6}{2{,}0301} \approx \mathbf{3{,}000}$.</div>
+        </article>
+
+        <!-- Problem 6: PS09 Bai 15a -->
+        <article class="problem-card" data-pid="w09-p6" data-answer="0.2869" data-tol="0.002" data-is-prob="false" data-display-ans="0,2869 MPa">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS09 Bài 15a (SE trung bình mẫu)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Đo độ bền gãy của $n = 169$ mẫu gốm cho $\bar{x} = 89{,}10$ MPa và $s = 3{,}73$ MPa. Tính sai số chuẩn $\mathrm{SE}(\bar{x})$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.2869">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Lưu ý $\sqrt{169} = 13$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\mathrm{SE} = s / \sqrt{n} = 3{,}73 / 13$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\mathrm{SE} = \frac{3{,}73}{13} \approx \mathbf{0{,}2869}$ MPa.</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w07_ky_vong_clt.html">← Trước: Tuần 07 — Kỳ vọng, Phương sai &amp; CLT</a></div>
+        <div><a href="w10_bootstrap_va_kiem_dinh.html">Tiếp theo: Tuần 10 — Bootstrap &amp; Mở đầu Kiểm định →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      function zStarFor(cl) {
+        if (cl === 0.90) return 1.6449;
+        if (cl === 0.99) return 2.5758;
+        return 1.96;
+      }
+
+      // Numerical Student-t critical value via bisection on Simpson integration of tPDF
+      function tCDF(t, df) {
+        if (t === 0) return 0.5;
+        if (df === 1) return 0.5 + Math.atan(t) / Math.PI;
+        const absT = Math.abs(t);
+        const steps = Math.max(120, Math.min(800, Math.ceil(absT * 24) * 2));
+        const h = absT / steps;
+        let sum = X.tPDF(0, df) + X.tPDF(absT, df);
+        for (let i = 1; i < steps; i++) {
+          sum += (i % 2 === 0 ? 2 : 4) * X.tPDF(i * h, df);
+        }
+        const area = (h / 3) * sum;
+        return t > 0 ? Math.min(1, 0.5 + area) : Math.max(0, 0.5 - area);
+      }
+      function tStarFor(cl, df) {
+        if (df === 1) return Math.tan(Math.PI * cl / 2);
+        const target = (1 + cl) / 2;
+        let lo = 0, hi = 12;
+        while (tCDF(hi, df) < target && hi < 200) hi *= 2;
+        for (let i = 0; i < 45; i++) {
+          const mid = (lo + hi) / 2;
+          if (tCDF(mid, df) < target) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      /* ---------- LAB 1: Bias-Variance Bullseye ---------- */
+      let bvMode = "ll", bvShots = [];
+      const bvConfigs = {
+        ll: { bx: 0, by: 0, sd: 0.14, label: "Ước lượng lý tưởng" },
+        lh: { bx: 0, by: 0, sd: 0.34, label: "Không chệch, kém hiệu quả" },
+        hl: { bx: 0.42, by: -0.32, sd: 0.12, label: "Chệch có hệ thống" },
+        hh: { bx: 0.38, by: -0.30, sd: 0.33, label: "Cần loại bỏ" }
+      };
+      function shootBV() {
+        const c = bvConfigs[bvMode];
+        bvShots = [];
+        for (let i = 0; i < 25; i++) {
+          bvShots.push({ x: c.bx + X.randNormal() * c.sd, y: c.by + X.randNormal() * c.sd });
+        }
+        drawBV();
+      }
+      function drawBV() {
+        const c = bvConfigs[bvMode];
+        const mx = bvShots.reduce((s, p) => s + p.x, 0) / bvShots.length;
+        const my = bvShots.reduce((s, p) => s + p.y, 0) / bvShots.length;
+        const bias2 = mx * mx + my * my;
+        const vari = bvShots.reduce((s, p) => s + (p.x - mx) ** 2 + (p.y - my) ** 2, 0) / bvShots.length;
+        document.getElementById("bv-bias2").textContent = X.formatVN(bias2, 3);
+        document.getElementById("bv-var").textContent = X.formatVN(vari, 3);
+        document.getElementById("bv-mse").textContent = X.formatVN(bias2 + vari, 3);
+        document.getElementById("bv-verdict").textContent = c.label;
+
+        const cv = document.getElementById("canvas-bias-var");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = 220, cy = h / 2, R = 104;
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const acc4 = X.cssVar("--accent-4", "#b7791f");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        // Rings
+        [1, 0.72, 0.44, 0.16].forEach((f, idx) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * f, 0, Math.PI * 2);
+          ctx.fillStyle = idx === 3 ? acc4 + "aa" : (idx % 2 === 0 ? X.cssVar("--bg-subtle", "#f2eee5") : X.cssVar("--bg-canvas", "#fff"));
+          ctx.fill();
+          ctx.strokeStyle = X.cssVar("--border-strong", "#c8bfb0");
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        });
+
+        // Shots
+        bvShots.forEach(p => {
+          const sx = cx + p.x * R;
+          const sy = cy + p.y * R;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = acc + "cc";
+          ctx.fill();
+        });
+
+        // Mean cross
+        const gx = cx + mx * R, gy = cy + my * R;
+        ctx.strokeStyle = acc2;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(gx - 8, gy); ctx.lineTo(gx + 8, gy);
+        ctx.moveTo(gx, gy - 8); ctx.lineTo(gx, gy + 8);
+        ctx.stroke();
+
+        // Right: MSE decomposition bar
+        const rx = 410, rw = Math.max(40, w - rx - 40);
+        ctx.fillStyle = X.cssVar("--text-primary", "#1d2228");
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("Phân rã Sai số Toàn phương Trung bình (MSE)", rx, 56);
+
+        const maxM = 0.6;
+        const bW = Math.min(rw, (bias2 / maxM) * rw);
+        const vW = Math.min(rw - bW, (vari / maxM) * rw);
+        ctx.fillStyle = X.cssVar("--bg-subtle", "#f2eee5");
+        ctx.fillRect(rx, 80, rw, 36);
+        ctx.fillStyle = acc2;
+        ctx.fillRect(rx, 80, bW, 36);
+        ctx.fillStyle = acc;
+        ctx.fillRect(rx + bW, 80, vW, 36);
+
+        ctx.font = "11.5px sans-serif";
+        ctx.fillStyle = acc2;
+        ctx.fillRect(rx, 134, 12, 12);
+        ctx.fillStyle = mut;
+        ctx.fillText("Bias² = " + X.formatVN(bias2, 3) + " (lệch hệ thống khỏi tâm θ)", rx + 18, 144);
+        ctx.fillStyle = acc;
+        ctx.fillRect(rx, 158, 12, 12);
+        ctx.fillStyle = mut;
+        ctx.fillText("Variance = " + X.formatVN(vari, 3) + " (độ tản mạn giữa các mẫu)", rx + 18, 168);
+        ctx.fillStyle = X.cssVar("--text-primary", "#1d2228");
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("MSE = Bias² + Variance = " + X.formatVN(bias2 + vari, 3), rx, 200);
+      }
+
+      /* ---------- LAB 2: FPC ---------- */
+      function drawFPC() {
+        const N = parseInt(document.getElementById("fpc-N").value, 10);
+        const nEl = document.getElementById("fpc-n");
+        nEl.max = Math.max(10, N - 5);
+        if (parseInt(nEl.value, 10) > N - 5) nEl.value = N - 5;
+        const n = parseInt(nEl.value, 10);
+        const sig = parseFloat(document.getElementById("fpc-s").value);
+
+        const ratio = n / N;
+        const fpc = Math.sqrt((N - n) / (N - 1));
+        const se0 = sig / Math.sqrt(n);
+        const se1 = se0 * fpc;
+
+        document.getElementById("fpc-N-val").textContent = N;
+        document.getElementById("fpc-n-val").textContent = n;
+        document.getElementById("fpc-s-val").textContent = sig;
+        document.getElementById("fpc-ratio").textContent = X.formatVN(ratio * 100, 1) + "%";
+        document.getElementById("fpc-factor").textContent = X.formatVN(fpc, 3);
+        document.getElementById("fpc-se0").textContent = X.formatVN(se0, 2);
+        document.getElementById("fpc-se1").textContent = X.formatVN(se1, 2);
+
+        const cv = document.getElementById("canvas-fpc");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 235);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+        const padL = 40, padR = 30, padT = 34, padB = 34;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const xLim = 4 * se0;
+        const maxY = X.normalPDF(0, 0, Math.max(se1, se0 * 0.25)) * 1.12;
+        const sx = x => padL + ((x + xLim) / (2 * xLim)) * pW;
+        const sy = y => padT + pH - (y / maxY) * pH;
+
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#5a6270");
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        // No FPC
+        ctx.strokeStyle = acc2;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const x = -xLim + (i / 160) * 2 * xLim;
+          const y = X.normalPDF(x, 0, se0);
+          if (i === 0) ctx.moveTo(sx(x), sy(y)); else ctx.lineTo(sx(x), sy(y));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // With FPC
+        ctx.fillStyle = acc + "24";
+        ctx.strokeStyle = acc;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(sx(-xLim), sy(0));
+        for (let i = 0; i <= 160; i++) {
+          const x = -xLim + (i / 160) * 2 * xLim;
+          const y = X.normalPDF(x, 0, Math.max(se1, se0 * 0.12));
+          ctx.lineTo(sx(x), sy(y));
+        }
+        ctx.lineTo(sx(xLim), sy(0));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = mut;
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("— Có FPC (SE = " + X.formatVN(se1, 2) + ")", padL, 18);
+        ctx.fillStyle = acc2;
+        ctx.fillText("-- Không FPC (SE = " + X.formatVN(se0, 2) + ")", padL + 185, 18);
+      }
+
+      /* ---------- LAB 3: 100 Confidence Intervals ---------- */
+      let ciCL = 0.95, ciData = [];
+      function run100CI() {
+        const mu = 100, sig = 15, n = 25;
+        const z = zStarFor(ciCL);
+        const me = z * sig / Math.sqrt(n);
+        ciData = [];
+        let hits = 0;
+        for (let i = 0; i < 100; i++) {
+          let sum = 0;
+          for (let j = 0; j < n; j++) sum += mu + X.randNormal() * sig;
+          const xbar = sum / n;
+          const lo = xbar - me, hi = xbar + me;
+          const ok = mu >= lo && mu <= hi;
+          if (ok) hits++;
+          ciData.push({ lo, hi, xbar, ok });
+        }
+        document.getElementById("ci-stat-cl").textContent = Math.round(ciCL * 100) + "%";
+        document.getElementById("ci-stat-hit").textContent = hits + " / 100";
+        document.getElementById("ci-stat-miss").textContent = (100 - hits) + " / 100";
+        document.getElementById("ci-stat-z").textContent = X.formatVN(z, 3);
+        draw100CI();
+      }
+      function draw100CI() {
+        const cv = document.getElementById("canvas-100ci");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 310);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 36, padR = 24, padT = 22, padB = 30;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const xMin = 82, xMax = 118;
+        const sx = x => padL + ((x - xMin) / (xMax - xMin)) * pW;
+        const acc3 = X.cssVar("--accent-3", "#2d7a59");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        // True mu line
+        ctx.strokeStyle = X.cssVar("--text-primary", "#1d2228");
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(sx(100), padT - 4); ctx.lineTo(sx(100), padT + pH); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = X.cssVar("--text-primary", "#1d2228");
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("μ = 100 (cố định)", sx(100), padT - 7);
+
+        const rowH = pH / 100;
+        ciData.forEach((d, i) => {
+          const y = padT + (i + 0.5) * rowH;
+          ctx.strokeStyle = d.ok ? acc3 + "aa" : acc2;
+          ctx.lineWidth = d.ok ? 1.5 : 2.3;
+          ctx.beginPath();
+          ctx.moveTo(sx(d.lo), y);
+          ctx.lineTo(sx(d.hi), y);
+          ctx.stroke();
+          ctx.fillStyle = d.ok ? acc3 : acc2;
+          ctx.beginPath();
+          ctx.arc(sx(d.xbar), y, d.ok ? 1.3 : 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = mut;
+        ctx.font = "10.5px sans-serif";
+        [85, 90, 95, 100, 105, 110, 115].forEach(v => {
+          ctx.fillText(String(v), sx(v), padT + pH + 16);
+        });
+      }
+
+      /* ---------- LAB 4: z vs t ---------- */
+      let ztCL = 0.95;
+      function drawZT() {
+        const n = parseInt(document.getElementById("zt-n").value, 10);
+        const df = n - 1;
+        document.getElementById("zt-n-val").textContent = n;
+        document.getElementById("zt-df-val").textContent = df;
+        const z = zStarFor(ztCL);
+        const t = tStarFor(ztCL, df);
+        document.getElementById("zt-zstar").textContent = X.formatVN(z, 3);
+        document.getElementById("zt-tstar").textContent = X.formatVN(t, 3);
+        document.getElementById("zt-ratio").textContent = X.formatVN(t / z, 2) + "×";
+        document.getElementById("zt-diff").textContent = "+" + X.formatVN(((t / z) - 1) * 100, 1) + "%";
+
+        const cv = document.getElementById("canvas-zt");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 36, padR = 30, padT = 32, padB = 34;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const xLim = 4.6, maxY = 0.44;
+        const sx = x => padL + ((x + xLim) / (2 * xLim)) * pW;
+        const sy = y => padT + pH - (y / maxY) * pH;
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        // Shade tails outside ±t*
+        ctx.fillStyle = acc2 + "28";
+        ctx.beginPath();
+        ctx.moveTo(sx(t), sy(0));
+        for (let x = t; x <= xLim; x += 0.05) ctx.lineTo(sx(x), sy(X.tPDF(x, df)));
+        ctx.lineTo(sx(xLim), sy(0)); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(sx(-t), sy(0));
+        for (let x = -t; x >= -xLim; x -= 0.05) ctx.lineTo(sx(x), sy(X.tPDF(x, df)));
+        ctx.lineTo(sx(-xLim), sy(0)); ctx.closePath(); ctx.fill();
+
+        // Axis
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#5a6270");
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        // Normal dashed
+        ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const x = -xLim + (i / 180) * 2 * xLim;
+          const y = X.normalPDF(x, 0, 1);
+          if (i === 0) ctx.moveTo(sx(x), sy(y)); else ctx.lineTo(sx(x), sy(y));
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Student t solid
+        ctx.strokeStyle = acc2; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const x = -xLim + (i / 180) * 2 * xLim;
+          const y = X.tPDF(x, df);
+          if (i === 0) ctx.moveTo(sx(x), sy(y)); else ctx.lineTo(sx(x), sy(y));
+        }
+        ctx.stroke();
+
+        // Markers ±z*, ±t*
+        ctx.strokeStyle = acc; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(sx(z), padT + pH); ctx.lineTo(sx(z), padT + 14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx(-z), padT + pH); ctx.lineTo(sx(-z), padT + 14); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = acc2; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(sx(t), padT + pH); ctx.lineTo(sx(t), padT + 30); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx(-t), padT + pH); ctx.lineTo(sx(-t), padT + 30); ctx.stroke();
+
+        ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = acc; ctx.fillText("z*=" + X.formatVN(z, 2), sx(z), padT + 10);
+        ctx.fillStyle = acc2; ctx.fillText("t*=" + X.formatVN(t, 2), sx(t), padT + 26);
+
+        ctx.fillStyle = mut;
+        [-4, -2, 0, 2, 4].forEach(v => ctx.fillText(String(v), sx(v), padT + pH + 16));
+      }
+
+      /* ---------- LAB 5: Wald vs Wilson & Sample Size ---------- */
+      function drawWaldWilson() {
+        const n = parseInt(document.getElementById("ww-n").value, 10);
+        const xEl = document.getElementById("ww-x");
+        xEl.max = n;
+        if (parseInt(xEl.value, 10) > n) xEl.value = n;
+        const x = parseInt(xEl.value, 10);
+        const E = parseFloat(document.getElementById("ww-e").value);
+        const p = x / n;
+        const z = 1.96;
+
+        const wLo = p - z * Math.sqrt(p * (1 - p) / n);
+        const wHi = p + z * Math.sqrt(p * (1 - p) / n);
+        const denom = 1 + (z * z) / n;
+        const center = (p + (z * z) / (2 * n)) / denom;
+        const halfW = (z / denom) * Math.sqrt((p * (1 - p) / n) + (z * z) / (4 * n * n));
+        const wiLo = Math.max(0, center - halfW);
+        const wiHi = Math.min(1, center + halfW);
+
+        const n05 = Math.ceil((z * z * 0.25) / (E * E));
+        const n4 = Math.ceil((z * z * 0.25) / ((E / 2) * (E / 2)));
+
+        document.getElementById("ww-n-val").textContent = n;
+        document.getElementById("ww-x-val").textContent = x + " (p̂=" + X.formatVN(p, 2) + ")";
+        document.getElementById("ww-e-val").textContent = X.formatVN(E, 2);
+        document.getElementById("ww-wald").textContent = "[" + X.formatVN(wLo, 3) + "; " + X.formatVN(wHi, 3) + "]";
+        document.getElementById("ww-wilson").textContent = "[" + X.formatVN(wiLo, 3) + "; " + X.formatVN(wiHi, 3) + "]";
+        document.getElementById("ww-n05").textContent = n05.toLocaleString("vi-VN");
+        document.getElementById("ww-n4").textContent = n4.toLocaleString("vi-VN");
+
+        const cv = document.getElementById("canvas-wald-wilson");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 240);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const acc3 = X.cssVar("--accent-3", "#2d7a59");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        // Top: Wald vs Wilson on [-0.15, 1.15]
+        const padL = 70, padR = 40, barW = w - padL - padR;
+        const sx = v => padL + ((v + 0.1) / 1.2) * barW;
+
+        ctx.fillStyle = X.cssVar("--text-primary", "#1d2228");
+        ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("1. So sánh KTC 95% trên trục xác suất [0, 1]", padL, 24);
+
+        // Valid [0,1] region
+        ctx.fillStyle = X.cssVar("--bg-subtle", "#f2eee5");
+        ctx.fillRect(sx(0), 38, sx(1) - sx(0), 68);
+        ctx.strokeStyle = X.cssVar("--border-strong", "#c8bfb0");
+        ctx.strokeRect(sx(0), 38, sx(1) - sx(0), 68);
+
+        // Wald line
+        ctx.strokeStyle = acc2; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(sx(wLo), 56); ctx.lineTo(sx(wHi), 56); ctx.stroke();
+        ctx.fillStyle = acc2; ctx.beginPath(); ctx.arc(sx(p), 56, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "bold 11px sans-serif"; ctx.textAlign = "right";
+        ctx.fillText("Wald", padL - 10, 60);
+
+        // Wilson line
+        ctx.strokeStyle = acc3; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(sx(wiLo), 86); ctx.lineTo(sx(wiHi), 86); ctx.stroke();
+        ctx.fillStyle = acc3; ctx.beginPath(); ctx.arc(sx(p), 86, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = "right";
+        ctx.fillText("Wilson", padL - 10, 90);
+
+        ctx.fillStyle = mut; ctx.font = "10.5px sans-serif"; ctx.textAlign = "center";
+        [0, 0.25, 0.5, 0.75, 1].forEach(v => ctx.fillText(X.formatVN(v, 2), sx(v), 120));
+
+        // Bottom: n(E) curve
+        const top2 = 148, bot2 = h - 22;
+        ctx.fillStyle = X.cssVar("--text-primary", "#1d2228");
+        ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("2. Cỡ mẫu n theo biên sai số E (p₀ = 0,5, tin cậy 95%)", padL, top2 - 6);
+
+        const maxE = 0.15, minE = 0.015;
+        const maxN = 4500;
+        const sxE = e => padL + ((e - minE) / (maxE - minE)) * barW;
+        const syN = nn => bot2 - (Math.min(nn, maxN) / maxN) * (bot2 - top2);
+
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#5a6270");
+        ctx.beginPath(); ctx.moveTo(padL, bot2); ctx.lineTo(padL + barW, bot2); ctx.stroke();
+
+        ctx.strokeStyle = acc; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const e = minE + (i / 100) * (maxE - minE);
+          const nn = (z * z * 0.25) / (e * e);
+          if (i === 0) ctx.moveTo(sxE(e), syN(nn)); else ctx.lineTo(sxE(e), syN(nn));
+        }
+        ctx.stroke();
+
+        // Highlight E and E/2
+        if (E >= minE && E <= maxE) {
+          ctx.fillStyle = acc2;
+          ctx.beginPath(); ctx.arc(sxE(E), syN(n05), 5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "10.5px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("E=" + X.formatVN(E, 2) + " → n=" + n05, sxE(E), syN(n05) - 10);
+        }
+        ctx.fillStyle = mut; ctx.textAlign = "center";
+        [0.02, 0.05, 0.10, 0.15].forEach(e => ctx.fillText(X.formatVN(e, 2), sxE(e), bot2 + 14));
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-ci");
+
+        document.querySelectorAll("#bv-modes .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#bv-modes .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            bvMode = btn.dataset.mode;
+            shootBV();
+          });
+        });
+        document.getElementById("bv-shoot").addEventListener("click", shootBV);
+        shootBV();
+
+        ["fpc-N", "fpc-n", "fpc-s"].forEach(id => document.getElementById(id).addEventListener("input", drawFPC));
+        drawFPC();
+
+        document.querySelectorAll("#ci-levels .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#ci-levels .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            ciCL = parseFloat(btn.dataset.cl);
+            run100CI();
+          });
+        });
+        document.getElementById("ci-rerun").addEventListener("click", run100CI);
+        run100CI();
+
+        document.querySelectorAll("#zt-cl .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#zt-cl .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            ztCL = parseFloat(btn.dataset.cl);
+            drawZT();
+          });
+        });
+        document.getElementById("zt-n").addEventListener("input", drawZT);
+        drawZT();
+
+        ["ww-n", "ww-x", "ww-e"].forEach(id => document.getElementById(id).addEventListener("input", drawWaldWilson));
+        drawWaldWilson();
+
+        X.onRedraw(() => { drawBV(); drawFPC(); draw100CI(); drawZT(); drawWaldWilson(); });
+      });
+    })();
+  </script>
+</body>
+</html>

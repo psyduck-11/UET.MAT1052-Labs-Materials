@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UET.MAT1052 — Bài giảng Xác suất Thống kê Trực quan</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052 · XSTK Trực quan</span>
+      </a>
+      <span class="topbar-crumb">Lộ trình 14 tuần · Đầy đủ W01–W15</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Sổ tay &amp; 3 Cây Công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Tra cứu nhanh</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <main class="layout-full">
+    <section class="portal-hero">
+      <span class="eyebrow">Ấn phẩm Học tập Tương tác · 100% Offline</span>
+      <h1 style="font-size:clamp(1.9rem,3.4vw,2.7rem);margin:0 0 10px;">
+        Hiểu Bản Chất Xác Suất &amp; Thống Kê Qua Hình Ảnh Tương Tác
+      </h1>
+      <p class="hero-lead" style="max-width:74ch;">
+        Không còn học vẹt công thức hay bị choáng bởi mã nguồn. Mỗi bài giảng được thiết kế theo phong cách ấn phẩm tương tác với 5 cơ chế: <strong>Giải phẫu công thức màu</strong>, <strong>Dẫn xuất từng bước</strong>, <strong>Phòng thí nghiệm kéo thả trực tiếp</strong>, <strong>Góc bẫy tư duy kinh điển</strong> và <strong>Bài tập Problem Set tự chấm 3 tầng gợi ý</strong>.
+      </p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+        <a class="btn btn-primary" href="w01_cau_hoi_du_lieu.html">Bắt đầu từ Tuần 01 →</a>
+        <a class="btn" href="formula_guide.html">Mở 3 Cây Quyết định Công thức</a>
+        <a class="btn" href="w05_xac_suat.html">Tuần 05: Xác suất</a>
+        <a class="btn" href="w07_ky_vong_clt.html">Tuần 07: Kỳ vọng &amp; CLT</a>
+      </div>
+
+      <div class="summary-grid" id="portal-summary">
+        <div class="summary-card">
+          <div class="big" id="sum-weeks-ready">14 / 14</div>
+          <div class="lbl">Tuần học đã sẵn sàng (W01–W07, W09–W15)</div>
+        </div>
+        <div class="summary-card">
+          <div class="big" id="sum-checks">0 / 77</div>
+          <div class="lbl">Câu kiểm tra trực giác đạt</div>
+        </div>
+        <div class="summary-card">
+          <div class="big" id="sum-problems">0 / 84</div>
+          <div class="lbl">Bài tập MAT1052 tự luyện đúng</div>
+        </div>
+        <div class="summary-card">
+          <div class="big" id="sum-pct">0%</div>
+          <div class="lbl">Tiến độ hoàn thành toàn học phần</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div class="progress-bar" style="max-width:520px;">
+          <div class="progress-fill" id="portal-progress-fill"></div>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="reset-progress-btn">↺ Đặt lại tiến độ tự luyện</button>
+      </div>
+    </section>
+
+    <section class="lab-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+      <div>
+        <span class="lab-badge">Công cụ trung tâm</span>
+        <h2 style="margin:6px 0 4px;font-size:1.3rem;">Sổ tay &amp; 3 Cây Quyết định Công thức (W01–W15)</h2>
+        <p style="margin:0;color:var(--text-secondary);font-size:0.92rem;max-width:65ch;">
+          Số hóa trọn vẹn từ <code>MAT1052_TongHopCongThuc.pdf</code>: bấm chọn đặc điểm bài toán từng bước → dẫn thẳng tới đúng công thức, điều kiện áp dụng, cảnh báo bẫy &amp; ô tìm kiếm tức thì.
+        </p>
+      </div>
+      <a class="btn btn-primary" href="formula_guide.html">Mở Sổ tay Công thức →</a>
+    </section>
+
+    <div id="roadmap-container"></div>
+
+    <footer class="site-footer">
+      <div>UET.MAT1052 — Xác suất Thống kê · Hệ thống bài giảng HTML tương tác (hoạt động hoàn toàn offline trên trình duyệt).</div>
+      <div>Tiến độ lưu cục bộ trong <code>localStorage</code> của trình duyệt này.</div>
+    </footer>
+  </main>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      function renderPortal() {
+        const container = document.getElementById("roadmap-container");
+        const data = window.MAT1052_DATA;
+        const store = window.XSTK.loadStore();
+        const esc = window.XSTK.escapeHtml;
+
+        let totalWeeksAll = 0, readyWeeksAll = 0;
+        let totalChecksAll = 0, doneChecksAll = 0;
+        let totalProbsAll = 0, doneProbsAll = 0;
+
+        container.innerHTML = data.roadmap.map(function (blk) {
+          const cards = blk.weeks.map(function (w) {
+            totalWeeksAll += 1;
+            const isReady = w.status === "ready";
+            const wp = (store.weeks && store.weeks[w.id]) || { checks: {}, problems: {}, visited: false };
+            let progHtml = "";
+            if (isReady) {
+              readyWeeksAll += 1;
+              const dc = Object.values(wp.checks || {}).filter(v => v === 1).length;
+              const dp = Object.values(wp.problems || {}).filter(v => v === 1).length;
+              const tc = w.totalChecks || 0;
+              const tp = w.totalProblems || 0;
+              totalChecksAll += tc; doneChecksAll += dc;
+              totalProbsAll += tp; doneProbsAll += dp;
+              const pct = (tc + tp) > 0 ? Math.round(((dc + dp) / (tc + tp)) * 100) : 0;
+              progHtml =
+                '<div style="margin-top:8px;">' +
+                  '<div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--text-secondary);margin-bottom:4px;">' +
+                    '<span>Trực giác: ' + dc + '/' + tc + ' · Bài tập: ' + dp + '/' + tp + '</span>' +
+                    '<strong>' + pct + '%</strong>' +
+                  '</div>' +
+                  '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+                '</div>' +
+                '<div style="margin-top:12px;">' +
+                  '<a class="btn btn-primary btn-sm" style="width:100%;" href="' + esc(w.href) + '">' +
+                    (wp.visited ? 'Tiếp tục học ' : 'Bắt đầu học ') + esc(w.id) + ' →' +
+                  '</a>' +
+                '</div>';
+            } else {
+              progHtml =
+                '<div style="margin-top:auto;font-size:0.78rem;color:var(--text-muted);font-style:italic;">' +
+                  'Trạng thái: Dự kiến triển khai' +
+                '</div>';
+            }
+
+            return (
+              '<article class="week-card ' + (isReady ? 'ready' : 'planned') + '">' +
+                '<div class="week-card-top">' +
+                  '<span class="week-tag">' + esc(w.id) + '</span>' +
+                  '<span class="status-pill ' + (isReady ? 'ready' : 'planned') + '">' +
+                    (isReady ? '● Sẵn sàng' : 'Dự kiến') +
+                  '</span>' +
+                '</div>' +
+                '<h3>' + esc(w.title) + '</h3>' +
+                '<p>' + esc(w.desc) + '</p>' +
+                progHtml +
+              '</article>'
+            );
+          }).join("");
+
+          return (
+            '<section class="block-section">' +
+              '<div class="block-header">' +
+                '<div><span class="week-tag" style="margin-bottom:4px;display:inline-block;">' + esc(blk.block) + '</span>' +
+                '<h2>' + esc(blk.title) + '</h2></div>' +
+              '</div>' +
+              '<div class="weeks-grid">' + cards + '</div>' +
+            '</section>'
+          );
+        }).join("");
+
+        const totalAll = totalChecksAll + totalProbsAll;
+        const doneAll = doneChecksAll + doneProbsAll;
+        const pctAll = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
+
+        document.getElementById("sum-weeks-ready").textContent = readyWeeksAll + " / " + totalWeeksAll;
+        document.getElementById("sum-checks").textContent = doneChecksAll + " / " + totalChecksAll;
+        document.getElementById("sum-problems").textContent = doneProbsAll + " / " + totalProbsAll;
+        document.getElementById("sum-pct").textContent = pctAll + "%";
+        document.getElementById("portal-progress-fill").style.width = pctAll + "%";
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        renderPortal();
+        const resetBtn = document.getElementById("reset-progress-btn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", function () {
+            if (confirm("Xóa toàn bộ tiến độ câu kiểm tra trực giác và bài tập tự luyện đã lưu?")) {
+              window.XSTK.resetAllProgress();
+              renderPortal();
+            }
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

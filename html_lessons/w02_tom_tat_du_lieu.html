@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 02: Tóm tắt Dữ liệu — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W02">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 02 · Tóm tắt Dữ liệu</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 02</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Hình dạng &amp; Histogram mật độ</a></li>
+        <li><a href="#s2">2. Mean vs Median (Hàm mất mát)</a></li>
+        <li><a href="#s3">3. IQR, Boxplot &amp; Hàng rào 1,5×IQR</a></li>
+        <li><a href="#s4">4. Đổi thang đo tuyến tính</a></li>
+        <li><a href="#s5">5. Luyện tập PS02 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 02</span>
+          <span id="toc-progress-text">0 / 11 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 02 · Khối 1: Khám phá Dữ liệu, Đồ họa &amp; Hồi quy Mô tả</span>
+        <h1>Tóm tắt Dữ liệu</h1>
+        <p class="hero-lead">
+          Mỗi phép tóm tắt — từ Histogram mật độ, Trung bình, Trung vị đến Boxplot — đều là một quyết định làm gọn dữ liệu. Hiểu công thức nghĩa là thấy rõ nó đang tối ưu điều gì và đang <em>che giấu</em> điều gì.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W2 + PS02 + STAT 20</span>
+          <span class="meta-chip">🧪 4 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 5 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Hình dạng Phân phối &amp; Histogram Mật độ</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Khi các khoảng chia (bins) của Histogram có <strong>độ rộng không đều</strong>, nếu vẫn vẽ chiều cao bằng số đếm (hoặc %), đồ thị sẽ đánh lừa mắt ta như thế nào?
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0;">
+          <figure class="figure-card" style="margin:0;">
+            <img src="../figures/stat20_do_xien.png" alt="Các dạng độ xiên phân phối">
+            <figcaption>Độ xiên (skewness): lệch trái, đối xứng, lệch phải — trung bình luôn bị kéo về phía đuôi dài. (<code>stat20_do_xien.png</code>)</figcaption>
+          </figure>
+          <figure class="figure-card" style="margin:0;">
+            <img src="../figures/stat20_so_dinh.png" alt="Số đỉnh của phân phối">
+            <figcaption>Số đỉnh (modality): đơn đỉnh, hai đỉnh, đều — chọn độ rộng bin thay đổi độ mượt nhìn thấy. (<code>stat20_so_dinh.png</code>)</figcaption>
+          </figure>
+        </div>
+
+        <div class="anatomy-box" id="anat-dens">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác — Mật độ Histogram
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="d" data-color="purple" data-label="Mật độ (density)" data-meaning="Chiều cao cột trên trục tung (đơn vị: %/đơn vị x). Đảm bảo diện tích mỗi cột mới là tỉ lệ quan sát.">mật độ</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="q" data-color="blue" data-label="Tỉ lệ quan sát q" data-meaning="Số quan sát trong khoảng chia cho tổng cỡ mẫu n (tức diện tích hình chữ nhật = mật độ × w).">$q$</span>
+            <span class="anat-op">÷</span>
+            <span class="anat-term" data-key="w" data-color="red" data-label="Độ rộng khoảng w" data-meaning="Chiều dài của khoảng chia (b − a). Khi các khoảng có w khác nhau, chia cho w mới giữ được so sánh công bằng!">$w$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 1</span> Histogram Mật độ (độ rộng không đều)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="w2-h-mode-dens">Thang Mật độ (đúng: diện tích = %)</button>
+              <button class="btn btn-sm" id="w2-h-mode-count">Thang Số đếm (dễ gây hiểu lầm)</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w2-hist" width="760" height="270"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">[2,7; 3,5) · w=0,8 · 71 con</div><div class="stat-value">20,8% (25,95%/kg)</div></div>
+            <div class="stat-box"><div class="stat-label">[3,5; 4,0) · w=0,5 · 94 con</div><div class="stat-value" style="color:var(--accent-2);">27,5% (54,97%/kg)</div></div>
+            <div class="stat-box"><div class="stat-label">[4,0; 5,0) · w=1,0 · 110 con</div><div class="stat-value" style="color:var(--accent);">32,2% (32,16%/kg)</div></div>
+            <div class="stat-box"><div class="stat-label">Tổng diện tích 4 cột</div><div class="stat-value" style="color:var(--accent-3);">100,0%</div></div>
+          </div>
+          <p class="lab-caption">Dữ liệu thực 342 chim cánh cụt Palmer: khoảng <strong>[4,0; 5,0)</strong> có <em>nhiều cá thể nhất</em> (110 con, 32,2%) nhưng <strong>[3,5; 4,0)</strong> mới <em>dày đặc nhất</em> (54,97%/kg) vì hẹp chỉ bằng một nửa!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w02-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Trên Histogram thang mật độ của một biến số, đại lượng nào bằng đúng tỉ lệ phần trăm quan sát rơi vào khoảng $[a, b)$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Chiều cao của cột tại khoảng $[a, b)$.</button>
+            <button class="qc-opt">Diện tích của cột: mật độ × $(b - a)$.</button>
+            <button class="qc-opt">Trung bình của chiều cao cột với độ rộng khoảng.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Trong Histogram mật độ, <strong>diện tích</strong> mới biểu diễn tỉ lệ, và tổng diện tích mọi cột luôn bằng 1 (hay 100%).</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Trung bình vs Trung vị qua lăng kính Hàm mất mát</h2>
+        </div>
+
+        <p>Tại sao người ta dùng <strong>trung bình</strong> $\bar{x}$ trong nhiều bài toán, nhưng lại chuyển sang <strong>trung vị</strong> khi dữ liệu có giá trị ngoại lai cực đoan? Câu trả lời nằm ở <em>hàm mất mát</em> mà mỗi đại lượng tối thiểu hóa:</p>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Vì sao $L(c)$ chọn $\bar{x}$ còn $A(c)$ chọn $\text{Med}$?</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1 — Hàm mất mát bình phương $L_2$:</strong> $L(c) = \sum_{i=1}^n (x_i - c)^2$. Thêm bớt $\bar{x}$ bên trong dấu ngoặc: $(x_i - \bar{x} + \bar{x} - c)^2$.
+            </div>
+            <div class="step-content">
+              <strong>Bước 2 — Khai triển:</strong> $L(c) = \sum(x_i - \bar{x})^2 + 2(\bar{x}-c)\underbrace{\sum(x_i-\bar{x})}_{=0} + n(c-\bar{x})^2$.
+            </div>
+            <div class="step-content">
+              <strong>Bước 3 — Kết luận cho $L_2$:</strong> Vì $n(c-\bar{x})^2 \ge 0$, $L(c)$ đạt đáy duy nhất tại $c = \bar{x}$! Trong PS02 Bài 4, $L_2(\text{Med}) - L_2(\bar{x}) = 5(9{,}92 - 13{,}294)^2 = \mathbf{56{,}92}$.
+            </div>
+            <div class="step-content">
+              <strong>Bước 4 — Hàm mất mát tuyệt đối $L_1$:</strong> $A(c) = \sum |x_i - c|$ chỉ phạt sai số theo bậc 1 thay vì bình phương, nên cân bằng số điểm bên trái và bên phải → đạt đáy tại <strong>Trung vị (Med)</strong>!
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 2</span> Kéo ngoại lai &amp; so sánh $L(c)$ vs $A(c)$</span>
+            <button class="btn btn-sm" id="w2-loss-reset">Đặt lại (PS02 Bài 4: 26,30)</button>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group" style="flex:1;min-width:250px;">
+              <label for="w2-outlier">Kéo giá trị điểm thứ 5 ($x_5$):</label>
+              <input type="range" id="w2-outlier" min="11" max="45" step="0.5" value="26.3" style="width:200px;">
+              <span class="control-val" id="w2-outlier-val">26,30</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w2-loss" width="760" height="280"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Trung bình $\bar{x}$ (đáy $L_2$)</div><div class="stat-value" id="w2-stat-mean" style="color:var(--accent-2);">13,29</div></div>
+            <div class="stat-box"><div class="stat-label">Trung vị Med (đáy $L_1$)</div><div class="stat-value" id="w2-stat-med" style="color:var(--accent-3);">9,92</div></div>
+            <div class="stat-box"><div class="stat-label">$L_2(\bar{x})$ tối thiểu</div><div class="stat-value" id="w2-stat-l2">212,59</div></div>
+            <div class="stat-box"><div class="stat-label">$L_1(\text{Med})$ tối thiểu</div><div class="stat-value" id="w2-stat-l1">17,85</div></div>
+          </div>
+          <p class="lab-caption">Dữ liệu gốc PS02 Bài 4: <strong>9,43; 9,92; 9,92; 10,90; $x_5$</strong>. Kéo $x_5$ lên 45 để thấy trung bình bị lôi tuột về phải, còn trung vị vẫn đứng yên tại <strong>9,92</strong>!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w02-q2" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Tại sao phân phối lệch phải mạnh thường có $\text{Mean} &gt; \text{Median}$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Vì các giá trị rất lớn ở đuôi phải tạo ra bình phương sai số khổng lồ, kéo trung bình về phía đuôi phải.</button>
+            <button class="qc-opt">Vì trung bình luôn lớn hơn trung vị với mọi dữ liệu dương.</button>
+            <button class="qc-opt">Vì trung vị bỏ qua hoàn toàn nửa trên của dữ liệu.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Bình phương phóng đại tác động của những điểm cực đoan ở đuôi dài.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Phương sai, IQR &amp; Biểu đồ hộp (Boxplot)</h2>
+        </div>
+
+        <p>Để đo độ phân tán, ta có cặp <strong>SD ($s$)</strong> đi cùng Trung bình và <strong>IQR ($Q_3 - Q_1$)</strong> đi cùng Trung vị. Công thức phương sai mẫu chia cho $n - 1$ (để ước lượng không chệch phương sai tổng thể $\sigma^2$), trong khi Boxplot dùng hàng rào $1{,}5 \times \mathrm{IQR}$ để tách các điểm ngoại lai:</p>
+
+        <div class="anatomy-box" id="anat-iqr">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác — Hàng rào ngoại lai Boxplot
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="low" data-color="blue" data-label="Hàng rào dưới" data-meaning="Mọi quan sát nhỏ hơn giá trị này được vẽ thành chấm rời (ngoại lai dưới).">$Q_1 - 1{,}5\,\mathrm{IQR}$</span>
+            <span class="anat-op">≤</span>
+            <span class="anat-term" data-key="mid" data-color="green" data-label="Vùng bình thường (Râu)" data-meaning="Đầu râu dưới dừng ở điểm quan sát NHỎ NHẤT nằm trong rào; đầu râu trên dừng ở điểm LỚN NHẤT nằm trong rào.">$x_i$</span>
+            <span class="anat-op">≤</span>
+            <span class="anat-term" data-key="high" data-color="red" data-label="Hàng rào trên" data-meaning="Mọi quan sát lớn hơn giá trị này được vẽ thành chấm rời (ngoại lai trên).">$Q_3 + 1{,}5\,\mathrm{IQR}$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 3</span> Boxplot &amp; Cơ chế đầu râu dừng ở dữ liệu thật</span>
+            <button class="btn btn-sm" id="w2-box-reset">Đặt lại min = 57 (PS02 Bài 3)</button>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group" style="flex:1;min-width:250px;">
+              <label for="w2-min-pt">Kéo điểm nhỏ nhất $x_{(1)}$:</label>
+              <input type="range" id="w2-min-pt" min="48" max="66" step="0.5" value="57" style="width:200px;">
+              <span class="control-val" id="w2-min-val">57,0</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w2-box" width="760" height="230"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$Q_1$ / Med / $Q_3$</div><div class="stat-value">72,5 / 78,5 / 82,5</div></div>
+            <div class="stat-box"><div class="stat-label">Hàng rào dưới</div><div class="stat-value" style="color:var(--accent-2);">57,5</div></div>
+            <div class="stat-box"><div class="stat-label">Đầu râu dưới thực tế</div><div class="stat-value" id="w2-box-whisk" style="color:var(--accent-3);">66,0</div></div>
+            <div class="stat-box"><div class="stat-label">Ngoại lai dưới?</div><div class="stat-value" id="w2-box-out">Có (57,0)</div></div>
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển: Đầu râu KHÔNG nằm tại hàng rào $Q_1 - 1{,}5\,\mathrm{IQR}$</div>
+          Trong <strong>PS02 Bài 3</strong>, hàng rào dưới là $72{,}5 - 1{,}5(10) = 57{,}5$. Giá trị <strong>57</strong> nằm ngoài rào nên trở thành điểm ngoại lai; đầu râu dưới <strong>nhảy thẳng vào điểm quan sát thực tế kế tiếp là 66</strong> (không phải 57,5 và không phải 57!).
+        </div>
+
+        <div class="quick-check" data-qid="w02-q3" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Dãy số đã sắp xếp có $Q_1 = 20$, $Q_3 = 30$, và hai điểm nhỏ nhất là 2 và 12. Đầu râu dưới của Boxplot sẽ dừng ở đâu?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Tại 5 (vì $Q_1 - 1{,}5\times 10 = 5$).</button>
+            <button class="qc-opt">Tại 2 (giá trị nhỏ nhất của tập dữ liệu).</button>
+            <button class="qc-opt">Tại 12 (điểm nhỏ nhất còn nằm trong hàng rào 5).</button>
+          </div>
+          <div class="qc-feedback">Chuẩn xác! Điểm 2 nhỏ hơn hàng rào 5 nên bị tách thành chấm ngoại lai; đầu râu dưới dừng ở 12.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Đổi thang đo tuyến tính $Y = aX + b$</h2>
+        </div>
+
+        <p>Khi chuyển đổi đơn vị đo (như °C sang °F, hay chia điểm cho 10 rồi cộng thêm 5), mọi đại lượng <strong>vị trí</strong> chịu tác động của cả phép nhân $a$ lẫn phép cộng $b$, còn mọi đại lượng <strong>độ phân tán</strong> miễn nhiễm với phép tịnh tiến $b$:</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 4</span> Biến đổi tuyến tính $Y = aX + b$</span>
+            <button class="btn btn-sm" id="w2-sc-reset">Đặt lại (a=1, b=0)</button>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="w2-sc-a">Hệ số $a$:</label>
+              <input type="range" id="w2-sc-a" min="-2.5" max="2.5" step="0.1" value="1" style="width:140px;">
+              <span class="control-val" id="w2-sc-a-val">1,0</span>
+            </div>
+            <div class="control-group">
+              <label for="w2-sc-b">Tịnh tiến $b$:</label>
+              <input type="range" id="w2-sc-b" min="-30" max="30" step="1" value="0" style="width:140px;">
+              <span class="control-val" id="w2-sc-b-val">0</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w2-scale" width="760" height="220"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$\bar{y} = a\bar{x}+b$ (gốc: 10)</div><div class="stat-value" id="w2-sc-mean">10,0</div></div>
+            <div class="stat-box"><div class="stat-label">$s_Y = |a|s_X$ (gốc: 4)</div><div class="stat-value" id="w2-sc-sd">4,0</div></div>
+            <div class="stat-box"><div class="stat-label">$s_Y^2 = a^2 s_X^2$ (gốc: 16)</div><div class="stat-value" id="w2-sc-var">16,0</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w02-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Nếu $X$ có $\bar{x} = 10$ và độ lệch chuẩn $s_X = 3$, đặt $Y = -2X + 100$ thì $\bar{y}$ và $s_Y$ lần lượt bằng bao nhiêu?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$\bar{y} = 80$, $s_Y = -6$.</button>
+            <button class="qc-opt">$\bar{y} = 80$, $s_Y = 6$.</button>
+            <button class="qc-opt">$\bar{y} = 80$, $s_Y = 106$.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Độ lệch chuẩn luôn không âm nên phải lấy trị tuyệt đối $|-2| \times 3 = 6$, và hằng số $+100$ không làm thay đổi độ trải.</div>
+        </div>
+
+        <div class="quick-check" data-qid="w02-q5" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Khi hai tập dữ liệu có cùng hệt Mean và SD, ta có thể kết luận hình dạng phân phối của chúng giống nhau không?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Không! Phép phản chiếu $x^* = 2\bar{x} - x$ giữ nguyên Mean và SD nhưng lật ngược hoàn toàn hướng lệch (PS02 Bài 9).</button>
+            <button class="qc-opt">Có, Mean và SD xác định duy nhất biểu đồ Histogram.</button>
+            <button class="qc-opt">Chỉ sai khi cỡ mẫu nhỏ hơn 30.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Mean và SD không bao giờ thay thế được việc vẽ đồ thị phân phối.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5: PS02 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Luyện tập Problem Set 02 (6 bài tự chấm)</h2>
+        </div>
+
+        <article class="problem-card" data-pid="w02-p1" data-answer="0.0938" data-tol="0.002" data-is-prob="true" data-display-ans="362/3858 (≈ 9,38%)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS02 Bài 1 (Lending Club — Hướng điều kiện)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trong bảng 10.000 khoản vay, có 3.858 người đang thuê nhà (<code>Rent</code>), trong đó 362 người nộp hồ sơ chung (<code>Joint</code>) và 3.496 người nộp cá nhân (<code>Individual</code>). Tính tỉ lệ nộp <strong>Joint trong số người đang thuê nhà</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 362/3858 hoặc 9.38%">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">“Trong số người đang thuê nhà” nghĩa là mẫu số là tổng cột Rent = 3.858 (không phải 1.495 hay 10.000).</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(\text{Joint}\mid\text{Rent}) = \frac{362}{3858}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{362}{3858} \approx \mathbf{0{,}0938}$ (9,38%).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w02-p2" data-answer="8.4545" data-tol="0.02" data-display-ans="93/11 (≈ 8,455)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS02 Bài 2 (Trung bình dãy gốc)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Cho 11 giá trị: <code>8, 11, 7, 7, 8, 11, 9, 6, 10, 7, 9</code>. Tính <strong>trung bình mẫu</strong> $\bar{x}$ của dữ liệu gốc (chưa nén bin).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 93/11 hoặc 8.455">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Cộng trực tiếp cả 11 số rồi chia cho 11.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\bar{x} = \frac{6+7+7+7+8+8+9+9+10+11+11}{11}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\bar{x} = \frac{93}{11} \approx \mathbf{8{,}455}$ (khác với trung bình sau nén trung điểm bin là 8,818).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w02-p3" data-answer="57.5" data-tol="0.05" data-display-ans="57,5">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS02 Bài 3 (Hàng rào dưới Boxplot)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>20 điểm thi đã sắp có $Q_1 = 72{,}5$, $\text{Med} = 78{,}5$, $Q_3 = 82{,}5$. Tính giá trị <strong>hàng rào dưới</strong> theo quy tắc $1{,}5\times\mathrm{IQR}$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 57.5">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tính IQR = Q3 − Q1 trước rồi lấy Q1 trừ đi 1,5 lần IQR.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\mathrm{IQR} = 82{,}5 - 72{,}5 = 10$; Hàng rào dưới $= 72{,}5 - 1{,}5(10)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$72{,}5 - 15 = \mathbf{57{,}5}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w02-p4" data-answer="66" data-tol="0.05" data-display-ans="66">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS02 Bài 3 (Đầu râu dưới thực tế)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Cũng với 20 điểm thi trên (các giá trị nhỏ nhất là <code>57, 66, 69, 71, 72...</code>) và hàng rào dưới là 57,5. <strong>Đầu râu dưới</strong> của Boxplot dừng ở giá trị nào?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 66">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">57 nằm ngoài hàng rào 57,5 nên là ngoại lai. Đầu râu dừng ở điểm quan sát nhỏ nhất còn nằm bên trong rào.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\min\{x_i : x_i \ge 57{,}5\} = 66$.</div>
+          <div class="hint-panel tier-3" data-tier="3">Đầu râu dưới dừng tại <strong>66</strong>.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w02-p5" data-answer="17.85" data-tol="0.05" data-display-ans="17,85">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS02 Bài 4 (Hàm mất mát $L_1$)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Với 5 mức lãi suất <code>9,43; 9,92; 9,92; 10,90; 26,30</code>, trung vị là $c = 9{,}92$. Tính tổng mất mát tuyệt đối $L_1(9{,}92) = \sum |x_i - 9{,}92|$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 17.85">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tính khoảng cách không âm từ từng điểm đến 9,92 rồi cộng lại.</div>
+          <div class="hint-panel tier-2" data-tier="2">$0{,}49 + 0 + 0 + 0{,}98 + 16{,}38$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$L_1(9{,}92) = \mathbf{17{,}85}$ (nhỏ hơn nhiều so với $L_1(13{,}294) = 26{,}012$).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w02-p6" data-answer="4353.5" data-tol="0.5" data-display-ans="4.353,5 g">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS02 Bài 9 (Phản chiếu qua Mean)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Khối lượng 342 chim cánh cụt có $\bar{x} = 4201{,}75\text{ g}$ và $\text{Med} = 4050\text{ g}$. Xét dãy phản chiếu $x_i^* = 2\bar{x} - x_i$. Mean và SD không đổi, nhưng <strong>trung vị mới</strong> $\text{Med}(x^*)$ bằng bao nhiêu (gam)?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 4353.5">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Phép biến đổi tuyến tính $x^* = 2\bar{x} - x$ biến trung vị theo đúng cùng công thức đối xứng qua $\bar{x}$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{Med}(x^*) = 2(4201{,}75) - 4050$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$8403{,}5 - 4050 = \mathbf{4353{,}5\text{ g}}$ (phân phối đảo từ lệch phải sang lệch trái!).</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w01_cau_hoi_du_lieu.html">← Trước: Tuần 01 — Câu hỏi và Dữ liệu</a></div>
+        <div><a href="w03_do_hoa_dieu_kien_hoa.html">Tiếp theo: Tuần 03 — Ngữ pháp Đồ họa &amp; Điều kiện hóa →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: Unequal-bin Density Histogram ---------- */
+      let histMode = "dens";
+      const binsData = [
+        { lo: 2.7, hi: 3.5, cnt: 71 },
+        { lo: 3.5, hi: 4.0, cnt: 94 },
+        { lo: 4.0, hi: 5.0, cnt: 110 },
+        { lo: 5.0, hi: 6.4, cnt: 67 }
+      ];
+      function drawHist() {
+        const c = document.getElementById("canvas-w2-hist");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 270);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 54, r: 24, t: 28, b: 40 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const nTot = 342;
+        const xMin = 2.5, xMax = 6.6;
+        const xToPx = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+
+        const maxY = histMode === "dens" ? 65 : 130;
+        const gridC = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+        const axisC = X.cssVar("--chart-axis", "#666");
+        const txtC = X.cssVar("--chart-text", "#222");
+
+        ctx.strokeStyle = gridC;
+        for (let i = 0; i <= 4; i++) {
+          const yv = (maxY / 4) * i;
+          const py = pad.t + ph * (1 - yv / maxY);
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+          ctx.fillStyle = axisC; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText(Math.round(yv) + (histMode === "dens" ? "%" : ""), pad.l - 8, py + 4);
+        }
+
+        const cols = [
+          "rgba(29,91,121,0.55)",
+          "rgba(200,75,49,0.62)",
+          "rgba(45,122,89,0.58)",
+          "rgba(107,76,154,0.55)"
+        ];
+        binsData.forEach((b, i) => {
+          const bw = b.hi - b.lo;
+          const pct = (b.cnt / nTot) * 100;
+          const val = histMode === "dens" ? pct / bw : b.cnt;
+          const x1 = xToPx(b.lo), x2 = xToPx(b.hi);
+          const bh = (val / maxY) * ph;
+          ctx.fillStyle = cols[i];
+          ctx.fillRect(x1, pad.t + ph - bh, x2 - x1, bh);
+          ctx.strokeStyle = txtC; ctx.lineWidth = 1.2;
+          ctx.strokeRect(x1, pad.t + ph - bh, x2 - x1, bh);
+          ctx.fillStyle = txtC; ctx.font = "bold 11.5px monospace"; ctx.textAlign = "center";
+          ctx.fillText(histMode === "dens" ? X.formatVN(val, 1) + "%/kg" : b.cnt + " con", (x1 + x2) / 2, pad.t + ph - bh - 7);
+          ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif";
+          if (bh > 28) ctx.fillText(X.formatVN(pct, 1) + "%", (x1 + x2) / 2, pad.t + ph - bh / 2 + 4);
+        });
+
+        ctx.fillStyle = axisC; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        [2.7, 3.5, 4.0, 5.0, 6.4].forEach(v => {
+          ctx.fillText(X.formatVN(v, 1), xToPx(v), pad.t + ph + 16);
+        });
+        ctx.fillText("Khối lượng chim cánh cụt (kg)", pad.l + pw / 2, h - 6);
+        ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText(histMode === "dens" ? "Thang mật độ (%/kg) — Diện tích mỗi cột = % quan sát" : "Thang số đếm — Cột rộng hơn dễ bị đánh giá sai mật độ!", pad.l, 16);
+      }
+
+      /* ---------- LAB 2: L1 vs L2 Loss ---------- */
+      function drawLoss() {
+        const x5 = parseFloat(document.getElementById("w2-outlier").value);
+        document.getElementById("w2-outlier-val").textContent = X.formatVN(x5, 2);
+        const xs = [9.43, 9.92, 9.92, 10.90, x5];
+        const mean = xs.reduce((a, b) => a + b, 0) / 5;
+        const med = 9.92;
+        const l1At = c => xs.reduce((s, v) => s + Math.abs(v - c), 0);
+        const l2At = c => xs.reduce((s, v) => s + (v - c) * (v - c), 0);
+        document.getElementById("w2-stat-mean").textContent = X.formatVN(mean, 2);
+        document.getElementById("w2-stat-med").textContent = X.formatVN(med, 2);
+        document.getElementById("w2-stat-l2").textContent = X.formatVN(l2At(mean), 2);
+        document.getElementById("w2-stat-l1").textContent = X.formatVN(l1At(med), 2);
+
+        const c = document.getElementById("canvas-w2-loss");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 280);
+        ctx.clearRect(0, 0, w, h);
+        const gap = 36, pw = (w - 92 - gap) / 2, ph = h - 72;
+        const panels = [
+          { x0: 46, title: "L₂(c) = ∑(xᵢ − c)² → Đáy tại Mean", fn: l2At, opt: mean, col: X.cssVar("--accent-2", "#c84b31") },
+          { x0: 46 + pw + gap, title: "L₁(c) = ∑|xᵢ − c| → Đáy tại Median", fn: l1At, opt: med, col: X.cssVar("--accent-3", "#2d7a59") }
+        ];
+        const cMin = 7, cMax = Math.max(22, mean + 7);
+        const txtC = X.cssVar("--chart-text", "#222");
+        const axisC = X.cssVar("--chart-axis", "#666");
+
+        panels.forEach(p => {
+          const pts = [];
+          let yMin = Infinity, yMax = -Infinity;
+          for (let i = 0; i <= 80; i++) {
+            const cv = cMin + (i / 80) * (cMax - cMin);
+            const yv = p.fn(cv);
+            pts.push({ c: cv, y: yv });
+            if (yv < yMin) yMin = yv;
+            if (yv > yMax) yMax = yv;
+          }
+          const span = Math.max(1e-6, yMax - yMin);
+          const xToPx = cv => p.x0 + ((cv - cMin) / (cMax - cMin)) * pw;
+          const yToPx = yv => 36 + (1 - (yv - yMin) / (span * 1.12)) * ph;
+
+          ctx.strokeStyle = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+          ctx.strokeRect(p.x0, 36, pw, ph);
+          ctx.strokeStyle = p.col; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          pts.forEach((pt, i) => {
+            const px = xToPx(pt.c), py = yToPx(pt.y);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          // Minimum dot
+          const ox = xToPx(p.opt), oy = yToPx(p.fn(p.opt));
+          ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = p.col;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, 36 + ph); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(ox, oy, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(p.title, p.x0, 22);
+          ctx.fillStyle = p.col; ctx.font = "bold 11.5px monospace"; ctx.textAlign = "center";
+          ctx.fillText("c* = " + X.formatVN(p.opt, 2), ox, 36 + ph + 18);
+          ctx.fillStyle = axisC; ctx.font = "10.5px sans-serif";
+          ctx.fillText(X.formatVN(cMin, 0), p.x0, 36 + ph + 18);
+          ctx.fillText(X.formatVN(cMax, 0), p.x0 + pw, 36 + ph + 18);
+        });
+      }
+
+      /* ---------- LAB 3: Boxplot & 1.5*IQR ---------- */
+      function drawBoxplot() {
+        const minPt = parseFloat(document.getElementById("w2-min-pt").value);
+        document.getElementById("w2-min-val").textContent = X.formatVN(minPt, 1);
+        const q1 = 72.5, med = 78.5, q3 = 82.5, maxPt = 94, secondMin = 66;
+        const fenceLow = 57.5, fenceHigh = 97.5;
+        const isOutlier = minPt < fenceLow;
+        const whiskerLow = isOutlier ? secondMin : minPt;
+
+        document.getElementById("w2-box-whisk").textContent = X.formatVN(whiskerLow, 1);
+        const outEl = document.getElementById("w2-box-out");
+        outEl.textContent = isOutlier ? "Có (" + X.formatVN(minPt, 1) + ")" : "Không có";
+        outEl.style.color = isOutlier ? X.cssVar("--accent-2", "#c84b31") : X.cssVar("--accent-3", "#2d7a59");
+
+        const c = document.getElementById("canvas-w2-box");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 230);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 38, r: 38, t: 36, b: 40 };
+        const pw = w - pad.l - pad.r;
+        const xMin = 45, xMax = 102;
+        const xToPx = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+        const cy = 108, bh = 58;
+        const txtC = X.cssVar("--text-primary", "#222");
+        const cA = X.cssVar("--accent", "#1d5b79");
+        const cR = X.cssVar("--accent-2", "#c84b31");
+
+        // Fences
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = cR; ctx.lineWidth = 1.6;
+        [fenceLow, fenceHigh].forEach(fv => {
+          ctx.beginPath(); ctx.moveTo(xToPx(fv), cy - 58); ctx.lineTo(xToPx(fv), cy + 54); ctx.stroke();
+        });
+        ctx.restore();
+        ctx.fillStyle = cR; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Rào dưới = 57,5", xToPx(fenceLow), cy - 64);
+        ctx.fillText("Rào trên = 97,5", xToPx(fenceHigh), cy - 64);
+
+        // Whiskers
+        ctx.strokeStyle = txtC; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(whiskerLow), cy); ctx.lineTo(xToPx(q1), cy);
+        ctx.moveTo(xToPx(q3), cy); ctx.lineTo(xToPx(maxPt), cy);
+        ctx.moveTo(xToPx(whiskerLow), cy - 16); ctx.lineTo(xToPx(whiskerLow), cy + 16);
+        ctx.moveTo(xToPx(maxPt), cy - 16); ctx.lineTo(xToPx(maxPt), cy + 16);
+        ctx.stroke();
+
+        // Box
+        ctx.fillStyle = "rgba(29,91,121,0.22)";
+        ctx.fillRect(xToPx(q1), cy - bh / 2, xToPx(q3) - xToPx(q1), bh);
+        ctx.strokeStyle = cA; ctx.lineWidth = 2.2;
+        ctx.strokeRect(xToPx(q1), cy - bh / 2, xToPx(q3) - xToPx(q1), bh);
+        ctx.beginPath(); ctx.moveTo(xToPx(med), cy - bh / 2); ctx.lineTo(xToPx(med), cy + bh / 2); ctx.stroke();
+
+        // Min point dot if outlier
+        if (isOutlier) {
+          ctx.fillStyle = cR;
+          ctx.beginPath(); ctx.arc(xToPx(minPt), cy, 6.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "bold 11px sans-serif";
+          ctx.fillText("Ngoại lai " + X.formatVN(minPt, 1), xToPx(minPt), cy + 28);
+        }
+
+        // Second min marker (66)
+        ctx.fillStyle = X.cssVar("--accent-3", "#2d7a59");
+        ctx.beginPath(); ctx.arc(xToPx(whiskerLow), cy, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Râu dừng: " + X.formatVN(whiskerLow, 1), xToPx(whiskerLow), cy + 44);
+
+        // Axis
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#666"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pad.l, h - 36); ctx.lineTo(w - pad.r, h - 36); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px sans-serif";
+        for (let v = 50; v <= 100; v += 10) ctx.fillText(v, xToPx(v), h - 18);
+      }
+
+      /* ---------- LAB 4: Linear Scaling Y = aX + b ---------- */
+      function drawScaling() {
+        const a = parseFloat(document.getElementById("w2-sc-a").value);
+        const b = parseFloat(document.getElementById("w2-sc-b").value);
+        document.getElementById("w2-sc-a-val").textContent = X.formatVN(a, 1);
+        document.getElementById("w2-sc-b-val").textContent = b;
+        const mX = 10, sX = 4;
+        const mY = a * mX + b, sY = Math.abs(a) * sX;
+        document.getElementById("w2-sc-mean").textContent = X.formatVN(mY, 1);
+        document.getElementById("w2-sc-sd").textContent = X.formatVN(sY, 1);
+        document.getElementById("w2-sc-var").textContent = X.formatVN(sY * sY, 1);
+
+        const c = document.getElementById("canvas-w2-scale");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 220);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 38, r: 38, t: 24, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xMin = -75, xMax = 75;
+        const xToPx = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+
+        const basePts = [4, 6, 8, 10, 10, 12, 14, 16];
+        const yPts = basePts.map(v => a * v + b);
+        const yBase = pad.t + ph * 0.34, yTrans = pad.t + ph * 0.78;
+        const cA = X.cssVar("--accent", "#1d5b79"), cB = X.cssVar("--accent-2", "#c84b31");
+        const txtC = X.cssVar("--text-primary", "#222");
+
+        ctx.strokeStyle = X.cssVar("--chart-grid", "rgba(0,0,0,0.12)");
+        [yBase, yTrans].forEach(yy => {
+          ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + pw, yy); ctx.stroke();
+        });
+        basePts.forEach(v => {
+          ctx.fillStyle = cA; ctx.beginPath(); ctx.arc(xToPx(v), yBase, 5.5, 0, Math.PI * 2); ctx.fill();
+        });
+        yPts.forEach(v => {
+          ctx.fillStyle = cB; ctx.beginPath(); ctx.arc(xToPx(Math.max(xMin, Math.min(xMax, v))), yTrans, 5.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Gốc X (x̄ = 10, s = 4)", pad.l, yBase - 14);
+        ctx.fillStyle = cB;
+        ctx.fillText("Sau biến đổi Y = " + X.formatVN(a, 1) + "X + (" + b + ")  (ȳ = " + X.formatVN(mY, 1) + ", s = " + X.formatVN(sY, 1) + ")", pad.l, yTrans - 14);
+        ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        [-60, -40, -20, 0, 20, 40, 60].forEach(v => ctx.fillText(v, xToPx(v), h - 10));
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-dens");
+        X.initAnatomy("anat-iqr");
+
+        document.getElementById("w2-h-mode-dens").addEventListener("click", function () {
+          histMode = "dens"; this.classList.add("btn-active");
+          document.getElementById("w2-h-mode-count").classList.remove("btn-active");
+          drawHist();
+        });
+        document.getElementById("w2-h-mode-count").addEventListener("click", function () {
+          histMode = "count"; this.classList.add("btn-active");
+          document.getElementById("w2-h-mode-dens").classList.remove("btn-active");
+          drawHist();
+        });
+        drawHist();
+
+        document.getElementById("w2-outlier").addEventListener("input", drawLoss);
+        document.getElementById("w2-loss-reset").addEventListener("click", () => {
+          document.getElementById("w2-outlier").value = 26.3; drawLoss();
+        });
+        drawLoss();
+
+        document.getElementById("w2-min-pt").addEventListener("input", drawBoxplot);
+        document.getElementById("w2-box-reset").addEventListener("click", () => {
+          document.getElementById("w2-min-pt").value = 57; drawBoxplot();
+        });
+        drawBoxplot();
+
+        ["w2-sc-a", "w2-sc-b"].forEach(id => document.getElementById(id).addEventListener("input", drawScaling));
+        document.getElementById("w2-sc-reset").addEventListener("click", () => {
+          document.getElementById("w2-sc-a").value = 1;
+          document.getElementById("w2-sc-b").value = 0;
+          drawScaling();
+        });
+        drawScaling();
+
+        X.onRedraw(() => { drawHist(); drawLoss(); drawBoxplot(); drawScaling(); });
+      });
+    })();
+  </script>
+</body>
+</html>

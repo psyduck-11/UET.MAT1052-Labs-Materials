@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 12: Quan hệ Nhân quả &amp; Suy luận Phản thực — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W12">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 12 · Quan hệ Nhân quả</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 12</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Tương quan vs Nhân quả</a></li>
+        <li><a href="#s2">2. Kết quả tiềm năng &amp; Phản thực</a></li>
+        <li><a href="#s3">3. Phân rã Chệch chọn mẫu</a></li>
+        <li><a href="#s4">4. Ba giả định nhận diện</a></li>
+        <li><a href="#s5">5. Chuẩn hóa tầng (G-formula)</a></li>
+        <li><a href="#s6">6. Luyện tập PS12 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 12</span>
+          <span id="toc-progress-text">0 / 12 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 12 · Khối 4: Nhân quả &amp; Thiết kế Thí nghiệm</span>
+        <h1>Quan hệ Nhân quả &amp; Suy luận Phản thực</h1>
+        <p class="hero-lead">
+          Vì sao hai biến luôn đi cùng nhau nhưng can thiệp vào biến này lại không hề làm đổi biến kia? Bước vào thế giới <strong>kết quả tiềm năng (Potential Outcomes)</strong>, vạch trần chệch chọn mẫu, kiểm tra 3 giả định nhận diện và dùng chuẩn hóa tầng (G-formula) để khử nhiễu.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W12 + PS12 + MAT1052</span>
+          <span class="meta-chip">🧪 4 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 6 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Từ Tương quan đến Câu hỏi Nhân quả</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Thành phố nào có nhiều cây xanh thường mát hơn; tháng 7 doanh số điều hòa và số ca say nắng cùng tăng vọt. Làm sao phân biệt được đâu là <em>mô tả tương quan</em> và đâu là <em>khẳng định nhân quả</em>?
+        </div>
+
+        <p><strong>Mô tả tương quan</strong> chỉ nói hai đại lượng biến thiên cùng nhau trong dữ liệu quan sát (“thường có”, “đi kèm với”). Ngược lại, <strong>khẳng định nhân quả</strong> nói về hậu quả xảy ra khi ta <em>can thiệp</em> thay đổi biến đầu vào (“làm tăng”, “giúp giảm”, “gây ra”).</p>
+
+        <figure class="figure-card">
+          <img src="../figures/W12_book_34.png" alt="Minh họa suy luận nhân quả và biến nhiễu trong giáo trình">
+          <figcaption>Minh họa mối quan hệ giữa biến điều trị $Z$, kết quả $Y$ và các yếu tố gây nhiễu tiềm ẩn trong suy luận nhân quả. (Nguồn: <code>figures/W12_book_34.png</code>)</figcaption>
+        </figure>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển</div>
+          <strong>Bẫy thứ tự thời gian &amp; nguyên nhân chung:</strong> Việc $A$ xảy ra trước $B$ (như học thêm nhiều rồi mới có điểm thi cao) không chứng minh $A$ gây ra $B$. Một <strong>biến gây nhiễu (confounder)</strong> như điều kiện kinh tế gia đình hay động lực học tập có thể đồng thời thúc đẩy cả $A$ lẫn $B$.
+        </div>
+
+        <div class="quick-check" data-qid="w12-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Trong các phát biểu sau (PS12 Bài 1), phát biểu nào là một <strong>khẳng định nhân quả</strong>?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Thành phố nhiều cây xanh thường có nhiệt độ mùa hè thấp hơn.</button>
+            <button class="qc-opt">Giảm lãi suất cho vay làm tăng số hồ sơ vay mua nhà.</button>
+            <button class="qc-opt">Trẻ em đi học thêm nhiều giờ thường có điểm số cao hơn.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Cụm từ <em>“làm tăng”</em> khẳng định tác động của một hành động can thiệp (giảm lãi suất) lên kết quả (số hồ sơ vay).</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Bảng Kết quả Tiềm năng &amp; Vấn đề Cơ bản</h2>
+        </div>
+
+        <p>Với mỗi cá thể $i$, ta tưởng tượng hai thế giới song song ứng với biến can thiệp nhị phân $Z_i \in \{0, 1\}$:</p>
+        <ul>
+          <li>$Y_i(1)$: kết quả nếu cá thể $i$ <strong>nhận can thiệp</strong> ($Z_i = 1$).</li>
+          <li>$Y_i(0)$: kết quả nếu cá thể $i$ <strong>không nhận can thiệp</strong> ($Z_i = 0$).</li>
+          <li>Tác động nhân quả cá thể: $\tau_i = Y_i(1) - Y_i(0)$.</li>
+        </ul>
+
+        <p><strong>Vấn đề cơ bản của suy luận nhân quả:</strong> Với bất kỳ cá thể nào, ngoài đời thực ta chỉ quan sát được đúng <em>một</em> kết quả $Y_i = Z_i Y_i(1) + (1 - Z_i) Y_i(0)$. Kết quả còn lại bị ẩn vĩnh viễn và gọi là <strong>phản thực (counterfactual)</strong>.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 1</span> Bảng Kết quả Tiềm năng &amp; Phản thực (PS12 Bài 5)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="po-mode-god">👁 Mở toàn bộ (Góc nhìn thượng đế)</button>
+              <button class="btn btn-sm" id="po-mode-obs">🙈 Chỉ hiện dữ liệu quan sát</button>
+              <button class="btn btn-sm" id="po-rerand">🎲 Gán ngẫu nhiên $Z_i$</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="po-table"></table>
+          </div>
+          <div class="lab-stats" style="margin-top:14px;">
+            <div class="stat-box"><div class="stat-label">ATE thật (8 người)</div><div class="stat-value" id="po-ate">—</div></div>
+            <div class="stat-box"><div class="stat-label">ATT (nhóm $Z=1$)</div><div class="stat-value" id="po-att">—</div></div>
+            <div class="stat-box"><div class="stat-label">ATC (nhóm $Z=0$)</div><div class="stat-value" id="po-atc">—</div></div>
+            <div class="stat-box"><div class="stat-label">Hiệu thô quan sát</div><div class="stat-value" id="po-naive">—</div></div>
+          </div>
+          <div class="canvas-wrap" style="margin-top:12px;">
+            <canvas id="canvas-po" width="760" height="220"></canvas>
+          </div>
+          <p class="lab-caption">Hãy thử bấm <strong>“Chỉ hiện dữ liệu quan sát”</strong> để thấy rõ phản thực biến mất thế nào, rồi bấm <strong>“Gán ngẫu nhiên $Z_i$”</strong> nhiều lần để quan sát hiệu thô dao động quanh ATE thật = <strong>+0,625</strong>!</p>
+        </div>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Liên hệ giữa ATE, ATT và ATC</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1:</strong> Định nghĩa 3 đại lượng mục tiêu trên toàn tổng thể:
+              $$\text{ATE} = E[\tau_i], \quad \text{ATT} = E[\tau_i \mid Z=1], \quad \text{ATC} = E[\tau_i \mid Z=0].$$
+            </div>
+            <div class="step-content">
+              <strong>Bước 2:</strong> Áp dụng định luật kỳ vọng toàn phần theo biến chỉ báo $Z \in \{0, 1\}$:
+              $$\text{ATE} = P(Z=1)\,E[\tau_i \mid Z=1] + P(Z=0)\,E[\tau_i \mid Z=0].$$
+            </div>
+            <div class="step-content">
+              <strong>Bước 3:</strong> Thay định nghĩa ATT và ATC vào ta thu được đẳng thức trọng số:
+              $$\text{ATE} = p\,\text{ATT} + (1 - p)\,\text{ATC}, \quad p = P(Z=1).$$
+              Kiểm tra trên PS12 Bài 5 ($p = 0{,}5$): $0{,}5(3{,}75) + 0{,}5(-2{,}50) = \mathbf{0{,}625}$.
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w12-q2" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Vì sao trong đời thực ta không thể tính trực tiếp $\tau_i = Y_i(1) - Y_i(0)$ cho từng người?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Vì công thức trừ không áp dụng được cho biến rời rạc.</button>
+            <button class="qc-opt">Vì cỡ mẫu nghiên cứu luôn quá nhỏ.</button>
+            <button class="qc-opt">Vì tại cùng một thời điểm, mỗi người chỉ có thể nhận $Z_i=1$ hoặc $Z_i=0$ nên kết quả còn lại bị khuyết (phản thực).</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Đó chính là <strong>Vấn đề cơ bản của suy luận nhân quả</strong>: mỗi cá thể chỉ để lộ một trong hai kết quả tiềm năng.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Phân rã Chệch chọn mẫu (Selection Bias)</h2>
+        </div>
+
+        <p>Điều gì thực sự nằm trong <em>hiệu trung bình thô</em> mà ta tính trực tiếp từ hai nhóm dữ liệu quan sát? Hãy giải phẫu công thức kinh điển này:</p>
+
+        <div class="anatomy-box" id="anat-bias">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác (di chuột hoặc bấm vào từng cụm)
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="naive" data-color="purple" data-label="Hiệu thô quan sát" data-meaning="Chênh lệch trung bình thực tế giữa nhóm nhận can thiệp (Z=1) và nhóm đối chứng (Z=0) tính trực tiếp từ dữ liệu.">$E[Y\mid Z=1] - E[Y\mid Z=0]$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="att" data-color="green" data-label="ATT (Tác động thật)" data-meaning="Tác động nhân quả trung bình thật sự trên nhóm đã nhận can thiệp: $E[Y(1)-Y(0)\mid Z=1]$.">$\text{ATT}$</span>
+            <span class="anat-op">+</span>
+            <span class="anat-term" data-key="bias" data-color="red" data-label="Chệch chọn mẫu" data-meaning="Khác biệt vốn có ngay từ trước can thiệp giữa hai nhóm: $E[Y(0)\mid Z=1] - E[Y(0)\mid Z=0]$. Nếu gán ngẫu nhiên (RCT), cụm này bằng 0!">$\underbrace{E[Y(0)\mid Z=1] - E[Y(0)\mid Z=0]}_{\text{Chệch chọn}}$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 2</span> Tự chọn vs Gán ngẫu nhiên (Chệch chọn về 0)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="sb-self">Tự chọn (có chệch nền)</button>
+              <button class="btn btn-sm" id="sb-rct">Gán ngẫu nhiên (RCT)</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="sb-att">Tác động thật (ATT):</label>
+              <input type="range" id="sb-att" min="-6" max="10" step="0.5" value="2">
+              <span class="control-val" id="sb-att-val">+2,0</span>
+            </div>
+            <div class="control-group">
+              <label for="sb-bias-slider">Chệch nền ban đầu:</label>
+              <input type="range" id="sb-bias-slider" min="-8" max="10" step="0.5" value="6">
+              <span class="control-val" id="sb-bias-val">+6,0</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-sb" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Hiệu thô quan sát</div><div class="stat-value" id="sb-out-naive">—</div></div>
+            <div class="stat-box"><div class="stat-label">ATT thật</div><div class="stat-value" style="color:var(--accent-3);" id="sb-out-att">—</div></div>
+            <div class="stat-box"><div class="stat-label">Chệch chọn mẫu</div><div class="stat-value" style="color:var(--accent-2);" id="sb-out-bias">—</div></div>
+            <div class="stat-box"><div class="stat-label">Kết luận dễ sai</div><div class="stat-value" id="sb-out-verdict" style="font-size:0.9rem;">—</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w12-q3" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Giả sử một khóa ôn thi có tác động thật $\text{ATT} = -1$ điểm (làm học viên mệt hơn), nhưng vì toàn học viên giỏi đăng ký nên chệch chọn là $+7{,}5$ điểm. Hiệu thô quan sát được sẽ là:</div>
+          <div class="qc-options">
+            <button class="qc-opt">$+6{,}5$ điểm (đảo dấu hoàn toàn tác động thật!).</button>
+            <button class="qc-opt">$-1{,}0$ điểm vì ATT luôn thắng chệch chọn.</button>
+            <button class="qc-opt">$+8{,}5$ điểm.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Hiệu thô $= \text{ATT} + \text{Chệch chọn} = -1 + 7{,}5 = +6{,}5$ điểm (đúng như kịch bản PS12 Bài 10).</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Ba Giả định Nhận diện Nhân quả</h2>
+        </div>
+
+        <p>Khi không làm được RCT, để nhận diện ATE từ dữ liệu quan sát, ta cần đồng thời <strong>3 giả định cốt lõi</strong>:</p>
+        <div class="grid-3">
+          <div class="info-card">
+            <h3>1. SUTVA</h3>
+            <p>Không giao thoa (kết quả của tôi không phụ thuộc vào việc bạn có nhận can thiệp không) và phiên bản can thiệp đồng nhất. <em>Ví dụ vi phạm:</em> miễn dịch cộng đồng khi tiêm vắc-xin.</p>
+          </div>
+          <div class="info-card">
+            <h3>2. Ignorability</h3>
+            <p>Không có biến nhiễu ẩn chưa đo: $(Y(1), Y(0)) \perp\!\!\!\perp Z \mid X$. <em>Lưu ý:</em> Không bao giờ kiểm chứng được hoàn toàn chỉ bằng dữ liệu!</p>
+          </div>
+          <div class="info-card">
+            <h3>3. Positivity (Overlap)</h3>
+            <p>Mọi tầng $X = x$ đều phải có cơ hội dương nhận cả 2 nhóm: $0 &lt; P(Z=1 \mid X=x) &lt; 1$. <em>Ví dụ vi phạm:</em> phụ nữ mang thai chống chỉ định tuyệt đối thuốc mới.</p>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 3</span> Rủi ro Trống ô Positivity ở Mẫu hữu hạn (PS12 Bài 9)</span>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="pos-e">Điểm xu hướng $e(x) = P(Z=1\mid x)$:</label>
+              <input type="range" id="pos-e" min="0.02" max="0.50" step="0.02" value="0.10">
+              <span class="control-val" id="pos-e-val">0,10</span>
+            </div>
+            <div class="control-group">
+              <label for="pos-n">Cỡ mẫu tầng $n$:</label>
+              <input type="range" id="pos-n" min="2" max="40" step="1" value="5">
+              <span class="control-val" id="pos-n-val">5</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-pos" width="760" height="240"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$P(\text{0 người } Z=1)$</div><div class="stat-value" id="pos-p0" style="color:var(--accent-2);">59,05%</div></div>
+            <div class="stat-box"><div class="stat-label">Kỳ vọng số người $Z=1$</div><div class="stat-value" id="pos-exp">0,50</div></div>
+            <div class="stat-box"><div class="stat-label">Mức $n=20$ cùng $e(x)$</div><div class="stat-value" id="pos-p20">12,16%</div></div>
+            <div class="stat-box"><div class="stat-label">Kết luận</div><div class="stat-value" id="pos-note" style="font-size:0.86rem;">Dễ trống ô!</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w12-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Hiệu quả vắc-xin của một người tăng mạnh khi tỷ lệ người xung quanh đã tiêm tăng cao (miễn dịch cộng đồng). Giả định nào bị vi phạm?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Positivity (Tính dương).</button>
+            <button class="qc-opt">SUTVA (Không giao thoa giữa các cá thể).</button>
+            <button class="qc-opt">Định luật số lớn.</button>
+          </div>
+          <div class="qc-feedback">Đúng! Kết quả $Y_i$ của người này phụ thuộc vào $Z_j$ của người khác, vi phạm trực tiếp tính không giao thoa (no interference) của SUTVA.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Chuẩn hóa tầng (G-formula) &amp; Đảo dấu Simpson</h2>
+        </div>
+
+        <p>Khi thỏa mãn 3 giả định theo biến nhiễu $X$, ta so sánh nhóm can thiệp và đối chứng <em>bên trong từng tầng</em> $X = x$, rồi lấy trung bình có trọng số theo cơ cấu của tổng thể đích:</p>
+
+        <div class="formula-block">
+          $$\widehat{\text{ATE}}_{\text{G-formula}} = \sum_{x} \Big(\bar{Y}_{1,x} - \bar{Y}_{0,x}\Big)\,\hat{P}(X = x)$$
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 4</span> Chuẩn hóa tầng &amp; Đảo dấu Tổng thể đích (PS12 Bài 10 &amp; 11)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="gf-b10-sample">Bài 10: Mẫu (1/3, 1/3, 1/3)</button>
+              <button class="btn btn-sm" id="gf-b10-a">Đích A (50/30/20)</button>
+              <button class="btn btn-sm" id="gf-b10-b">Đích B (20/30/50)</button>
+              <button class="btn btn-sm" id="gf-b11">Bài 11: Simpson (300 người)</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-gf" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Hiệu thô chưa chuẩn hóa</div><div class="stat-value" id="gf-naive" style="color:var(--accent-2);">+6,50</div></div>
+            <div class="stat-box"><div class="stat-label">ATE Chuẩn hóa (G-formula)</div><div class="stat-value" id="gf-ate" style="color:var(--accent-3);">-1,00</div></div>
+            <div class="stat-box"><div class="stat-label">Chệch nhiễu cơ cấu</div><div class="stat-value" id="gf-bias">+7,50</div></div>
+            <div class="stat-box"><div class="stat-label">Nhận xét</div><div class="stat-value" id="gf-msg" style="font-size:0.86rem;">Đảo dấu!</div></div>
+          </div>
+          <p class="lab-caption">Quan sát cách cùng một bảng hiệu quả từng tầng ($\Delta_{\text{Cao}}=+5, \Delta_{\text{TB}}=+2, \Delta_{\text{Thấp}}=-10$) có thể đổi dấu từ <strong>+1,1</strong> (Đích A) sang <strong>-3,4</strong> (Đích B) chỉ vì cơ cấu tổng thể thay đổi!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w12-q5" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Trong PS12 Bài 10, vì sao nhóm học phương pháp Mới có điểm trung bình cao hơn phương pháp Cũ $+6{,}5$ điểm dù ATE chuẩn hóa lại là $-1{,}0$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Do sai số làm tròn khi tính trung bình.</button>
+            <button class="qc-opt">Do tổng thể không thỏa mãn SUTVA.</button>
+            <button class="qc-opt">Do nhóm Mới chứa nhiều sinh viên tầng Cao (30 so với 10) vốn đã có nền tảng điểm cao hơn.</button>
+          </div>
+          <div class="qc-feedback">Đúng! Nhiễu cơ cấu giữa các tầng tạo ra chệch chọn $+7{,}5$ điểm, hoàn toàn che khuất và đảo dấu tác động thật $-1{,}0$.</div>
+        </div>
+
+        <div class="quick-check" data-qid="w12-q6" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 6</div>
+          <div class="qc-q">Trong bộ dữ liệu <code>grad_job.csv</code> (PS12 Bài 18), sau khi ghép cặp lân cận gần nhất (NN) theo GPA và kinh nghiệm (z-score), kết quả thu được $\text{ATT} = 0{,}400$ và $\text{ATC} = 0{,}3333$, với $P(Z=1)=0{,}25$. Giá trị $\text{ATE}$ là:</div>
+          <div class="qc-options">
+            <button class="qc-opt">$0{,}3667$ (trung bình cộng đơn giản).</button>
+            <button class="qc-opt">$0{,}3500$ ($0{,}25 \times 0{,}400 + 0{,}75 \times 0{,}3333$).</button>
+            <button class="qc-opt">$0{,}4000$.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Vì nhóm $Z=1$ chỉ chiếm $25\%$ nên $\text{ATE}$ nghiêng mạnh về phía $\text{ATC}$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Luyện tập Problem Set 12 (Tự chấm &amp; Gợi ý 3 tầng)</h2>
+        </div>
+        <p class="lab-caption" style="margin-bottom:16px;">Nhập kết quả dưới dạng số thập phân (dấu <code>.</code> hoặc <code>,</code>) hoặc phân số (vd: <code>5/8</code>). Nếu kẹt, hãy mở dần Gợi ý 1 → 2 → 3.</p>
+
+        <article class="problem-card" data-pid="w12-p1" data-answer="0.625" data-tol="0.002" data-display-ans="0,625 (5/8)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS12 Bài 5a (ATE)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Cho 8 cá thể có hiệu $\tau_i = Y_i(1) - Y_i(0)$ lần lượt là $\{+2, -4, +3, -6, +2, +4, -4, +8\}$. Tính tác động trung bình toàn tổng thể <strong>ATE</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.625 hoặc 5/8">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">ATE là trung bình cộng của $\tau_i$ trên tất cả 8 cá thể, không phân biệt nhóm $Z_i$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{ATE} = \frac{1}{8}\sum_{i=1}^{8} \tau_i$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\text{ATE} = \frac{2 - 4 + 3 - 6 + 2 + 4 - 4 + 8}{8} = \frac{5}{8} = \mathbf{0{,}625}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w12-p2" data-answer="3.75" data-tol="0.005" data-display-ans="3,75 (15/4)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS12 Bài 5b (ATT)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trong cùng bảng 8 cá thể ở Bài 1, nhóm nhận can thiệp $Z=1$ gồm các cá thể $i \in \{1, 3, 5, 8\}$ có $\tau_i$ lần lượt là $\{+2, +3, +2, +8\}$. Tính <strong>ATT</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 3.75 hoặc 15/4">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Chỉ lấy trung bình $\tau_i$ trên 4 cá thể có $Z_i = 1$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{ATT} = \frac{1}{4}\sum_{i: Z_i=1} \tau_i$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\text{ATT} = \frac{2 + 3 + 2 + 8}{4} = \frac{15}{4} = \mathbf{3{,}75}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w12-p3" data-answer="0.59049" data-tol="0.002" data-is-prob="true" data-display-ans="0,5905">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS12 Bài 9a (Positivity mẫu)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Tại một tầng đặc trưng $x$ có điểm xu hướng $e(x) = P(Z=1\mid x) = 0{,}10$. Nếu chọn ngẫu nhiên độc lập $n=5$ người ở tầng này, tính xác suất <strong>không có ai</strong> thuộc nhóm $Z=1$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.5905">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Mỗi người độc lập có xác suất rơi vào nhóm $Z=0$ là $1 - e(x) = 0{,}90$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(\text{0 người } Z=1) = (1 - e(x))^n$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$(0{,}90)^5 = \mathbf{0{,}59049} \approx 59{,}05\%$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w12-p4" data-answer="-1" data-tol="0.01" data-display-ans="-1,0">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS12 Bài 10c (Chuẩn hóa tầng)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trong 120 học viên chia đều 3 tầng (40 người/tầng), hiệu điểm Mới − Cũ từng tầng lần lượt là: Cao $= +5$, Trung bình $= +2$, Thấp $= -10$. Tính $\widehat{\text{ATE}}$ chuẩn hóa theo cơ cấu mẫu.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: -1">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Mỗi tầng có tỷ trọng $40/120 = 1/3$ trong toàn bộ mẫu.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\widehat{\text{ATE}} = \frac{1}{3}(\Delta_{\text{Cao}} + \Delta_{\text{TB}} + \Delta_{\text{Thấp}})$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{1}{3}(5 + 2 - 10) = \frac{-3}{3} = \mathbf{-1{,}0}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w12-p5" data-answer="4.3333" data-tol="0.02" data-display-ans="4,33 (13/3 điểm %)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS12 Bài 11c (Đảo dấu Simpson)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Nghiên cứu 300 người có hiệu tỷ lệ việc làm (điểm %) theo từng tầng: Thấp $= -15$ ($n=100$), TB $= 0$ ($n=60$), Cao $= +20$ ($n=140$). Tính tác động chuẩn hóa theo toàn bộ 300 người (đơn vị: điểm %).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 4.333 hoặc 13/3">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Nhân hiệu của mỗi tầng với tỷ trọng $n_x / 300$ rồi cộng lại.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\widehat{\text{ATE}} = \frac{100}{300}(-15) + \frac{60}{300}(0) + \frac{140}{300}(+20)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{-1500 + 0 + 2800}{300} = \frac{1300}{300} = \mathbf{4{,}333}$ điểm %.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w12-p6" data-answer="1.0333" data-tol="0.005" data-display-ans="1,0333 (31/30)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS12 Bài 16c (ATC &amp; Xác suất toàn phần)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Biết $P(Z=1)=0{,}40$, ba tầng A, B, C có $\Delta_x = (+4, +1, -3)$, $P(X) = (0{,}50; 0{,}30; 0{,}20)$ và $P(X\mid Z=1) = (0{,}70; 0{,}20; 0{,}10)$. Tìm <strong>ATC</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 1.0333 hoặc 31/30">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Có thể tính nhanh ATE và ATT rồi dùng đẳng thức $\text{ATE} = 0{,}4\,\text{ATT} + 0{,}6\,\text{ATC}$!</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{ATC} = \frac{\text{ATE} - 0{,}4\,\text{ATT}}{0{,}6}$, hoặc tính $P(X\mid Z=0) = (11/30, 11/30, 8/30)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\text{ATE}=1{,}70$, $\text{ATT}=2{,}70 \Rightarrow \text{ATC} = \frac{1{,}70 - 0{,}4(2{,}70)}{0{,}6} = \frac{0{,}62}{0{,}6} = \frac{31}{30} \approx \mathbf{1{,}0333}$.</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w11_kiem_dinh_hai_mau_chi2.html">← Trước: Tuần 11 — Kiểm định hai mẫu &amp; Chi-bình phương</a></div>
+        <div><a href="w13_thiet_ke_thi_nghiem.html">Tiếp theo: Tuần 13 — Thiết kế Thí nghiệm &amp; Quan sát →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: Potential Outcomes (PS12 Bai 5) ---------- */
+      const poData = [
+        { i: 1, z: 1, y1: 72, y0: 70 },
+        { i: 2, z: 0, y1: 71, y0: 75 },
+        { i: 3, z: 1, y1: 75, y0: 72 },
+        { i: 4, z: 0, y1: 74, y0: 80 },
+        { i: 5, z: 1, y1: 78, y0: 76 },
+        { i: 6, z: 0, y1: 72, y0: 68 },
+        { i: 7, z: 0, y1: 69, y0: 73 },
+        { i: 8, z: 1, y1: 79, y0: 71 }
+      ];
+      let poShowAll = true;
+
+      function renderPO() {
+        const tbl = document.getElementById("po-table");
+        let rows = '<thead><tr><th>$i$</th><th>$Z_i$</th><th>$Y_i(1)$</th><th>$Y_i(0)$</th><th>$Y_i$ quan sát</th><th>$\\tau_i = Y_i(1)-Y_i(0)$</th></tr></thead><tbody>';
+        let sumTau = 0, sumATT = 0, n1 = 0, sumATC = 0, n0 = 0, sumY1 = 0, sumY0 = 0;
+        poData.forEach(d => {
+          const tau = d.y1 - d.y0;
+          sumTau += tau;
+          if (d.z === 1) { sumATT += tau; sumY1 += d.y1; n1++; }
+          else { sumATC += tau; sumY0 += d.y0; n0++; }
+          const yObs = d.z === 1 ? d.y1 : d.y0;
+          const sY1 = (poShowAll || d.z === 1) ? String(d.y1) : '<span style="color:var(--text-muted);font-style:italic;">? (ẩn)</span>';
+          const sY0 = (poShowAll || d.z === 0) ? String(d.y0) : '<span style="color:var(--text-muted);font-style:italic;">? (ẩn)</span>';
+          const sTau = poShowAll ? (tau > 0 ? "+" + tau : String(tau)) : '<span style="color:var(--text-muted);">?</span>';
+          const cls = d.z === 1 ? ' style="background:rgba(45,122,89,0.08);"' : '';
+          rows += '<tr' + cls + '><td><strong>' + d.i + '</strong></td><td>' + d.z + '</td><td>' + sY1 + '</td><td>' + sY0 + '</td><td><strong>' + yObs + '</strong></td><td>' + sTau + '</td></tr>';
+        });
+        rows += '</tbody>';
+        tbl.innerHTML = rows;
+        X.renderMath(tbl);
+
+        const ate = sumTau / poData.length;
+        const att = n1 > 0 ? sumATT / n1 : 0;
+        const atc = n0 > 0 ? sumATC / n0 : 0;
+        const naive = (n1 > 0 && n0 > 0) ? (sumY1 / n1 - sumY0 / n0) : 0;
+        document.getElementById("po-ate").textContent = poShowAll ? (ate >= 0 ? "+" : "") + X.formatVN(ate, 3) : "Ẩn";
+        document.getElementById("po-att").textContent = poShowAll ? (att >= 0 ? "+" : "") + X.formatVN(att, 2) : "Ẩn";
+        document.getElementById("po-atc").textContent = poShowAll ? (atc >= 0 ? "+" : "") + X.formatVN(atc, 2) : "Ẩn";
+        document.getElementById("po-naive").textContent = (naive >= 0 ? "+" : "") + X.formatVN(naive, 2);
+
+        drawPOChart(ate, att, atc, naive);
+      }
+
+      function drawPOChart(ate, att, atc, naive) {
+        const c = document.getElementById("canvas-po");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 220);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 52, r: 24, t: 28, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const minY = -6, maxY = 10;
+        const yPos = v => pad.t + ph * (1 - (v - minY) / (maxY - minY));
+        const y0 = yPos(0);
+
+        ctx.strokeStyle = X.cssVar("--border", "#ddd"); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(pad.l + pw, y0); ctx.stroke();
+
+        const bars = [
+          { lbl: "ATE thật", val: ate, col: X.cssVar("--accent", "#1d5b79"), show: poShowAll },
+          { lbl: "ATT (Z=1)", val: att, col: X.cssVar("--accent-3", "#2d7a59"), show: poShowAll },
+          { lbl: "ATC (Z=0)", val: atc, col: "#b7791f", show: poShowAll },
+          { lbl: "Hiệu thô QS", val: naive, col: X.cssVar("--accent-2", "#c84b31"), show: true }
+        ];
+        const bw = pw / (bars.length * 1.9);
+        bars.forEach((b, idx) => {
+          const cx = pad.l + (idx + 0.5) * (pw / bars.length);
+          if (b.show) {
+            const top = Math.min(yPos(b.val), y0);
+            const bh = Math.max(2, Math.abs(yPos(b.val) - y0));
+            ctx.fillStyle = b.col; ctx.fillRect(cx - bw / 2, top, bw, bh);
+            ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
+            ctx.fillText((b.val >= 0 ? "+" : "") + X.formatVN(b.val, 2), cx, b.val >= 0 ? top - 6 : top + bh + 14);
+          } else {
+            ctx.fillStyle = X.cssVar("--text-muted", "#888"); ctx.font = "italic 12px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("(ẩn)", cx, y0 - 8);
+          }
+          ctx.fillStyle = X.cssVar("--text-secondary", "#555"); ctx.font = "12px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(b.lbl, cx, h - 12);
+        });
+      }
+
+      /* ---------- LAB 2: Selection Bias Decomposition ---------- */
+      let sbIsRCT = false;
+      function drawSB() {
+        const att = parseFloat(document.getElementById("sb-att").value);
+        const biasRaw = parseFloat(document.getElementById("sb-bias-slider").value);
+        const bias = sbIsRCT ? 0 : biasRaw;
+        const naive = att + bias;
+        document.getElementById("sb-att-val").textContent = (att >= 0 ? "+" : "") + X.formatVN(att, 1);
+        document.getElementById("sb-bias-val").textContent = sbIsRCT ? "0,0 (RCT)" : (bias >= 0 ? "+" : "") + X.formatVN(bias, 1);
+        document.getElementById("sb-bias-slider").disabled = sbIsRCT;
+
+        document.getElementById("sb-out-naive").textContent = (naive >= 0 ? "+" : "") + X.formatVN(naive, 1);
+        document.getElementById("sb-out-att").textContent = (att >= 0 ? "+" : "") + X.formatVN(att, 1);
+        document.getElementById("sb-out-bias").textContent = (bias >= 0 ? "+" : "") + X.formatVN(bias, 1);
+        const vEl = document.getElementById("sb-out-verdict");
+        if (Math.abs(bias) < 0.01) {
+          vEl.textContent = "Hiệu thô = ATT!";
+          vEl.style.color = X.cssVar("--accent-3", "#2d7a59");
+        } else if (naive * att < 0) {
+          vEl.textContent = "Đảo dấu nguy hiểm!";
+          vEl.style.color = X.cssVar("--accent-2", "#c84b31");
+        } else {
+          vEl.textContent = "Bị chệch " + (bias > 0 ? "phóng đại" : "đánh giá thấp");
+          vEl.style.color = "#b7791f";
+        }
+
+        const c = document.getElementById("canvas-sb");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 170, r: 46, t: 30, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const minV = -14, maxV = 20;
+        const xPos = v => pad.l + pw * ((v - minV) / (maxV - minV));
+        const x0 = xPos(0);
+
+        // Zero axis
+        ctx.strokeStyle = X.cssVar("--text-secondary", "#555"); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "center";
+        ctx.fillText("0", x0, h - 14);
+
+        const rows = [
+          { lbl: "ATT (tác động thật)", from: 0, to: att, col: X.cssVar("--accent-3", "#2d7a59") },
+          { lbl: "Chệch chọn mẫu", from: att, to: naive, col: X.cssVar("--accent-2", "#c84b31") },
+          { lbl: "Hiệu thô quan sát", from: 0, to: naive, col: X.cssVar("--accent", "#1d5b79") }
+        ];
+        const rh = 34, gap = 22;
+        rows.forEach((r, idx) => {
+          const y = pad.t + 16 + idx * (rh + gap);
+          const xL = Math.min(xPos(r.from), xPos(r.to));
+          const rw = Math.max(2, Math.abs(xPos(r.to) - xPos(r.from)));
+          ctx.fillStyle = r.col; ctx.fillRect(xL, y, rw, rh);
+          ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 12px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText(r.lbl, pad.l - 12, y + rh / 2 + 4);
+          const val = r.to - r.from;
+          ctx.font = "bold 12px monospace"; ctx.textAlign = val >= 0 ? "left" : "right";
+          const tx = val >= 0 ? xL + rw + 6 : xL - 6;
+          ctx.fillText((val >= 0 ? "+" : "") + X.formatVN(val, 1), tx, y + rh / 2 + 4);
+        });
+      }
+
+      /* ---------- LAB 3: Finite-sample Positivity ---------- */
+      function drawPos() {
+        const e = parseFloat(document.getElementById("pos-e").value);
+        const n = parseInt(document.getElementById("pos-n").value, 10);
+        document.getElementById("pos-e-val").textContent = X.formatVN(e, 2);
+        document.getElementById("pos-n-val").textContent = String(n);
+        const p0 = Math.pow(1 - e, n);
+        const p20 = Math.pow(1 - e, 20);
+        document.getElementById("pos-p0").textContent = X.formatVN(p0 * 100, 2) + "%";
+        document.getElementById("pos-exp").textContent = X.formatVN(n * e, 2);
+        document.getElementById("pos-p20").textContent = X.formatVN(p20 * 100, 2) + "%";
+        const note = document.getElementById("pos-note");
+        if (p0 > 0.25) { note.textContent = "Rủi ro trống ô rất cao!"; note.style.color = X.cssVar("--accent-2", "#c84b31"); }
+        else if (p0 > 0.05) { note.textContent = "Cần lưu ý mẫu nhỏ"; note.style.color = "#b7791f"; }
+        else { note.textContent = "Khá an toàn"; note.style.color = X.cssVar("--accent-3", "#2d7a59"); }
+
+        const c = document.getElementById("canvas-pos");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 240);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 54, r: 24, t: 24, b: 38 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const maxN = 40;
+        const xOf = k => pad.l + pw * ((k - 1) / (maxN - 1));
+        const yOf = p => pad.t + ph * (1 - p);
+
+        ctx.strokeStyle = X.cssVar("--border", "#ddd"); ctx.lineWidth = 1;
+        [0, 0.25, 0.5, 0.75, 1].forEach(p => {
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(p)); ctx.lineTo(pad.l + pw, yOf(p)); ctx.stroke();
+          ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "right";
+          ctx.fillText(Math.round(p * 100) + "%", pad.l - 8, yOf(p) + 4);
+        });
+
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let k = 1; k <= maxN; k++) {
+          const x = xOf(k), y = yOf(Math.pow(1 - e, k));
+          if (k === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Highlight current n
+        const cx = xOf(n), cy = yOf(p0);
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 12px monospace"; ctx.textAlign = "left";
+        ctx.fillText("n=" + n + " → " + X.formatVN(p0 * 100, 1) + "%", Math.min(cx + 10, w - 135), Math.max(cy - 8, pad.t + 14));
+        ctx.textAlign = "center"; ctx.fillStyle = X.cssVar("--text-secondary", "#555");
+        ctx.fillText("Cỡ mẫu tầng n (từ 1 đến 40)", pad.l + pw / 2, h - 10);
+      }
+
+      /* ---------- LAB 4: G-formula Standardization ---------- */
+      const gfPresets = {
+        b10s: {
+          title: "PS12 Bài 10 — Mẫu quan sát",
+          strata: ["Cao", "Trung bình", "Thấp"],
+          deltas: [5, 2, -10],
+          weights: [1/3, 1/3, 1/3],
+          naive: 6.5,
+          ate: -1.0
+        },
+        b10a: {
+          title: "PS12 Bài 10 — Tổng thể đích A (50/30/20)",
+          strata: ["Cao", "Trung bình", "Thấp"],
+          deltas: [5, 2, -10],
+          weights: [0.5, 0.3, 0.2],
+          naive: 6.5,
+          ate: 1.1
+        },
+        b10b: {
+          title: "PS12 Bài 10 — Tổng thể đích B (20/30/50)",
+          strata: ["Cao", "Trung bình", "Thấp"],
+          deltas: [5, 2, -10],
+          weights: [0.2, 0.3, 0.5],
+          naive: 6.5,
+          ate: -3.4
+        },
+        b11: {
+          title: "PS12 Bài 11 — Simpson 300 người (đơn vị: điểm %)",
+          strata: ["Thấp (100)", "TB (60)", "Cao (140)"],
+          deltas: [-15, 0, 20],
+          weights: [100/300, 60/300, 140/300],
+          naive: -7.33,
+          ate: 4.33
+        }
+      };
+      let gfKey = "b10s";
+      function drawGF() {
+        const p = gfPresets[gfKey];
+        const bias = p.naive - p.ate;
+        document.getElementById("gf-naive").textContent = (p.naive >= 0 ? "+" : "") + X.formatVN(p.naive, 2);
+        document.getElementById("gf-ate").textContent = (p.ate >= 0 ? "+" : "") + X.formatVN(p.ate, 2);
+        document.getElementById("gf-bias").textContent = (bias >= 0 ? "+" : "") + X.formatVN(bias, 2);
+        document.getElementById("gf-msg").textContent = (p.naive * p.ate < 0) ? "Đảo dấu!" : "Khác biệt cơ cấu";
+
+        const c = document.getElementById("canvas-gf");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 54, r: 24, t: 38, b: 42 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const maxAbs = gfKey === "b11" ? 24 : 13;
+        const yPos = v => pad.t + ph * (1 - (v + maxAbs) / (2 * maxAbs));
+        const y0 = yPos(0);
+
+        ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 12.5px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText(p.title, pad.l, 22);
+        ctx.strokeStyle = X.cssVar("--border", "#ddd"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(pad.l + pw, y0); ctx.stroke();
+
+        const items = p.strata.map((s, i) => ({
+          lbl: s + " (" + Math.round(p.weights[i] * 100) + "%)",
+          val: p.deltas[i],
+          col: p.deltas[i] >= 0 ? "rgba(29,91,121,0.75)" : "rgba(200,75,49,0.72)"
+        }));
+        items.push({ lbl: "Hiệu thô", val: p.naive, col: "rgba(200,75,49,0.92)" });
+        items.push({ lbl: "ATE Chuẩn hóa", val: p.ate, col: "rgba(45,122,89,0.92)" });
+
+        const bw = pw / (items.length * 1.65);
+        items.forEach((it, idx) => {
+          const cx = pad.l + (idx + 0.5) * (pw / items.length);
+          const top = Math.min(yPos(it.val), y0);
+          const bh = Math.max(2, Math.abs(yPos(it.val) - y0));
+          ctx.fillStyle = it.col; ctx.fillRect(cx - bw / 2, top, bw, bh);
+          ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 11.5px monospace"; ctx.textAlign = "center";
+          ctx.fillText((it.val >= 0 ? "+" : "") + X.formatVN(it.val, gfKey === "b11" ? 1 : 2), cx, it.val >= 0 ? top - 5 : top + bh + 13);
+          ctx.fillStyle = X.cssVar("--text-secondary", "#555"); ctx.font = "11px sans-serif";
+          ctx.fillText(it.lbl, cx, h - 14);
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-bias");
+
+        // Lab 1 events
+        document.getElementById("po-mode-god").addEventListener("click", function () {
+          poShowAll = true; this.classList.add("btn-active");
+          document.getElementById("po-mode-obs").classList.remove("btn-active"); renderPO();
+        });
+        document.getElementById("po-mode-obs").addEventListener("click", function () {
+          poShowAll = false; this.classList.add("btn-active");
+          document.getElementById("po-mode-god").classList.remove("btn-active"); renderPO();
+        });
+        document.getElementById("po-rerand").addEventListener("click", function () {
+          const idx = [0,1,2,3,4,5,6,7].sort(() => Math.random() - 0.5);
+          poData.forEach(d => { d.z = 0; });
+          for (let k = 0; k < 4; k++) poData[idx[k]].z = 1;
+          renderPO();
+        });
+        renderPO();
+
+        // Lab 2 events
+        document.getElementById("sb-self").addEventListener("click", function () {
+          sbIsRCT = false; this.classList.add("btn-active");
+          document.getElementById("sb-rct").classList.remove("btn-active"); drawSB();
+        });
+        document.getElementById("sb-rct").addEventListener("click", function () {
+          sbIsRCT = true; this.classList.add("btn-active");
+          document.getElementById("sb-self").classList.remove("btn-active"); drawSB();
+        });
+        document.getElementById("sb-att").addEventListener("input", drawSB);
+        document.getElementById("sb-bias-slider").addEventListener("input", drawSB);
+        drawSB();
+
+        // Lab 3 events
+        document.getElementById("pos-e").addEventListener("input", drawPos);
+        document.getElementById("pos-n").addEventListener("input", drawPos);
+        drawPos();
+
+        // Lab 4 events
+        const gfBtns = [["gf-b10-sample","b10s"],["gf-b10-a","b10a"],["gf-b10-b","b10b"],["gf-b11","b11"]];
+        gfBtns.forEach(([id, key]) => {
+          document.getElementById(id).addEventListener("click", function () {
+            gfKey = key;
+            gfBtns.forEach(([bid]) => document.getElementById(bid).classList.toggle("btn-active", bid === id));
+            drawGF();
+          });
+        });
+        drawGF();
+
+        X.onRedraw(() => { renderPO(); drawSB(); drawPos(); drawGF(); });
+      });
+    })();
+  </script>
+</body>
+</html>

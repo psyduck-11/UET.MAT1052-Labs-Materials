@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 07: Kỳ vọng, Phương sai, Biến Liên tục &amp; CLT — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W07">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 07 · Kỳ vọng, Phương sai &amp; CLT</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 07</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Kỳ vọng E(X) &amp; LOTUS</a></li>
+        <li><a href="#s2">2. Phương sai &amp; Đổi thang đo</a></li>
+        <li><a href="#s3">3. Hộp 10 vé &amp; Quy luật √n</a></li>
+        <li><a href="#s4">4. Markov, Chebyshev &amp; WLLN</a></li>
+        <li><a href="#s5">5. Biến liên tục: PDF &amp; CDF</a></li>
+        <li><a href="#s6">6. Đều, Mũ &amp; Phân phối Chuẩn</a></li>
+        <li><a href="#s7">7. CLT, χ² &amp; Student t</a></li>
+        <li><a href="#s8">8. Luyện tập PS07 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 07</span>
+          <span id="toc-progress-text">0 / 13 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 07 · Khối 2: Biến ngẫu nhiên &amp; Định lý Giới hạn</span>
+        <h1>Kỳ vọng, Phương sai, Biến Liên tục &amp; Định lý Giới hạn Trung tâm</h1>
+        <p class="hero-lead">
+          Hầu như toàn bộ suy diễn thống kê nửa sau học phần đều xoay quanh bài học này: trọng tâm bập bênh $E(X)$, hình vuông độ lệch $\operatorname{Var}(X)$, quy luật căn bậc hai $\sqrt{n}$, sự đồng bộ giữa PDF–CDF và phép màu hội tụ của Định lý Giới hạn Trung tâm (CLT).
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W7 + PS07 + MAT1052</span>
+          <span class="meta-chip">🧪 7 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 7 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Kỳ vọng $E(X)$ như Trọng tâm Vật lý &amp; LOTUS</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Trực giác cốt lõi:</strong> Hãy tưởng tượng mỗi giá trị $x_i$ là một quả cân có khối lượng bằng xác suất $p(x_i)$ đặt trên một thanh gỗ nhẹ. <strong>Kỳ vọng $\mu = E(X)$ chính là điểm đặt gối tựa để thanh gỗ đứng cân bằng hoàn hảo.</strong>
+        </div>
+
+        <div class="anatomy-box" id="anat-ev">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức kỳ vọng
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-color="purple" data-label="μ = E(X)" data-meaning="Hằng số cố định — điểm tựa cân bằng của toàn bộ phân phối (không phải giá trị chắc chắn sẽ xảy ra).">$E(X)$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-color="blue" data-label="∑ (tổng trọng số)" data-meaning="Cộng đóng góp của mọi giá trị có thể xảy ra (với biến liên tục thay bằng tích phân ∫).">$\sum_{x}$</span>
+            <span class="anat-term" data-color="amber" data-label="Giá trị x" data-meaning="Vị trí cánh tay đòn đặt quả cân trên trục số.">$x$</span>
+            <span class="anat-op">·</span>
+            <span class="anat-term" data-color="green" data-label="Trọng số p(x)" data-meaning="Khối lượng xác suất tại vị trí x; tổng mọi trọng số luôn bằng 1.">$p(x)$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Thanh Bập bênh Trọng tâm $E(X)$</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="ev-pre-box">Hộp 10 vé</button>
+              <button class="btn btn-sm" id="ev-pre-unif">Đều {0..4}</button>
+              <button class="btn btn-sm" id="ev-pre-skew">Lệch phải</button>
+            </div>
+          </div>
+          <div class="lab-controls lab-controls-5col">
+            <div class="control-group"><label>w(0):</label><input type="range" id="ev-w0" min="0" max="5" step="1" value="2"></div>
+            <div class="control-group"><label>w(1):</label><input type="range" id="ev-w1" min="0" max="5" step="1" value="3"></div>
+            <div class="control-group"><label>w(2):</label><input type="range" id="ev-w2" min="0" max="5" step="1" value="1"></div>
+            <div class="control-group"><label>w(3):</label><input type="range" id="ev-w3" min="0" max="5" step="1" value="2"></div>
+            <div class="control-group"><label>w(4):</label><input type="range" id="ev-w4" min="0" max="5" step="1" value="2"></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-seesaw" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Trọng tâm E(X)</div><div class="stat-value" id="ev-val-e">1,90</div></div>
+            <div class="stat-box"><div class="stat-label">LOTUS: E(X²)</div><div class="stat-value" id="ev-val-e2">5,70</div></div>
+            <div class="stat-box"><div class="stat-label">Sai khác: [E(X)]²</div><div class="stat-value" id="ev-val-sq">3,61</div></div>
+            <div class="stat-box"><div class="stat-label">Hiệu = Var(X)</div><div class="stat-value" style="color:var(--accent-3);" id="ev-val-var">2,09</div></div>
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy LOTUS &amp; Tính tuyến tính</div>
+          <strong>$E[g(X)] \neq g(E(X))$ với hàm phi tuyến!</strong> Ví dụ ngay ở bảng trên: $E(X^2) = 5{,}70$ trong khi $[E(X)]^2 = 3{,}61$. Ngược lại, tính tuyến tính $E(aX + bY) = aE(X) + bE(Y)$ <strong>luôn đúng kể cả khi $X$ và $Y$ không độc lập</strong>!
+        </div>
+
+        <div class="quick-check" data-qid="w07-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Với một vi sinh vật (PS07 Bài 3) có xác suất bằng nhau ($1/3$) để chết ($0$), giữ nguyên ($1$) hoặc phân đôi ($2$), $E(X) = 1$ có nghĩa là sau 1 phút chắc chắn còn đúng 1 cá thể không?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Có, vì kỳ vọng luôn là kết quả xuất hiện nhiều nhất.</button>
+            <button class="qc-opt">Không! $E(X)=1$ chỉ là trung bình dài hạn; xác suất còn đúng 1 cá thể chỉ là $1/3$.</button>
+            <button class="qc-opt">Không, vì $E(X)$ phải là số thập phân.</button>
+          </div>
+          <div class="qc-feedback">Chuẩn xác! Kỳ vọng là trung bình lý thuyết qua rất nhiều lần lặp độc lập, thậm chí có thể nhận giá trị mà biến ngẫu nhiên không bao giờ chạm tới (như gieo xúc xắc có $E(X)=3{,}5$).</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Phương sai $\operatorname{Var}(X)$ &amp; Đổi thang đo Tuyến tính ($aX + b$)</h2>
+        </div>
+
+        <p><strong>Phương sai</strong> đo mức độ phân tán quanh trọng tâm $\mu$ bằng <em>trung bình có trọng số diện tích của các hình vuông độ lệch</em> $(x_i - \mu)^2$. Vì có bình phương nên đơn vị bị bình phương; lấy căn bậc hai $\operatorname{SD}(X) = \sqrt{\operatorname{Var}(X)}$ giúp quay về đúng đơn vị ban đầu của $X$.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Hình vuông độ lệch $(x_i - \mu)^2$ &amp; Đổi thang đo °C → °F</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-var-squares" width="760" height="230"></canvas>
+          </div>
+          <div class="lab-controls" style="margin-top:14px;">
+            <span><strong>Đổi thang đo $Y = aX + b$</strong> (gốc $E(X)=25^\circ\text{C}$, $\operatorname{SD}(X)=3^\circ\text{C}$):</span>
+            <div class="control-group"><label>Hệ số $a$:</label><input type="range" id="sc-a" min="-2.5" max="3" step="0.1" value="1.8"><span class="control-val" id="sc-a-val">1,8</span></div>
+            <div class="control-group"><label>Hằng số $b$:</label><input type="range" id="sc-b" min="-20" max="50" step="2" value="32"><span class="control-val" id="sc-b-val">32</span></div>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">E(Y) = a·E(X) + b</div><div class="stat-value" id="sc-ey">77,0</div></div>
+            <div class="stat-box"><div class="stat-label">Var(Y) = a²·Var(X)</div><div class="stat-value" id="sc-vary">29,16</div></div>
+            <div class="stat-box"><div class="stat-label">SD(Y) = |a|·SD(X)</div><div class="stat-value" style="color:var(--accent-3);" id="sc-sdy">5,40</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w07-q2" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Nếu ta cộng thêm hằng số $+32$ vào mọi nhiệt độ ($X \mapsto X + 32$), độ lệch chuẩn và phương sai thay đổi thế nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Cả hai đều tăng thêm $32$.</button>
+            <button class="qc-opt">Độ lệch chuẩn tăng $\sqrt{32}$, phương sai tăng $32^2$.</button>
+            <button class="qc-opt">Hoàn toàn không đổi vì phép tịnh tiến chỉ dịch toàn bộ phân phối sang phải mà không làm giãn khoảng cách giữa các điểm.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Trong $(Y - \mu_Y)^2 = (aX + b - a\mu_X - b)^2 = a^2(X - \mu_X)^2$, hằng số $b$ tự triệt tiêu hoàn toàn.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Mô hình Hộp 10 vé, Roulette &amp; Quy luật $\sqrt{n}$</h2>
+        </div>
+
+        <div class="split-2">
+          <figure class="figure-card" style="margin:0;">
+            <img src="../figures/02_stat20_ten_ticket_box.png" alt="Mô hình Hộp 10 vé">
+            <figcaption>Hộp 10 vé $\{0,0,1,1,1,2,3,3,4,4\}$ có $\mu = 1{,}9$, $\sigma^2 = 2{,}09$. (<code>figures/02_stat20_ten_ticket_box.png</code>)</figcaption>
+          </figure>
+          <figure class="figure-card" style="margin:0;">
+            <img src="../figures/05_stat20_roulette_gain_box.jpg" alt="Mô hình hộp Roulette">
+            <figcaption>Quy đổi bánh xe Roulette châu Âu thành hộp vé tiền lãi/lỗ khi đặt cược. (<code>figures/05_stat20_roulette_gain_box.jpg</code>)</figcaption>
+          </figure>
+        </div>
+
+        <p style="margin-top:16px;">Khi rút có hoàn lại $n$ lần độc lập và cùng phân phối (i.i.d.) từ một hộp có trung bình $\mu$ và độ lệch chuẩn $\sigma$, <strong>Tổng $S_n$</strong> và <strong>Trung bình $\bar{X}_n$</strong> biến động theo hai hướng ngược nhau hoàn toàn bởi quy luật $\sqrt{n}$:</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> So sánh song song Tổng $S_n$ vs Trung bình $\bar{X}_n$</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="sq-n-1">n = 1</button>
+              <button class="btn btn-sm" id="sq-n-25">n = 25</button>
+              <button class="btn btn-sm btn-active" id="sq-n-100">n = 100</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="sq-n">Cỡ mẫu $n$:</label>
+              <input type="range" id="sq-n" min="1" max="100" step="1" value="100">
+              <span class="control-val" id="sq-n-val">100</span>
+            </div>
+            <div class="control-group">
+              <label for="sq-box">Mô hình hộp:</label>
+              <select id="sq-box">
+                <option value="ten">Hộp 10 vé (μ=1,9; σ≈1,446)</option>
+                <option value="roul">Roulette đỏ/đen Mỹ (μ=−0,053; σ≈0,999)</option>
+              </select>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-sqrtn" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">E(Sₙ) = nμ</div><div class="stat-value" id="sq-esn">—</div></div>
+            <div class="stat-box"><div class="stat-label">SD(Sₙ) = σ√n (PHÌNH RA)</div><div class="stat-value" style="color:var(--accent-2);" id="sq-sdsn">—</div></div>
+            <div class="stat-box"><div class="stat-label">E(X̄ₙ) = μ</div><div class="stat-value" id="sq-exn">—</div></div>
+            <div class="stat-box"><div class="stat-label">SE(X̄ₙ) = σ/√n (CO HẸP)</div><div class="stat-value" style="color:var(--accent-3);" id="sq-sdxn">—</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w07-q3" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Khi tăng cỡ mẫu từ $n = 25$ lên $n = 100$ (gấp 4 lần), độ lệch chuẩn của tổng $\operatorname{SD}(S_n)$ và sai số chuẩn của trung bình $\operatorname{SE}(\bar{X}_n)$ thay đổi thế nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$\operatorname{SD}(S_n)$ tăng gấp đôi ($\times 2$), còn $\operatorname{SE}(\bar{X}_n)$ giảm một nửa ($\div 2$).</button>
+            <button class="qc-opt">$\operatorname{SD}(S_n)$ tăng gấp 4, còn $\operatorname{SE}(\bar{X}_n)$ giảm gấp 4.</button>
+            <button class="qc-opt">Cả hai đều giảm một nửa vì dữ liệu lớn hơn luôn chính xác hơn.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Căn bậc hai của 4 là 2: tổng tích lũy dao động rộng ra theo $\sqrt{n}$, còn trung bình mẫu co hẹp lại theo $1/\sqrt{n}$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Markov, Chebyshev &amp; Luật số lớn yếu (WLLN)</h2>
+        </div>
+
+        <p>Ngay cả khi không biết phân phối có hình gì, <strong>Bất đẳng thức Chebyshev</strong> vẫn bảo đảm ít nhất $1 - 1/k^2$ xác suất nằm trong khoảng $\mu \pm k\sigma$. Áp dụng cho trung bình mẫu ta nhận được <strong>Luật số lớn yếu (WLLN)</strong>: $\bar{X}_n \xrightarrow{P} \mu$.</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Khoảng $\mu \pm k\sigma$</th><th>Cận trên Chebyshev $P(|X-\mu|\ge k\sigma)\le 1/k^2$</th><th>Cận dưới Chebyshev</th><th>Phân phối Chuẩn thực tế</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$k = 2$</td><td>$\le 25{,}0\%$</td><td>$\ge 75{,}0\%$</td><td>$\approx 95{,}4\%$</td></tr>
+              <tr><td>$k = 3$</td><td>$\le 11{,}1\%$</td><td>$\ge 88{,}9\%$</td><td>$\approx 99{,}7\%$</td></tr>
+              <tr><td>$k = 4$</td><td>$\le 6{,}25\%$</td><td>$\ge 93{,}75\%$</td><td>$\approx 99{,}99\%$</td></tr>
+              <tr><td>$k = 10$</td><td>$\le 1{,}00\%$</td><td>$\ge 99{,}0\%$</td><td>$\approx 100\%$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Tung đồng xu tích lũy — Đập tan Ngụy biện Con bạc</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="coin-100">100 lần</button>
+              <button class="btn btn-sm btn-primary" id="coin-1000">1.000 lần</button>
+              <button class="btn btn-sm" id="coin-5000">5.000 lần</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-wlln" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Số mặt Ngửa / Tổng</div><div class="stat-value" id="wlln-count">—</div></div>
+            <div class="stat-box"><div class="stat-label">Tỉ lệ Ngửa p̂</div><div class="stat-value" style="color:var(--accent);" id="wlln-prop">—</div></div>
+            <div class="stat-box"><div class="stat-label">Độ lệch đếm (Ngửa − 0,5n)</div><div class="stat-value" style="color:var(--accent-2);" id="wlln-diff">—</div></div>
+          </div>
+          <p class="lab-caption"><strong>Đập tan Ngụy biện Con bạc:</strong> Đồng xu <em>không có trí nhớ</em> để “bù lại” chuỗi Sấp trước đó. Số chênh lệch tuyệt đối $(S_n - 0{,}5n)$ thậm chí thường phình ra theo $\sqrt{n}$, nhưng khi chia cho $n$ thì tỉ lệ $\bar{X}_n$ vẫn bị pha loãng và tiến về $0{,}5$!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w07-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Tung đồng xu cân đối 10 lần liên tiếp đều ra Sấp. Ở lần tung thứ 11, xác suất ra Ngửa là bao nhiêu?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Lớn hơn $0{,}5$ vì Luật số lớn phải “kéo” tỉ lệ về $0{,}5$ ngay lập tức.</button>
+            <button class="qc-opt">Vẫn đúng bằng $0{,}5$ vì các lần tung độc lập; đồng xu cân đối bằng cách <em>pha loãng</em> sai lệch khi $n$ rất lớn.</button>
+            <button class="qc-opt">Nhỏ hơn $0{,}5$ vì đồng xu đang vào “dây Sấp”.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Tin rằng kết quả trước đó làm tăng cơ hội bù lại ở lần kế tiếp chính là Ngụy biện Con bạc (Gambler's Fallacy).</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Biến Liên tục: Đồng bộ PDF (Diện tích) &amp; CDF (Bước tăng)</h2>
+        </div>
+
+        <p>Với biến ngẫu nhiên liên tục, xác suất không còn là chiều cao của một cột rời rạc mà là <strong>diện tích dưới đường cong mật độ $f(x)$</strong> — đồng bộ chính xác với <strong>độ cao bước tăng $F(b) - F(a)$</strong> trên đồ thị hàm phân phối tích lũy CDF.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Kéo $[a, b]$ xem PDF &amp; CDF đồng bộ</span>
+            <div class="control-group">
+              <select id="pdf-dist">
+                <option value="2x">f(x) = 2x trên [0, 1] (PS07 Bài 17/20)</option>
+                <option value="unif">Đều U(0, 1)</option>
+                <option value="exp">Mũ Exp(λ=2) (cắt [0, 2])</option>
+              </select>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group"><label>Đầu mút $a$:</label><input type="range" id="pdf-a" min="0" max="0.95" step="0.02" value="0.2"><span class="control-val" id="pdf-a-val">0,20</span></div>
+            <div class="control-group"><label>Đầu mút $b$:</label><input type="range" id="pdf-b" min="0.05" max="1" step="0.02" value="0.7"><span class="control-val" id="pdf-b-val">0,70</span></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-pdfcdf" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">F(a)</div><div class="stat-value" id="pdf-fa">—</div></div>
+            <div class="stat-box"><div class="stat-label">F(b)</div><div class="stat-value" id="pdf-fb">—</div></div>
+            <div class="stat-box"><div class="stat-label">P(a &lt; X &lt; b) = F(b) − F(a)</div><div class="stat-value" style="color:var(--accent-3);" id="pdf-prob">—</div></div>
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy: $f(x)$ có thể lớn hơn $1$!</div>
+          Mật độ <strong>không phải xác suất</strong>. Ngay trong hàm $f(x) = 2x$ trên $[0,1]$, tại $x = 1$ ta có $f(1) = 2 > 1$, nhưng <strong>tổng diện tích</strong> $\int_0^1 2x\,dx$ vẫn bằng đúng $1$. Và tại mọi điểm đơn lẻ $a$, bề rộng bằng $0$ nên $P(X = a) = 0$!
+        </div>
+
+        <div class="quick-check" data-qid="w07-q5" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Với biến liên tục $X$, câu nào sau đây luôn đúng?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$P(a &lt; X &lt; b) = P(a \le X \le b) = F(b) - F(a)$ và $f(x)$ có thể lớn hơn $1$.</button>
+            <button class="qc-opt">Mật độ $f(x)$ bắt buộc phải nằm trong $[0, 1]$ tại mọi điểm.</button>
+            <button class="qc-opt">$P(X = 0{,}5)$ luôn bằng $f(0{,}5)$.</button>
+          </div>
+          <div class="qc-feedback">Đúng! Chỉ có diện tích $\int_a^b f(x)\,dx$ mới là xác suất; do đó thêm hay bớt dấu bằng ở đầu mút đều không thay đổi giá trị.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Bộ ba Liên tục: Đều $U(a,b)$, Mũ $\operatorname{Exp}(\lambda)$ &amp; Chuẩn $\mathcal{N}(\mu,\sigma^2)$</h2>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Hoạt cảnh</span> Tính Không nhớ của Phân phối Mũ $\operatorname{Exp}(\lambda)$</span>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group"><label>Đã chờ $s$:</label><input type="range" id="exp-s" min="0" max="3" step="0.2" value="1.2"><span class="control-val" id="exp-s-val">1,2</span></div>
+            <div class="control-group"><label>Chờ thêm $t$:</label><input type="range" id="exp-t" min="0.2" max="2.5" step="0.2" value="1.0"><span class="control-val" id="exp-t-val">1,0</span></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-exp" width="760" height="220"></canvas>
+          </div>
+          <p class="lab-caption" id="exp-caption">Với $\operatorname{Exp}(\lambda=0{,}8)$: $P(X > s+t \mid X > s) = P(X > t) = e^{-\lambda t}$. Phần đuôi còn lại sau khi chuẩn hóa về $1$ giống hệt đường cong xuất phát từ $0$!</p>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Phân phối Chuẩn $\mathcal{N}(\mu, \sigma^2)$ &amp; Quy tắc 68–95–99,7%</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm btn-active" id="norm-k1">±1σ (68,3%)</button>
+              <button class="btn btn-sm" id="norm-k2">±2σ (95,4%)</button>
+              <button class="btn btn-sm" id="norm-k3">±3σ (99,7%)</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group"><label>Tâm $\mu$:</label><input type="range" id="norm-mu" min="-2" max="2" step="0.2" value="0"><span class="control-val" id="norm-mu-val">0,0</span></div>
+            <div class="control-group"><label>SD $\sigma$:</label><input type="range" id="norm-sd" min="0.6" max="2" step="0.1" value="1"><span class="control-val" id="norm-sd-val">1,0</span></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-norm" width="760" height="230"></canvas>
+          </div>
+          <p class="lab-caption" id="norm-caption">Chuẩn hóa $Z = (X - \mu)/\sigma$ đưa mọi phân phối chuẩn về $\mathcal{N}(0, 1)$.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w07-q6" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 6</div>
+          <div class="qc-q">Thời gian chờ xe buýt tuân theo phân phối Mũ có trung bình $10$ phút. Bạn đã chờ đúng $10$ phút mà xe chưa đến. Xác suất xe đến trong $5$ phút <em>tiếp theo</em> so với người mới vừa ra trạm chờ $5$ phút đầu là:</div>
+          <div class="qc-options">
+            <button class="qc-opt">Lớn hơn hẳn vì bạn đã chờ đủ trung bình $10$ phút rồi.</button>
+            <button class="qc-opt">Bằng y hệt nhau ($1 - e^{-0{,}5} \approx 39{,}35\%$) nhờ tính không nhớ.</button>
+            <button class="qc-opt">Nhỏ hơn một nửa.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Phân phối Mũ không “ghi nhớ” bạn đã đợi bao lâu — mọi thời điểm bắt đầu đợi đều như mới tinh.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 7 ===================== -->
+      <section class="lesson-section" id="s7">
+        <div class="section-header">
+          <span class="section-num">07</span>
+          <h2>Phòng thí nghiệm CLT, WLLN vs CLT, $\chi^2_\nu$ &amp; $t_\nu$</h2>
+        </div>
+
+        <p><strong>Định lý Giới hạn Trung tâm (CLT):</strong> Dù phân phối gốc lệch phải mạnh như Mũ hay hình chữ U hai đỉnh, chỉ cần các biến i.i.d. có phương sai hữu hạn, phân phối chuẩn hóa $Z_n = \frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}}$ sẽ tiến về đường cong chuông $\mathcal{N}(0, 1)$ khi cỡ mẫu $n$ đủ lớn.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm CLT</span> Thử thách mọi phân phối gốc!</span>
+            <button class="btn btn-primary btn-sm" id="clt-run">Mô phỏng lại</button>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="clt-dist">Gốc:</label>
+              <select id="clt-dist">
+                <option value="exp">Mũ Exp(1) — lệch phải mạnh</option>
+                <option value="unif">Đều U(0, 1) — phẳng</option>
+                <option value="ushape">2 đỉnh chữ U (arcsine)</option>
+                <option value="tenbox">Hộp 10 vé {0,0,1,1,1,2,3,3,4,4}</option>
+                <option value="roul">Roulette Mỹ (−1/+1)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="clt-n">Cỡ mẫu $n$:</label>
+              <input type="range" id="clt-n" min="1" max="100" step="1" value="30">
+              <span class="control-val" id="clt-n-val">30</span>
+            </div>
+            <div class="control-group">
+              <label for="clt-reps">Số mẫu:</label>
+              <select id="clt-reps">
+                <option value="1000">1.000 mẫu</option>
+                <option value="3000" selected>3.000 mẫu</option>
+                <option value="5000">5.000 mẫu</option>
+              </select>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-clt" width="760" height="280"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">TB thực nghiệm Z̄</div><div class="stat-value" id="clt-mean">—</div></div>
+            <div class="stat-box"><div class="stat-label">SD thực nghiệm Z</div><div class="stat-value" id="clt-sd">—</div></div>
+            <div class="stat-box"><div class="stat-label">Chuẩn tắc lý thuyết</div><div class="stat-value" style="color:var(--accent-2);">μ=0,00 · σ=1,00</div></div>
+          </div>
+        </div>
+
+        <div class="insight-box">
+          <div class="insight-title">Hiệu chỉnh liên tục ±0,5 khi xấp xỉ Nhị thức bằng Chuẩn</div>
+          Khi $np \ge 10$ và $n(1-p) \ge 10$: $P(X \le k) \approx \Phi\!\left(\frac{k + 0{,}5 - np}{\sqrt{np(1-p)}}\right)$ (bước nhảy giá trị là 2 như Roulette thì dịch $\pm 1$).
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Tiêu chí</th><th>Luật số lớn yếu (WLLN)</th><th>Định lý Giới hạn Trung tâm (CLT)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Trả lời câu hỏi gì?</strong></td><td>$\bar{X}_n$ tiến về <em>điểm nào</em>? ($\mu$)</td><td>Độ lệch của $\bar{X}_n$ quanh $\mu$ có <em>hình dạng gì</em>?</td></tr>
+              <tr><td><strong>Công thức hội tụ</strong></td><td>$\bar{X}_n \xrightarrow{P} \mu$</td><td>$\dfrac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1)$</td></tr>
+              <tr><td><strong>Hình ảnh trực quan</strong></td><td>Khối xác suất co về một gai nhọn tại $\mu$.</td><td>Sau khi phóng to theo $\sqrt{n}$, nó hiện ra đường chuông chuẩn!</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Cầu nối W09–W11</span> Phân phối $\chi^2_\nu$ &amp; Student $t_\nu$ theo bậc tự do $\nu$</span>
+            <div class="control-group">
+              <label for="df-slider">Bậc tự do $\nu$:</label>
+              <input type="range" id="df-slider" min="1" max="30" step="1" value="5">
+              <span class="control-val" id="df-val">5</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-chit" width="760" height="230"></canvas>
+          </div>
+          <p class="lab-caption">Bên trái: $\chi^2_\nu = \sum_{i=1}^\nu Z_i^2$ (không âm, lệch phải). Bên phải: Student $t_\nu$ (nét liền) đối xứng nhưng <strong>đuôi dày hơn</strong> chuẩn tắc $\mathcal{N}(0,1)$ (nét đứt); khi $\nu \to 30$, hai đường gần như trùng khít.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w07-q7" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 7</div>
+          <div class="qc-q">Tại sao phân phối Mũ lệch mạnh cần cỡ mẫu $n$ lớn hơn so với phân phối Đều để trung bình mẫu đạt hình chuông chuẩn gần sát $\mathcal{N}(0,1)$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Vì độ lệch (skewness) ban đầu của phân phối Mũ rất lớn nên cần nhiều lần lấy trung bình hơn để khử bất đối xứng.</button>
+            <button class="qc-opt">Vì phân phối Mũ không có phương sai hữu hạn.</button>
+            <button class="qc-opt">Vì CLT chỉ áp dụng được cho biến rời rạc.</button>
+          </div>
+          <div class="qc-feedback">Tuyệt vời! Bạn có thể kiểm chứng ngay ở Phòng thí nghiệm CLT: đặt $n=5$ cho Đều đã khá chuông, nhưng Mũ vẫn còn lệch phải rõ rệt tới khi $n \ge 30$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 8 ===================== -->
+      <section class="lesson-section" id="s8">
+        <div class="section-header">
+          <span class="section-num">08</span>
+          <h2>Thực hành Tuyển chọn từ Problem Set 07 (Tự chấm &amp; Gợi ý 3 tầng)</h2>
+        </div>
+        <p>Đáp số đã đối chiếu chuẩn từ <code>PS07_LoiGiai_KyVongPhuongSaiXapXiChuan.pdf</code>. Hỗ trợ nhập dấu chấm, dấu phẩy hoặc phân số.</p>
+
+        <!-- Problem 1: PS07 Bai 2b -->
+        <article class="problem-card" data-pid="w07-p1" data-answer="0.32" data-tol="0.002" data-display-ans="0,32">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS07 Bài 2b (Phương sai rời rạc)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Số biểu mẫu cần xử lý $X$ có phân phối $P(X=0)=0{,}04$, $P(X=1)=0{,}32$, $P(X=2)=0{,}64$. Tính phương sai $\operatorname{Var}(X)$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.32">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tính $E(X)$ và $E(X^2)$ trước sẽ nhanh và ít sai số hơn.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\operatorname{Var}(X) = E(X^2) - [E(X)]^2$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$E(X)=0(0{,}04)+1(0{,}32)+2(0{,}64)=1{,}60$; $E(X^2)=1(0{,}32)+4(0{,}64)=2{,}88 \Rightarrow \operatorname{Var}(X)=2{,}88-1{,}60^2=\mathbf{0{,}32}$.</div>
+        </article>
+
+        <!-- Problem 2: PS07 Bai 5b -->
+        <article class="problem-card" data-pid="w07-p2" data-answer="29.16" data-tol="0.05" data-display-ans="29,16 (°F)²">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS07 Bài 5b (Đổi thang đo)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Nhiệt độ $X$ (°C) có $E(X)=25$ và $\operatorname{SD}(X)=3$. Đổi sang độ Fahrenheit $Y = 1{,}8X + 32$. Tính phương sai $\operatorname{Var}(Y)$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 29.16">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Hằng số $+32$ không ảnh hưởng đến phương sai, còn hệ số $1{,}8$ sẽ bị bình phương.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\operatorname{Var}(aX+b) = a^2\operatorname{Var}(X)$, với $\operatorname{Var}(X) = [\operatorname{SD}(X)]^2 = 9$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\operatorname{Var}(Y) = 1{,}8^2 \times 9 = 3{,}24 \times 9 = \mathbf{29{,}16}$.</div>
+        </article>
+
+        <!-- Problem 3: PS07 Bai 9c -->
+        <article class="problem-card" data-pid="w07-p3" data-answer="2.09" data-tol="0.01" data-display-ans="2,09">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS07 Bài 9c (Hộp 10 vé)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một hộp có 10 thẻ mang số $\{0, 0, 1, 1, 1, 2, 3, 3, 4, 4\}$. Rút ngẫu nhiên 1 thẻ, gọi $X$ là số trên thẻ. Tính phương sai $\operatorname{Var}(X)$ (chia cho $10$, không phải $9$).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 2.09">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Trung bình các số trong hộp là $\mu = 1{,}9$. Hãy tính $E(X^2)$ bằng trung bình bình phương 10 thẻ.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\sigma^2 = \frac{1}{10}\sum x_i^2 - \mu^2$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$E(X^2) = \frac{0+0+1+1+1+4+9+9+16+16}{10} = 5{,}7 \Rightarrow \operatorname{Var}(X) = 5{,}7 - 1{,}9^2 = 5{,}7 - 3{,}61 = \mathbf{2{,}09}$.</div>
+        </article>
+
+        <!-- Problem 4: PS07 Bai 15a -->
+        <article class="problem-card" data-pid="w07-p4" data-answer="62" data-tol="0.5" data-display-ans="62 phép đo">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS07 Bài 15a (Cỡ mẫu theo CLT)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một nhà thiên văn đo cùng một khoảng cách nhiều lần với sai số i.i.d. phương sai $\sigma^2 = 4$. Dùng xấp xỉ chuẩn ($z_{0{,}025} = 1{,}96$), tìm <strong>số phép đo nguyên nhỏ nhất</strong> để trung bình mẫu sai khác khoảng cách thật không quá $0{,}5$ với xác suất xấp xỉ $95\%$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 62">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Lưu ý $\sigma = \sqrt{4} = 2$ (không phải $4$!) và luôn làm tròn LÊN để đảm bảo đạt chuẩn.</div>
+          <div class="hint-panel tier-2" data-tier="2">$1{,}96 \cdot \frac{\sigma}{\sqrt{n}} \le 0{,}5 \Rightarrow n \ge \left(\frac{1{,}96 \cdot 2}{0{,}5}\right)^2$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\sqrt{n} \ge 7{,}84 \Rightarrow n \ge 61{,}47 \Rightarrow n_{\min} = \mathbf{62}$. (Lưu ý: Chebyshev đòi tới $n = 320$!)</div>
+        </article>
+
+        <!-- Problem 5: PS07 Bai 22a -->
+        <article class="problem-card" data-pid="w07-p5" data-answer="0.0228" data-tol="0.002" data-is-prob="true" data-display-ans="0,0228 (2,28%)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS07 Bài 22a (Chuẩn hóa Z)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Thời gian phản ứng của người lái xe có phân phối chuẩn $\mu = 0{,}4$ giây, $\sigma = 0{,}05$ giây. Tính xác suất thời gian phản ứng <strong>vượt quá $0{,}5$ giây</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.0228">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">$0{,}5$ giây nằm cao hơn trung bình đúng mấy độ lệch chuẩn?</div>
+          <div class="hint-panel tier-2" data-tier="2">$z = \frac{0{,}5 - 0{,}4}{0{,}05} = 2{,}0 \Rightarrow P(X > 0{,}5) = 1 - \Phi(2{,}0)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$1 - \Phi(2{,}0) = 1 - 0{,}97725 \approx \mathbf{0{,}0228}$ ($2{,}28\%$).</div>
+        </article>
+
+        <!-- Problem 6: PS07 Bai 27 -->
+        <article class="problem-card" data-pid="w07-p6" data-answer="23" data-tol="0.1" data-display-ans="23 linh kiện">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS07 Bài 27 (CLT ứng dụng)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Các linh kiện thay thế nối tiếp có tuổi thọ i.i.d. với $\mu = 100$ giờ và $\sigma = 30$ giờ. Dùng CLT ($z_{0{,}05} = 1{,}6449$), tìm <strong>số linh kiện tối thiểu</strong> (kể cả cái ban đầu) để xác suất hệ thống chạy liên tục ít nhất $2000$ giờ đạt tối thiểu $95\%$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 23">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Với $n = 20$, trung bình tổng $S_{20}$ mới bằng đúng $2000$ (xác suất chỉ $50\%$). Ta cần tăng $n$ lên lớn hơn $20$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\frac{100n - 2000}{30\sqrt{n}} \ge 1{,}6449$. Đặt $t = \sqrt{n}$ rồi giải bất phương trình bậc hai.</div>
+          <div class="hint-panel tier-3" data-tier="3">$100t^2 - 49{,}346t - 2000 \ge 0 \Rightarrow t \ge 4{,}7257 \Rightarrow n \ge 22{,}33$. Kiểm tra: $n=22$ đạt $92{,}24\%$; $n=23$ đạt $98{,}15\% \ge 95\%$. Đáp số: <strong>23</strong>.</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w06_phan_phoi_bien_ngau_nhien.html">← Tuần 06: Phân phối &amp; Biến Ngẫu nhiên</a></div>
+        <div><a href="w09_mau_va_khoang_tin_cay.html">Tiếp theo: Tuần 09 — Từ Mẫu đến Tổng thể &amp; KTC →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: Seesaw E(X) & Variance Squares ---------- */
+      function getWeights() {
+        return [0, 1, 2, 3, 4].map(i => parseFloat(document.getElementById("ev-w" + i).value));
+      }
+      function drawSeesawAndSquares() {
+        const ws = getWeights();
+        const rawSum = ws.reduce((a, b) => a + b, 0);
+        if (rawSum === 0) {
+          document.getElementById("ev-val-e").textContent = "—";
+          document.getElementById("ev-val-e2").textContent = "—";
+          document.getElementById("ev-val-sq").textContent = "—";
+          document.getElementById("ev-val-var").textContent = "—";
+          const c0 = document.getElementById("canvas-seesaw");
+          const s0 = X.setupCanvas(c0, 760, 260);
+          s0.ctx.clearRect(0, 0, s0.w, s0.h);
+          s0.ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+          s0.ctx.font = "bold 14px sans-serif"; s0.ctx.textAlign = "center";
+          s0.ctx.fillText("Hãy đặt ít nhất một trọng số w(x) > 0 để tạo phân phối xác suất hợp lệ (∑p(x) = 1).", s0.w / 2, s0.h / 2);
+          const cv0 = document.getElementById("canvas-var-squares");
+          const s20 = X.setupCanvas(cv0, 760, 230);
+          s20.ctx.clearRect(0, 0, s20.w, s20.h);
+          return;
+        }
+        const ps = ws.map(v => v / rawSum);
+        let mu = 0, e2 = 0;
+        for (let i = 0; i <= 4; i++) { mu += i * ps[i]; e2 += i * i * ps[i]; }
+        const variance = Math.max(0, e2 - mu * mu);
+
+        document.getElementById("ev-val-e").textContent = X.formatVN(mu, 2);
+        document.getElementById("ev-val-e2").textContent = X.formatVN(e2, 2);
+        document.getElementById("ev-val-sq").textContent = X.formatVN(mu * mu, 2);
+        document.getElementById("ev-val-var").textContent = X.formatVN(variance, 2);
+
+        // Seesaw canvas
+        const c = document.getElementById("canvas-seesaw");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        const pad = 64, lineY = h - 68, bw = w - 2 * pad;
+        const xToPx = x => pad + (x / 4) * bw;
+
+        const beamC = X.cssVar("--text-primary", "#222");
+        const cA = X.cssVar("--accent", "#1d5b79");
+        const cP = X.cssVar("--accent-5", "#6b4c9a");
+
+        // Fulcrum triangle at mu
+        const fx = xToPx(mu);
+        ctx.fillStyle = cP;
+        ctx.beginPath();
+        ctx.moveTo(fx, lineY + 6);
+        ctx.lineTo(fx - 18, lineY + 38);
+        ctx.lineTo(fx + 18, lineY + 38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = "bold 13px monospace"; ctx.textAlign = "center";
+        ctx.fillText("μ = E(X) = " + X.formatVN(mu, 2), fx, lineY + 56);
+
+        // Beam
+        ctx.fillStyle = beamC;
+        ctx.fillRect(pad - 24, lineY, bw + 48, 7);
+
+        // Weights
+        ps.forEach((p, x) => {
+          const px = xToPx(x);
+          const bh = Math.max(2, p * 230);
+          ctx.fillStyle = cA;
+          ctx.fillRect(px - 22, lineY - bh, 44, bh);
+          ctx.fillStyle = X.cssVar("--text-primary", "#222");
+          ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
+          ctx.fillText(X.formatVN(p, 2), px, lineY - bh - 7);
+          ctx.fillStyle = X.cssVar("--text-muted", "#666");
+          ctx.fillText("x=" + x, px, lineY + 24);
+        });
+
+        // Variance squares canvas
+        const cv = document.getElementById("canvas-var-squares");
+        const s2 = X.setupCanvas(cv, 760, 230);
+        const ctx2 = s2.ctx, w2 = s2.w, h2 = s2.h;
+        ctx2.clearRect(0, 0, w2, h2);
+        const baseY = h2 - 38;
+        const px2 = x => 70 + (x / 4) * (w2 - 140);
+        ctx2.strokeStyle = X.cssVar("--chart-axis", "#666");
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath(); ctx2.moveTo(48, baseY); ctx2.lineTo(w2 - 48, baseY); ctx2.stroke();
+
+        const unitScale = Math.min(48, (w2 - 140) / 14);
+        ps.forEach((p, x) => {
+          if (p <= 0.001) return;
+          const dev = x - mu;
+          const sqPx = Math.abs(dev) * unitScale;
+          const left = dev >= 0 ? px2(mu) : px2(x);
+          ctx2.fillStyle = "rgba(200,75,49," + Math.min(0.45, 0.1 + p * 0.9) + ")";
+          ctx2.fillRect(left, baseY - sqPx, sqPx, sqPx);
+          ctx2.strokeStyle = X.cssVar("--accent-2", "#c84b31");
+          ctx2.lineWidth = 1.2;
+          ctx2.strokeRect(left, baseY - sqPx, sqPx, sqPx);
+        });
+        ctx2.fillStyle = X.cssVar("--text-primary", "#222");
+        ctx2.font = "bold 12px monospace"; ctx2.textAlign = "center";
+        for (let i = 0; i <= 4; i++) ctx2.fillText(String(i), px2(i), baseY + 18);
+        ctx2.fillStyle = cP;
+        ctx2.beginPath(); ctx2.arc(px2(mu), baseY, 5, 0, Math.PI * 2); ctx2.fill();
+        ctx2.textAlign = "left";
+        ctx2.fillText("Mỗi hình vuông có diện tích (xᵢ − μ)² — tổng có trọng số p(xᵢ) = Var(X) = " + X.formatVN(variance, 2), 48, 22);
+      }
+
+      function updateScale() {
+        const a = parseFloat(document.getElementById("sc-a").value);
+        const b = parseFloat(document.getElementById("sc-b").value);
+        document.getElementById("sc-a-val").textContent = X.formatVN(a, 1);
+        document.getElementById("sc-b-val").textContent = String(b);
+        document.getElementById("sc-ey").textContent = X.formatVN(a * 25 + b, 1);
+        document.getElementById("sc-vary").textContent = X.formatVN(a * a * 9, 2);
+        document.getElementById("sc-sdy").textContent = X.formatVN(Math.abs(a) * 3, 2);
+      }
+
+      /* ---------- LAB 3: Sqrt(n) parallel comparison ---------- */
+      function drawSqrtN() {
+        const n = parseInt(document.getElementById("sq-n").value, 10);
+        const kind = document.getElementById("sq-box").value;
+        document.getElementById("sq-n-val").textContent = String(n);
+
+        const mu = kind === "ten" ? 1.9 : -2 / 38;
+        const sigma = kind === "ten" ? Math.sqrt(2.09) : Math.sqrt(1 - Math.pow(-2 / 38, 2));
+        const eSn = n * mu, sdSn = sigma * Math.sqrt(n);
+        const sdXn = sigma / Math.sqrt(n);
+
+        document.getElementById("sq-esn").textContent = X.formatVN(eSn, 2);
+        document.getElementById("sq-sdsn").textContent = X.formatVN(sdSn, 2);
+        document.getElementById("sq-exn").textContent = X.formatVN(mu, 3);
+        document.getElementById("sq-sdxn").textContent = X.formatVN(sdXn, 3);
+
+        const c = document.getElementById("canvas-sqrtn");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const mid = w / 2;
+        const pad = 42, ph = h - 78, baseY = h - 38;
+        const cRed = X.cssVar("--accent-2", "#c84b31");
+        const cGrn = X.cssVar("--accent-3", "#2d7a59");
+        const txtC = X.cssVar("--text-primary", "#222");
+
+        // Left curve: SD(S_n) grows as sqrt(n)
+        function drawPanel(ox, pw, title, curX, maxX, yMax, fn, col) {
+          ctx.strokeStyle = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+          ctx.lineWidth = 1;
+          ctx.strokeRect(ox, 36, pw, ph);
+          ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(title, ox, 24);
+          ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 1; i <= maxX; i++) {
+            const px = ox + ((i - 1) / (maxX - 1)) * pw;
+            const py = baseY - (fn(i) / yMax) * (ph - 10);
+            if (i === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          const cx = ox + ((curX - 1) / (maxX - 1)) * pw;
+          const cy = baseY - (fn(curX) / yMax) * (ph - 10);
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "bold 11px monospace"; ctx.textAlign = "center";
+          ctx.fillText("n=" + curX + " → " + X.formatVN(fn(curX), 2), Math.min(ox + pw - 50, Math.max(ox + 50, cx)), Math.max(52, cy - 10));
+        }
+
+        drawPanel(pad, mid - pad - 24, "Tổng: SD(Sₙ) = σ√n (PHÌNH RA)", n, 100, sigma * 10.5, i => sigma * Math.sqrt(i), cRed);
+        drawPanel(mid + 20, w - mid - pad - 20, "Trung bình: SE(X̄ₙ) = σ/√n (CO HẸP)", n, 100, sigma * 1.05, i => sigma / Math.sqrt(i), cGrn);
+      }
+
+      /* ---------- LAB 4: WLLN Coin Flip ---------- */
+      let wllnData = [];
+      function runWLLN(n) {
+        wllnData = [];
+        let heads = 0;
+        const step = Math.max(1, Math.floor(n / 180));
+        for (let i = 1; i <= n; i++) {
+          if (Math.random() < 0.5) heads++;
+          if (i % step === 0 || i === n) wllnData.push({ n: i, p: heads / i });
+        }
+        document.getElementById("wlln-count").textContent = heads + " / " + n;
+        document.getElementById("wlln-prop").textContent = X.formatVN(heads / n, 4);
+        const diff = heads - 0.5 * n;
+        document.getElementById("wlln-diff").textContent = (diff >= 0 ? "+" : "") + X.formatVN(diff, 1);
+        drawWLLN();
+      }
+      function drawWLLN() {
+        const c = document.getElementById("canvas-wlln");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        if (!wllnData.length) return;
+        const pad = { l: 48, r: 20, t: 20, b: 30 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const maxN = wllnData[wllnData.length - 1].n;
+        const yToPx = p => pad.t + (1 - p) * ph;
+        const xToPx = n => pad.l + (n / maxN) * pw;
+
+        ctx.strokeStyle = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+        [0, 0.25, 0.5, 0.75, 1].forEach(yv => {
+          const py = yToPx(yv);
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+          ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText(X.formatVN(yv, 2), pad.l - 6, py + 4);
+        });
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31"); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(pad.l, yToPx(0.5)); ctx.lineTo(pad.l + pw, yToPx(0.5)); ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2;
+        ctx.beginPath();
+        wllnData.forEach((pt, i) => {
+          const px = xToPx(pt.n), py = yToPx(pt.p);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        [0, 0.25, 0.5, 0.75, 1].forEach(frac => {
+          const nv = Math.round(maxN * frac);
+          ctx.fillText(String(nv), xToPx(nv), pad.t + ph + 16);
+        });
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31"); ctx.textAlign = "right";
+        ctx.fillText("Lý thuyết p = 0,50", pad.l + pw - 6, yToPx(0.5) - 6);
+      }
+
+      /* ---------- LAB 5: Synchronized PDF + CDF ---------- */
+      function drawPDFCDF() {
+        const dist = document.getElementById("pdf-dist").value;
+        const aEl = document.getElementById("pdf-a");
+        const bEl = document.getElementById("pdf-b");
+        let a = parseFloat(aEl.value);
+        let b = parseFloat(bEl.value);
+        if (b < a + 0.02) {
+          b = Math.min(1, a + 0.02);
+          bEl.value = b.toFixed(2);
+        }
+        const xMax = dist === "exp" ? 2 : 1;
+        const aX = a * xMax, bX = b * xMax;
+        document.getElementById("pdf-a-val").textContent = X.formatVN(aX, 2);
+        document.getElementById("pdf-b-val").textContent = X.formatVN(bX, 2);
+
+        const pdf = x => dist === "2x" ? 2 * x : dist === "unif" ? 1 : 2 * Math.exp(-2 * x);
+        const cdf = x => dist === "2x" ? x * x : dist === "unif" ? x : 1 - Math.exp(-2 * x);
+        const yPdfMax = dist === "2x" ? 2.2 : dist === "unif" ? 1.5 : 2.2;
+
+        document.getElementById("pdf-fa").textContent = X.formatVN(cdf(aX), 3);
+        document.getElementById("pdf-fb").textContent = X.formatVN(cdf(bX), 3);
+        document.getElementById("pdf-prob").textContent = X.formatVN(cdf(bX) - cdf(aX), 3);
+
+        const c = document.getElementById("canvas-pdfcdf");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        const mid = w / 2, pad = 42, ph = h - 76, baseY = h - 36;
+        const cA = X.cssVar("--accent", "#1d5b79");
+        const cG = X.cssVar("--accent-3", "#2d7a59");
+        const txtC = X.cssVar("--text-primary", "#222");
+        const axisC = X.cssVar("--chart-axis", "#666");
+
+        // Left: PDF
+        const lw = mid - pad - 24;
+        const lpx = x => pad + (x / xMax) * lw;
+        const lpy = y => baseY - (y / yPdfMax) * ph;
+        ctx.fillStyle = "rgba(45,122,89,0.32)";
+        ctx.beginPath(); ctx.moveTo(lpx(aX), baseY);
+        for (let i = 0; i <= 40; i++) {
+          const x = aX + (bX - aX) * (i / 40);
+          ctx.lineTo(lpx(x), lpy(pdf(x)));
+        }
+        ctx.lineTo(lpx(bX), baseY); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = cA; ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const x = xMax * (i / 60);
+          if (i === 0) ctx.moveTo(lpx(x), lpy(pdf(x))); else ctx.lineTo(lpx(x), lpy(pdf(x)));
+        }
+        ctx.stroke();
+        ctx.strokeStyle = axisC; ctx.lineWidth = 1.2;
+        ctx.strokeRect(pad, baseY - ph, lw, ph);
+        ctx.fillStyle = axisC; ctx.font = "10.5px monospace"; ctx.textAlign = "right";
+        [0, 1, 2].forEach(yv => {
+          if (yv <= yPdfMax) ctx.fillText(String(yv), pad - 6, lpy(yv) + 4);
+        });
+        ctx.textAlign = "center";
+        ctx.fillText("0", lpx(0), baseY + 15);
+        ctx.fillText(X.formatVN(xMax, 0), lpx(xMax), baseY + 15);
+        ctx.fillStyle = cG;
+        ctx.fillText("a", lpx(aX), baseY + 26);
+        ctx.fillText("b", lpx(bX), baseY + 26);
+        ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("PDF: Diện tích dưới f(x) = " + X.formatVN(cdf(bX) - cdf(aX), 3), pad, 22);
+
+        // Right: CDF
+        const rx = mid + 20, rw = w - rx - 24;
+        const rpx = x => rx + (x / xMax) * rw;
+        const rpy = y => baseY - y * ph;
+        ctx.strokeStyle = cA; ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const x = xMax * (i / 60);
+          if (i === 0) ctx.moveTo(rpx(x), rpy(cdf(x))); else ctx.lineTo(rpx(x), rpy(cdf(x)));
+        }
+        ctx.stroke();
+        // Vertical jump arrow
+        ctx.strokeStyle = cG; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rpx(bX), rpy(cdf(aX))); ctx.lineTo(rpx(bX), rpy(cdf(bX))); ctx.stroke();
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(rpx(aX), rpy(cdf(aX))); ctx.lineTo(rpx(bX), rpy(cdf(aX))); ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle = axisC; ctx.lineWidth = 1.2;
+        ctx.strokeRect(rx, baseY - ph, rw, ph);
+        ctx.fillStyle = axisC; ctx.font = "10.5px monospace"; ctx.textAlign = "right";
+        ctx.fillText("0", rx - 5, rpy(0) + 4);
+        ctx.fillText("1", rx - 5, rpy(1) + 4);
+        ctx.textAlign = "center";
+        ctx.fillText("0", rpx(0), baseY + 15);
+        ctx.fillText(X.formatVN(xMax, 0), rpx(xMax), baseY + 15);
+        ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("CDF: Bước tăng F(b) − F(a) = " + X.formatVN(cdf(bX) - cdf(aX), 3), rx, 22);
+      }
+
+      /* ---------- LAB 6a: Exponential Memoryless ---------- */
+      function drawExp() {
+        const s = parseFloat(document.getElementById("exp-s").value);
+        const t = parseFloat(document.getElementById("exp-t").value);
+        const lam = 0.8;
+        document.getElementById("exp-s-val").textContent = X.formatVN(s, 1);
+        document.getElementById("exp-t-val").textContent = X.formatVN(t, 1);
+        const tail = Math.exp(-lam * t);
+        document.getElementById("exp-caption").innerHTML =
+          "Với $\\operatorname{Exp}(\\lambda=0{,}8)$: $P(X > " + X.formatVN(s + t, 1) + " \\mid X > " + X.formatVN(s, 1) + ") = P(X > " + X.formatVN(t, 1) + ") = e^{-0{,}8 \\cdot " + X.formatVN(t, 1) + "} = \\mathbf{" + X.formatVN(tail, 3) + "}$.";
+        X.renderMath(document.getElementById("exp-caption"));
+
+        const c = document.getElementById("canvas-exp");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 220);
+        ctx.clearRect(0, 0, w, h);
+        const pad = 44, pw = w - 2 * pad, ph = h - 66, baseY = h - 32, xMax = 6;
+        const xpx = x => pad + (x / xMax) * pw;
+        const ypx = y => baseY - (y / lam) * ph;
+
+        // Tail past s+t
+        ctx.fillStyle = "rgba(45,122,89,0.42)";
+        ctx.beginPath(); ctx.moveTo(xpx(s + t), baseY);
+        for (let i = 0; i <= 40; i++) {
+          const x = (s + t) + (xMax - s - t) * (i / 40);
+          ctx.lineTo(xpx(x), ypx(lam * Math.exp(-lam * x)));
+        }
+        ctx.lineTo(xpx(xMax), baseY); ctx.closePath(); ctx.fill();
+
+        // Conditioning window [s, s+t]
+        ctx.fillStyle = "rgba(200,75,49,0.22)";
+        ctx.beginPath(); ctx.moveTo(xpx(s), baseY);
+        for (let i = 0; i <= 30; i++) {
+          const x = s + t * (i / 30);
+          ctx.lineTo(xpx(x), ypx(lam * Math.exp(-lam * x)));
+        }
+        ctx.lineTo(xpx(s + t), baseY); ctx.closePath(); ctx.fill();
+
+        // Main curve
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const x = xMax * (i / 80);
+          const y = lam * Math.exp(-lam * x);
+          if (i === 0) ctx.moveTo(xpx(x), ypx(y)); else ctx.lineTo(xpx(x), ypx(y));
+        }
+        ctx.stroke();
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#666"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pad, baseY); ctx.lineTo(pad + pw, baseY); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "center";
+        ctx.fillText("0", xpx(0), baseY + 16);
+        ctx.fillText("s=" + X.formatVN(s, 1), xpx(s), baseY + 16);
+        ctx.fillText("s+t=" + X.formatVN(s + t, 1), xpx(s + t), baseY + 16);
+        ctx.fillText("6", xpx(6), baseY + 16);
+        ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.fillText("Đỏ: [s, s+t]", pad + pw, 18);
+        ctx.fillStyle = X.cssVar("--accent-3", "#2d7a59");
+        ctx.fillText("Xanh: X > s+t", pad + pw, 34);
+      }
+
+      /* ---------- LAB 6b: Normal 68-95-99.7 ---------- */
+      let normK = 1;
+      function drawNorm() {
+        const mu = parseFloat(document.getElementById("norm-mu").value);
+        const sd = parseFloat(document.getElementById("norm-sd").value);
+        document.getElementById("norm-mu-val").textContent = X.formatVN(mu, 1);
+        document.getElementById("norm-sd-val").textContent = X.formatVN(sd, 1);
+        const lo = mu - normK * sd, hi = mu + normK * sd;
+        const pct = (X.normalCDF(normK) - X.normalCDF(-normK)) * 100;
+        document.getElementById("norm-caption").textContent =
+          "Miền [" + X.formatVN(lo, 2) + "; " + X.formatVN(hi, 2) + "] (tương ứng Z ∈ [−" + normK + "; +" + normK + "]) chứa " + X.formatVN(pct, 2) + "% tổng diện tích.";
+
+        const c = document.getElementById("canvas-norm");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 230);
+        ctx.clearRect(0, 0, w, h);
+        const pad = 44, pw = w - 2 * pad, ph = h - 66, baseY = h - 32;
+        const xMin = -6, xMax = 6, yMax = 0.72;
+        const xpx = x => pad + ((x - xMin) / (xMax - xMin)) * pw;
+        const ypx = y => baseY - (y / yMax) * ph;
+
+        ctx.fillStyle = "rgba(29,91,121,0.28)";
+        ctx.beginPath(); ctx.moveTo(xpx(Math.max(xMin, lo)), baseY);
+        for (let i = 0; i <= 60; i++) {
+          const x = Math.max(xMin, lo) + (Math.min(xMax, hi) - Math.max(xMin, lo)) * (i / 60);
+          ctx.lineTo(xpx(x), ypx(X.normalPDF(x, mu, sd)));
+        }
+        ctx.lineTo(xpx(Math.min(xMax, hi)), baseY); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const x = xMin + (xMax - xMin) * (i / 120);
+          if (i === 0) ctx.moveTo(xpx(x), ypx(X.normalPDF(x, mu, sd))); else ctx.lineTo(xpx(x), ypx(X.normalPDF(x, mu, sd)));
+        }
+        ctx.stroke();
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#666"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pad, baseY); ctx.lineTo(pad + pw, baseY); ctx.stroke();
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = X.cssVar("--accent-5", "#6b4c9a"); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(xpx(mu), baseY); ctx.lineTo(xpx(mu), ypx(X.normalPDF(mu, mu, sd))); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "center";
+        [-4, -2, 0, 2, 4].forEach(xv => ctx.fillText(String(xv), xpx(xv), baseY + 16));
+        ctx.fillStyle = X.cssVar("--accent-5", "#6b4c9a"); ctx.font = "bold 11px sans-serif";
+        ctx.fillText("μ=" + X.formatVN(mu, 1), xpx(mu), Math.max(16, ypx(X.normalPDF(mu, mu, sd)) - 8));
+      }
+
+      /* ---------- LAB 7a: CLT Laboratory ---------- */
+      let cltSamples = [];
+      const tenBox = [0, 0, 1, 1, 1, 2, 3, 3, 4, 4];
+      function sampleOne(kind) {
+        if (kind === "exp") return -Math.log(1 - Math.random());
+        if (kind === "unif") return Math.random();
+        if (kind === "ushape") return Math.pow(Math.sin(Math.random() * Math.PI * 0.5), 2);
+        if (kind === "tenbox") return tenBox[Math.floor(Math.random() * 10)];
+        return Math.random() < 18 / 38 ? 1 : -1; // Roulette
+      }
+      function getParams(kind) {
+        if (kind === "exp") return { mu: 1, sd: 1 };
+        if (kind === "unif") return { mu: 0.5, sd: 1 / Math.sqrt(12) };
+        if (kind === "ushape") return { mu: 0.5, sd: Math.sqrt(0.125) };
+        if (kind === "tenbox") return { mu: 1.9, sd: Math.sqrt(2.09) };
+        const mu = -2 / 38; return { mu, sd: Math.sqrt(1 - mu * mu) };
+      }
+      function runCLT() {
+        const kind = document.getElementById("clt-dist").value;
+        const n = parseInt(document.getElementById("clt-n").value, 10);
+        const reps = parseInt(document.getElementById("clt-reps").value, 10);
+        document.getElementById("clt-n-val").textContent = String(n);
+        const { mu, sd } = getParams(kind);
+        const se = sd / Math.sqrt(n);
+        cltSamples = [];
+        let sumZ = 0, sumZ2 = 0;
+        for (let r = 0; r < reps; r++) {
+          let s = 0;
+          for (let i = 0; i < n; i++) s += sampleOne(kind);
+          const z = (s / n - mu) / se;
+          cltSamples.push(z);
+          sumZ += z; sumZ2 += z * z;
+        }
+        const mZ = sumZ / reps;
+        const sdZ = Math.sqrt(Math.max(0, sumZ2 / reps - mZ * mZ));
+        document.getElementById("clt-mean").textContent = X.formatVN(mZ, 3);
+        document.getElementById("clt-sd").textContent = X.formatVN(sdZ, 3);
+        drawCLT();
+      }
+      function drawCLT() {
+        const c = document.getElementById("canvas-clt");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 280);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 44, r: 22, t: 24, b: 32 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b, baseY = pad.t + ph;
+        const zMin = -4, zMax = 4, bins = 40, bw = (zMax - zMin) / bins;
+        const counts = new Array(bins).fill(0);
+        cltSamples.forEach(z => {
+          const idx = Math.floor((z - zMin) / bw);
+          if (idx >= 0 && idx < bins) counts[idx]++;
+        });
+        const dens = counts.map(ct => ct / (cltSamples.length * bw));
+        const yMax = Math.max(0.46, ...dens) * 1.08;
+        const xpx = z => pad.l + ((z - zMin) / (zMax - zMin)) * pw;
+        const ypx = y => baseY - (y / yMax) * ph;
+
+        ctx.fillStyle = "rgba(29,91,121,0.34)";
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79");
+        ctx.lineWidth = 1;
+        dens.forEach((d, i) => {
+          const x1 = xpx(zMin + i * bw), x2 = xpx(zMin + (i + 1) * bw);
+          ctx.fillRect(x1, ypx(d), x2 - x1 - 1, baseY - ypx(d));
+          ctx.strokeRect(x1, ypx(d), x2 - x1 - 1, baseY - ypx(d));
+        });
+
+        // Overlay N(0,1)
+        ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const z = zMin + (zMax - zMin) * (i / 120);
+          if (i === 0) ctx.moveTo(xpx(z), ypx(X.normalPDF(z))); else ctx.lineTo(xpx(z), ypx(X.normalPDF(z)));
+        }
+        ctx.stroke();
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#666"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pad.l, baseY); ctx.lineTo(pad.l + pw, baseY); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "center";
+        [-3, -2, -1, 0, 1, 2, 3].forEach(z => ctx.fillText(String(z), xpx(z), baseY + 16));
+      }
+
+      /* ---------- LAB 7b: Chi2 & Student t ---------- */
+      function drawChiT() {
+        const df = parseInt(document.getElementById("df-slider").value, 10);
+        document.getElementById("df-val").textContent = String(df);
+        const c = document.getElementById("canvas-chit");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 230);
+        ctx.clearRect(0, 0, w, h);
+        const mid = w / 2, pad = 36, ph = h - 68, baseY = h - 32;
+        const cA = X.cssVar("--accent", "#1d5b79");
+        const cB = X.cssVar("--accent-2", "#c84b31");
+        const cP = X.cssVar("--accent-5", "#6b4c9a");
+
+        // Chi2 left
+        const lw = mid - pad - 20, xMax = Math.max(12, df * 2.4);
+        let maxC = 0.01;
+        for (let i = 1; i <= 80; i++) maxC = Math.max(maxC, X.chi2PDF(xMax * i / 80, df));
+        ctx.strokeStyle = cP; ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let i = 1; i <= 80; i++) {
+          const x = xMax * i / 80, y = X.chi2PDF(x, df);
+          const px = pad + (x / xMax) * lw, py = baseY - (y / (maxC * 1.12)) * ph;
+          if (i === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#666"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pad, baseY); ctx.lineTo(pad + lw, baseY); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Khi-bình phương χ²(ν=" + df + ")", pad, 22);
+
+        // Student t right vs N(0,1)
+        const rx = mid + 18, rw = w - rx - 24;
+        const tpx = z => rx + ((z + 4.5) / 9) * rw;
+        const tpy = y => baseY - (y / 0.44) * ph;
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = cB; ctx.lineWidth = 1.8; ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const z = -4.5 + 9 * i / 80;
+          if (i === 0) ctx.moveTo(tpx(z), tpy(X.normalPDF(z))); else ctx.lineTo(tpx(z), tpy(X.normalPDF(z)));
+        }
+        ctx.stroke(); ctx.restore();
+        ctx.strokeStyle = cA; ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const z = -4.5 + 9 * i / 80;
+          if (i === 0) ctx.moveTo(tpx(z), tpy(X.tPDF(z, df))); else ctx.lineTo(tpx(z), tpy(X.tPDF(z, df)));
+        }
+        ctx.stroke();
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#666"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(rx, baseY); ctx.lineTo(rx + rw, baseY); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.fillText("Student t(ν=" + df + ") vs Chuẩn tắc N(0,1)", rx, 22);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-ev");
+
+        // Seesaw + squares
+        const evPresets = ["ev-pre-box", "ev-pre-unif", "ev-pre-skew"];
+        function setEvActive(id) {
+          evPresets.forEach(pid => document.getElementById(pid).classList.toggle("btn-active", pid === id));
+        }
+        [0, 1, 2, 3, 4].forEach(i => document.getElementById("ev-w" + i).addEventListener("input", () => {
+          setEvActive(""); drawSeesawAndSquares();
+        }));
+        document.getElementById("ev-pre-box").addEventListener("click", () => {
+          setEvActive("ev-pre-box");
+          [2, 3, 1, 2, 2].forEach((v, i) => document.getElementById("ev-w" + i).value = v); drawSeesawAndSquares();
+        });
+        document.getElementById("ev-pre-unif").addEventListener("click", () => {
+          setEvActive("ev-pre-unif");
+          [2, 2, 2, 2, 2].forEach((v, i) => document.getElementById("ev-w" + i).value = v); drawSeesawAndSquares();
+        });
+        document.getElementById("ev-pre-skew").addEventListener("click", () => {
+          setEvActive("ev-pre-skew");
+          [5, 3, 1, 1, 0].forEach((v, i) => document.getElementById("ev-w" + i).value = v); drawSeesawAndSquares();
+        });
+        drawSeesawAndSquares();
+
+        ["sc-a", "sc-b"].forEach(id => document.getElementById(id).addEventListener("input", updateScale));
+        updateScale();
+
+        // Sqrt(n)
+        const sqPresets = [1, 25, 100];
+        function syncSqActive(nVal) {
+          sqPresets.forEach(nv => document.getElementById("sq-n-" + nv).classList.toggle("btn-active", nv === nVal));
+        }
+        document.getElementById("sq-n").addEventListener("input", function () {
+          syncSqActive(parseInt(this.value, 10));
+          drawSqrtN();
+        });
+        document.getElementById("sq-box").addEventListener("change", drawSqrtN);
+        sqPresets.forEach(nv => document.getElementById("sq-n-" + nv).addEventListener("click", () => {
+          document.getElementById("sq-n").value = nv; syncSqActive(nv); drawSqrtN();
+        }));
+        drawSqrtN();
+
+        // WLLN
+        document.getElementById("coin-100").addEventListener("click", () => runWLLN(100));
+        document.getElementById("coin-1000").addEventListener("click", () => runWLLN(1000));
+        document.getElementById("coin-5000").addEventListener("click", () => runWLLN(5000));
+        runWLLN(1000);
+
+        // PDF + CDF
+        ["pdf-dist", "pdf-a", "pdf-b"].forEach(id => document.getElementById(id).addEventListener("input", drawPDFCDF));
+        drawPDFCDF();
+
+        // Exp + Norm
+        ["exp-s", "exp-t"].forEach(id => document.getElementById(id).addEventListener("input", drawExp));
+        drawExp();
+        ["norm-mu", "norm-sd"].forEach(id => document.getElementById(id).addEventListener("input", drawNorm));
+        [1, 2, 3].forEach(k => document.getElementById("norm-k" + k).addEventListener("click", function () {
+          normK = k;
+          [1, 2, 3].forEach(j => document.getElementById("norm-k" + j).classList.toggle("btn-active", j === k));
+          drawNorm();
+        }));
+        drawNorm();
+
+        // CLT & Chi2/t (debounced n slider for smooth dragging at 5.000 reps)
+        let cltTimer = null;
+        document.getElementById("clt-run").addEventListener("click", runCLT);
+        document.getElementById("clt-dist").addEventListener("change", runCLT);
+        document.getElementById("clt-reps").addEventListener("change", runCLT);
+        document.getElementById("clt-n").addEventListener("input", function () {
+          document.getElementById("clt-n-val").textContent = String(this.value);
+          clearTimeout(cltTimer);
+          cltTimer = setTimeout(runCLT, 60);
+        });
+        runCLT();
+
+        document.getElementById("df-slider").addEventListener("input", drawChiT);
+        drawChiT();
+
+        X.onRedraw(() => { drawSeesawAndSquares(); drawSqrtN(); drawWLLN(); drawPDFCDF(); drawExp(); drawNorm(); drawCLT(); drawChiT(); });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 13: Thiết kế Thí nghiệm &amp; Nghiên cứu Quan sát — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W13">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 13 · Thiết kế Thí nghiệm &amp; Quan sát</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 13</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Hiệu lực nội tại vs khái quát</a></li>
+        <li><a href="#s2">2. Phân khối: CRD vs RBD</a></li>
+        <li><a href="#s3">3. Hiệu ứng Cụm &amp; Ngụy lặp</a></li>
+        <li><a href="#s4">4. Nghiên cứu Quan sát &amp; DiD</a></li>
+        <li><a href="#s5">5. Cohort, Case–Control &amp; OR</a></li>
+        <li><a href="#s6">6. Luyện tập PS13 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 13</span>
+          <span id="toc-progress-text">0 / 12 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 13 · Khối 4: Nhân quả &amp; Thiết kế Thí nghiệm</span>
+        <h1>Thiết kế Thí nghiệm &amp; Nghiên cứu Quan sát</h1>
+        <p class="hero-lead">
+          Một thí nghiệm tốt không chỉ cần gán ngẫu nhiên. Khám phá ma trận 2×2 hiệu lực, vì sao <strong>phân khối (RBD)</strong> làm sụt giảm phương sai, cách <strong>hiệu ứng cụm (DE)</strong> bóp méo cỡ mẫu hiệu dụng, và cách <strong>Khác biệt trong khác biệt (DiD)</strong> ước lượng tác động khi không thể làm RCT.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W13 + PS13 + MAT1052</span>
+          <span class="meta-chip">🧪 4 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 6 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Ma trận 2×2: Hiệu lực Nội tại vs Khái quát hóa</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Tuyển 20 tình nguyện viên tại bệnh viện rồi gán ngẫu nhiên thuốc mới/giả dược thì mạnh ở mặt nào? Ngược lại, khảo sát 5.000 người chọn ngẫu nhiên toàn quốc nhưng không có nhóm đối chứng thì yếu ở đâu?
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W13_book_38.jpg" alt="Minh họa thiết kế thí nghiệm RCT và hai trục hiệu lực">
+          <figcaption>Minh họa hai công cụ độc lập trong thiết kế nghiên cứu: Chọn mẫu ngẫu nhiên (khái quát hóa) và Gán ngẫu nhiên (nhân quả nội tại). (Nguồn: <code>figures/W13_book_38.jpg</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 1</span> Ma trận 2×2 Hiệu lực Nội tại &amp; Khái quát (PS13 Bài 1)</span>
+          </div>
+          <div class="lab-controls">
+            <button class="btn btn-sm btn-active" id="val-assign-btn">Gán ngẫu nhiên: BẬT</button>
+            <button class="btn btn-sm" id="val-sample-btn">Lấy mẫu ngẫu nhiên: TẮT</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-validity" width="760" height="250"></canvas>
+          </div>
+          <p class="lab-caption" id="val-desc">Đang ở ô <strong>Nội tại CAO · Khái quát THẤP</strong> — giống Nghiên cứu A (PS13 Bài 1): 20 tình nguyện viên bệnh viện được gán ngẫu nhiên nghiêm ngặt.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w13-q1" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Công cụ nào trực tiếp tạo ra <strong>hiệu lực nội tại</strong> (giúp kết luận nhân quả đáng tin bằng cách cân bằng cả biến nhiễu đã đo lẫn chưa đo)?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Gán ngẫu nhiên (Random assignment).</button>
+            <button class="qc-opt">Chọn mẫu ngẫu nhiên (Random sampling).</button>
+            <button class="qc-opt">Tăng kích thước bảng khảo sát quan sát.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Gán ngẫu nhiên đảm bảo hiệu lực nội tại; còn chọn mẫu ngẫu nhiên đảm bảo hiệu lực khái quát ra tổng thể.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>So sánh Thiết kế Hoàn toàn Ngẫu nhiên (CRD) vs Phân khối (RBD)</h2>
+        </div>
+
+        <p>Khi biết trước một yếu tố nền mạnh (như học lực Cao/TB/Thấp hoặc giới tính), ta chia đối tượng thành các <strong>khối (blocks)</strong> đồng nhất rồi mới gán ngẫu nhiên trong từng khối. Phân khối giúp loại bỏ các phép gán mất cân bằng xui xẻo và giảm mạnh phương sai của $\hat{\tau}$.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 2</span> Mô phỏng lặp CRD vs RBD (Tác động thật $\tau = +4{,}0$)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" id="rbd-run">Chạy 500 phép gán ngẫu nhiên</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="rbd-gap">Chênh lệch nền giữa các khối:</label>
+              <input type="range" id="rbd-gap" min="0" max="20" step="2" value="14">
+              <span class="control-val" id="rbd-gap-val">14</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-rbd" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">SD của $\hat{\tau}$ (CRD)</div><div class="stat-value" id="rbd-sd-crd" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">SD của $\hat{\tau}$ (RBD)</div><div class="stat-value" id="rbd-sd-rbd" style="color:var(--accent-3);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Giảm phương sai</div><div class="stat-value" id="rbd-ratio">—</div></div>
+            <div class="stat-box"><div class="stat-label">Tác động thật $\tau$</div><div class="stat-value">+4,00</div></div>
+          </div>
+          <p class="lab-caption">Kéo chênh lệch nền giữa các khối lên cao: phân phối CRD phình rộng ra hai bên, trong khi RBD luôn bám sát giá trị thật $\tau = +4{,}0$!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w13-q2" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Trong PS13 Bài 9, thiết kế phân khối có $352.800$ phép gán hợp lệ, còn CRD có $2.704.156$ phép gán (nhiều gấp $7{,}66$ lần). Phần chênh lệch đó đại diện cho điều gì?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Các phép gán chính xác hơn nhờ tự do hơn.</button>
+            <button class="qc-opt">Các phép gán mất cân bằng giữa các khối — nguồn gây tăng phương sai không cần thiết.</button>
+            <button class="qc-opt">Các thí nghiệm bị thiếu dữ liệu.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Phân khối cắt bỏ những phép gán mà một nhóm vô tình gom quá nhiều đối tượng khối Cao hoặc khối Thấp.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Hiệu ứng Cụm (Design Effect) &amp; Bẫy Ngụy lặp</h2>
+        </div>
+
+        <p>Khi can thiệp được gán theo <strong>cụm</strong> (trường học, lớp học, chuồng gà, nhóm làm việc) thay vì từng cá nhân, các cá thể trong cùng cụm có xu hướng giống nhau (tương quan nội cụm $\rho = \text{ICC} &gt; 0$). Hệ quả là phương sai bị phóng đại bởi <strong>Hệ số thiết kế (DE)</strong>:</p>
+
+        <div class="anatomy-box" id="anat-de">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác (di chuột hoặc bấm vào từng cụm)
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="de" data-color="purple" data-label="Design Effect (DE)" data-meaning="Hệ số phóng đại phương sai do lấy mẫu/gán can thiệp theo cụm thay vì từng cá thể độc lập.">$\text{DE}$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="one" data-color="blue" data-label="1" data-meaning="Khi các cá thể trong cụm hoàn toàn độc lập ($\rho = 0$), DE = 1 và không mất thông tin.">$1$</span>
+            <span class="anat-op">+</span>
+            <span class="anat-term" data-key="m1" data-color="green" data-label="(m − 1)" data-meaning="Số lượng hàng xóm cùng cụm với mỗi cá thể (cỡ cụm trừ 1). Cụm càng lớn thì DE càng bùng nổ!">$(m - 1)$</span>
+            <span class="anat-op">·</span>
+            <span class="anat-term" data-key="rho" data-color="red" data-label="ρ (ICC)" data-meaning="Hệ số tương quan nội cụm (Intra-Class Correlation): mức độ giống nhau giữa hai người cùng một cụm. Giá trị từ 0 đến 1.">$\rho$</span>
+            <span class="anat-op">,&nbsp;</span>
+            <span class="anat-term" data-key="neff" data-color="purple" data-label="Cỡ mẫu hiệu dụng" data-meaning="Tổng số quan sát thực sự N sau khi chia cho DE. Đây mới là số thông tin độc lập tương đương!">$n_{\text{eff}} = \frac{N}{\text{DE}}$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 3</span> Cỡ mẫu hiệu dụng sụt giảm khi ICC $\rho$ tăng</span>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="de-k">Số cụm ($K$):</label>
+              <input type="range" id="de-k" min="4" max="30" step="2" value="10">
+              <span class="control-val" id="de-k-val">10</span>
+            </div>
+            <div class="control-group">
+              <label for="de-m">Cỡ mỗi cụm ($m$):</label>
+              <input type="range" id="de-m" min="5" max="60" step="5" value="25">
+              <span class="control-val" id="de-m-val">25</span>
+            </div>
+            <div class="control-group">
+              <label for="de-rho">ICC ($\rho$):</label>
+              <input type="range" id="de-rho" min="0" max="0.50" step="0.01" value="0.10">
+              <span class="control-val" id="de-rho-val">0,10</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-de" width="760" height="230"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Tổng cá thể ($N = K\cdot m$)</div><div class="stat-value" id="de-N">250</div></div>
+            <div class="stat-box"><div class="stat-label">Hệ số thiết kế (DE)</div><div class="stat-value" id="de-val" style="color:var(--accent-2);">3,40</div></div>
+            <div class="stat-box"><div class="stat-label">Cỡ mẫu hiệu dụng ($n_{\text{eff}}$)</div><div class="stat-value" id="de-neff" style="color:var(--accent-3);">73,5</div></div>
+            <div class="stat-box"><div class="stat-label">$\text{SE}_{\text{cụm}} / \text{SE}_{\text{ngây thơ}}$</div><div class="stat-value" id="de-semult">1,84×</div></div>
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy Ngụy lặp (Pseudo-replication)</div>
+          Nếu giao diện phần mềm được gán theo <strong>5 nhóm làm việc</strong> (mỗi nhóm 8 người = 40 người), thì đơn vị thí nghiệm độc lập chỉ là <strong>5</strong> chứ không phải 40! Phân tích ngây thơ với $n=40$ làm SE quá nhỏ, $p$-value nhỏ giả tạo và thổi phồng sai lầm loại I.
+        </div>
+
+        <div class="quick-check" data-qid="w13-q3" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Với $K=10$ lớp học, mỗi lớp $m=25$ học sinh ($N=250$) và $\rho = 0{,}10$, giá trị $\text{DE}$ và $n_{\text{eff}}$ lần lượt là:</div>
+          <div class="qc-options">
+            <button class="qc-opt">$\text{DE} = 1{,}00$ và $n_{\text{eff}} = 250$.</button>
+            <button class="qc-opt">$\text{DE} = 2{,}50$ và $n_{\text{eff}} = 100$.</button>
+            <button class="qc-opt">$\text{DE} = 3{,}40$ và $n_{\text{eff}} \approx 73{,}5$.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! $\text{DE} = 1 + (25-1)\times 0{,}10 = 3{,}40$, nên $250$ học sinh chỉ tương đương $\approx 73{,}5$ quan sát độc lập!</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Nghiên cứu Quan sát: Khác biệt trong khác biệt (DiD) &amp; ITS</h2>
+        </div>
+
+        <p>Khi không thể gán ngẫu nhiên, ta có thể theo dõi nhóm can thiệp ($T$) và đối chứng ($C$) ở cả <em>trước</em> ($t=0$) lẫn <em>sau</em> ($t=1$) thời điểm can thiệp. Phương pháp <strong>Khác biệt trong khác biệt (DiD)</strong> trừ đi khác biệt nền ban đầu lẫn xu hướng thời gian chung:</p>
+
+        <div class="formula-block">
+          $$\widehat{\text{DiD}} = \big(\bar{Y}_{T,1} - \bar{Y}_{T,0}\big) - \big(\bar{Y}_{C,1} - \bar{Y}_{C,0}\big)$$
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W13_book_42.png" alt="Minh họa thiết kế bán thực nghiệm và nghiên cứu quan sát">
+          <figcaption>Minh họa cách các thiết kế bán thực nghiệm như DiD và chuỗi thời gian gián đoạn (ITS) tận dụng mốc thời gian để khử sai lệch nền. (Nguồn: <code>figures/W13_book_42.png</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 4</span> DiD &amp; Bật/tắt Vi phạm Xu hướng Song song</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="did-ok">✓ Xu hướng song song đúng</button>
+              <button class="btn btn-sm" id="did-viol">⚠ Vi phạm xu hướng song song</button>
+              <button class="btn btn-sm" id="did-its">Chế độ ITS (1 nhóm)</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="did-eff">Tác động thật ($\tau$):</label>
+              <input type="range" id="did-eff" min="-10" max="20" step="1" value="8">
+              <span class="control-val" id="did-eff-val">+8</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-did" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Thay đổi nhóm $T$</div><div class="stat-value" id="did-dt">—</div></div>
+            <div class="stat-box"><div class="stat-label">Thay đổi nhóm $C$</div><div class="stat-value" id="did-dc">—</div></div>
+            <div class="stat-box"><div class="stat-label">Ước lượng DiD</div><div class="stat-value" id="did-est" style="color:var(--accent);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Đánh giá</div><div class="stat-value" id="did-verdict" style="font-size:0.86rem;">—</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w13-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Giả định cốt lõi nào bắt buộc phải thỏa mãn để ước lượng DiD không bị chệch?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Hai nhóm phải có mức xuất phát điểm giống hệt nhau tại $t=0$.</button>
+            <button class="qc-opt">Giả định xu hướng song song: nếu không có can thiệp, hai nhóm sẽ biến thiên cùng mức độ theo thời gian.</button>
+            <button class="qc-opt">Tỷ lệ mẫu ở hai nhóm phải bằng 50/50.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! DiD cho phép hai nhóm xuất phát khác nhau, miễn là xu hướng nền (counterfactual trend) của chúng song song nhau.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Cohort vs Case–Control &amp; Chỉ số Dịch tễ (RD, RR, OR)</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="info-card">
+            <h3>Nghiên cứu Thuần tập (Cohort)</h3>
+            <p>Xuất phát từ <strong>phơi nhiễm</strong> ($X$), theo dõi tới <strong>kết cục bệnh</strong> ($Y$). Tính trực tiếp được nguy cơ $R_1, R_0$, hiệu nguy cơ $\text{RD} = R_1 - R_0$ và tỷ số nguy cơ $\text{RR} = R_1 / R_0$.</p>
+          </div>
+          <div class="info-card">
+            <h3>Nghiên cứu Bệnh–Chứng (Case–Control)</h3>
+            <p>Xuất phát từ <strong>tình trạng bệnh</strong> ($Y$), nhìn ngược lại <strong>phơi nhiễm</strong> ($X$). Không tính được nguy cơ thật, nhưng tính được <strong>Odds Ratio</strong> $\text{OR} = \frac{ad}{bc}$ (xấp xỉ RR khi bệnh hiếm).</p>
+          </div>
+        </div>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Matching SMD &amp; Cân bằng hiệp biến</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1 — Đo độ mất cân bằng:</strong> Trong nghiên cứu quan sát, ta đo khoảng cách chuẩn hóa $\text{SMD} = \frac{\bar{X}_1 - \bar{X}_0}{\sqrt{(s_1^2+s_0^2)/2}}$. Nếu $|\text{SMD}| &gt; 0{,}1$ chứng tỏ hai nhóm còn lệch nhau đáng kể.
+            </div>
+            <div class="step-content">
+              <strong>Bước 2 — Ghép cặp (Matching):</strong> Sau khi ghép cặp theo biến nhiễu hoặc điểm xu hướng, kiểm tra lại $|\text{SMD}| &lt; 0{,}1$ trên mọi hiệp biến đã đo (biểu đồ Love plot).
+            </div>
+            <div class="step-content">
+              <strong>Bước 3 — Giới hạn còn lại:</strong> Matching chỉ cân bằng được các biến <em>đã đo</em>; nó không bảo đảm loại trừ được biến nhiễu ẩn như gán ngẫu nhiên trong RCT!
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w13-q5" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Chọn 50 công nhân mắc bệnh hô hấp và 50 công nhân khỏe mạnh rồi hỏi ngược lại tiền sử làm việc nơi bụi mịn (PS13 Bài 15a). Đây là thiết kế gì?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Nghiên cứu bệnh–chứng (Case–control study).</button>
+            <button class="qc-opt">Nghiên cứu thuần tập tương lai (Prospective cohort).</button>
+            <button class="qc-opt">Thử nghiệm ngẫu nhiên có đối chứng (RCT).</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Chọn mẫu dựa trên tình trạng bệnh ($Y$) rồi nhìn ngược lại phơi nhiễm ($X$) chính là dấu hiệu nhận biết nghiên cứu bệnh–chứng.</div>
+        </div>
+
+        <div class="quick-check" data-qid="w13-q6" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 6</div>
+          <div class="qc-q">Trong thử nghiệm A/B (PS13 Bài 12), nhóm sản phẩm chọn “tỷ lệ nhấp nút Mua” làm OEC nhưng 3 tuần sau doanh thu lại tụt giảm. Lỗi nằm ở đâu?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Cỡ mẫu quá lớn.</button>
+            <button class="qc-opt">Chưa chạy kiểm định chi-bình phương.</button>
+            <button class="qc-opt">Chọn sai chỉ số đánh giá tổng thể (OEC) — dùng chỉ số trung gian dễ bị kích thích thay vì doanh thu hoặc tỷ lệ hoàn tất thanh toán.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Tỷ lệ nhấp chuột có thể tăng giả tạo vì nút hấp dẫn hơn dù trải nghiệm thanh toán tệ hơn.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Luyện tập Problem Set 13 (Tự chấm &amp; Gợi ý 3 tầng)</h2>
+        </div>
+
+        <article class="problem-card" data-pid="w13-p1" data-answer="2.3805" data-tol="0.01" data-display-ans="2,3805">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS13 Bài 7b (SE trong RCT)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một RCT giáo dục có $n_1 = n_0 = 60$, độ lệch chuẩn mẫu $s_1 = 14$ và $s_0 = 12$. Tính sai số chuẩn $\text{SE}(\hat{\tau})$ của hiệu hai trung bình (làm tròn 4 chữ số thập phân).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 2.3805">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Hai nhóm độc lập nên phương sai của hiệu bằng tổng hai phương sai trung bình.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{SE} = \sqrt{\frac{s_1^2}{n_1} + \frac{s_0^2}{n_0}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\text{SE} = \sqrt{\frac{14^2}{60} + \frac{12^2}{60}} = \sqrt{\frac{340}{60}} = \sqrt{5{,}6667} \approx \mathbf{2{,}3805}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w13-p2" data-answer="352800" data-tol="1" data-display-ans="352.800">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS13 Bài 9a (Số phép gán phân khối)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một thí nghiệm phân khối gồm 3 khối: A có $n_A=8$ (gán 4 can thiệp), B có $n_B=10$ (gán 5), C có $n_C=6$ (gán 3). Tổng số phép gán hợp lệ là bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 352800">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Áp dụng quy tắc nhân trên 3 khối độc lập nhau.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\binom{8}{4} \times \binom{10}{5} \times \binom{6}{3}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$70 \times 252 \times 20 = \mathbf{352.800}$ phép gán.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w13-p3" data-answer="3.4" data-tol="0.01" data-display-ans="3,4">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS13 Bài 10b (Tác động trọng số khối)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Ba khối Cao ($30\%$), TB ($50\%$) và Thấp ($20\%$) có hiệu trung bình Mới − Cũ lần lượt là $+6{,}0$, $+4{,}0$ và $-2{,}0$ điểm. Tính ước lượng phân khối $\hat{\tau}_{\text{block}}$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 3.4">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Lấy trung bình có trọng số theo quy mô $n_k / N$ của từng khối.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\hat{\tau}_{\text{block}} = 0{,}3(6) + 0{,}5(4) + 0{,}2(-2)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$1{,}8 + 2{,}0 - 0{,}4 = \mathbf{+3{,}4}$ điểm.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w13-p4" data-answer="1.453" data-tol="0.01" data-display-ans="1,4530">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS13 Bài 11c (SE Cluster RCT)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Thí nghiệm phân cụm trên 6 lớp học: 3 lớp mới có điểm trung bình $\{70, 73, 71\}$ và 3 lớp cũ có $\{65, 69, 67\}$. Tính sai số chuẩn cấp cụm $\text{SE}_{\text{cụm}}$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 1.453">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Bắt buộc tính phương sai mẫu giữa các <strong>trung bình lớp</strong> (chia $df = 3-1 = 2$).</div>
+          <div class="hint-panel tier-2" data-tier="2">$s_{c,1}^2 = 2{,}3333$, $s_{c,0}^2 = 4{,}0000$; $\text{SE}_{\text{cụm}} = \sqrt{\frac{s_{c,1}^2}{3} + \frac{s_{c,0}^2}{3}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\text{SE}_{\text{cụm}} = \sqrt{0{,}7778 + 1{,}3333} = \sqrt{2{,}1111} \approx \mathbf{1{,}4530}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w13-p5" data-answer="0.2714" data-tol="0.003" data-is-prob="true" data-display-ans="27,14% (0,2714)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS13 Bài 13a (Relative Lift A/B)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Giao diện A có tỷ lệ chuyển đổi $140/2000 = 7{,}0\%$; giao diện B có $178/2000 = 8{,}9\%$. Tính mức tăng tương đối (<strong>Relative Lift</strong>) dưới dạng số thập phân hoặc kèm dấu <code>%</code>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.2714 hoặc 27.14%">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Chia mức chênh lệch tuyệt đối cho tỷ lệ gốc của nhóm đối chứng A.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{Lift} = \frac{\hat{p}_B - \hat{p}_A}{\hat{p}_A}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{0{,}089 - 0{,}070}{0{,}070} = \frac{0{,}019}{0{,}070} \approx \mathbf{0{,}2714}$ ($+27{,}14\%$).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w13-p6" data-answer="3.5" data-tol="0.01" data-display-ans="3,50 (7/2)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS13 Bài 18b (Odds Ratio)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trong một nghiên cứu bệnh–chứng, nhóm Ca bệnh có 60 người phơi nhiễm và 40 không; nhóm Chứng có 45 phơi nhiễm và 105 không. Tính <strong>Odds Ratio ($OR_A$)</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 3.5 hoặc 7/2">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Dùng tích chéo bảng 2×2: $(a \cdot d) / (b \cdot c)$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{OR}_A = \frac{60 \times 105}{40 \times 45}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{6300}{1800} = \frac{7}{2} = \mathbf{3{,}50}$.</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w12_quan_he_nhan_qua.html">← Trước: Tuần 12 — Quan hệ Nhân quả</a></div>
+        <div><a href="w14_danh_gia_du_doan.html">Tiếp theo: Tuần 14 — Đánh giá &amp; Cải thiện Dự đoán →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: 2x2 Validity Matrix ---------- */
+      let valAssign = true, valSample = false;
+      function drawValidity() {
+        const c = document.getElementById("canvas-validity");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 110, r: 30, t: 36, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const cw = pw / 2, ch = ph / 2;
+        const cells = [
+          { r: 0, c: 0, title: "Nội tại CAO · Khái quát THẤP", sub: "VD: RCT 20 tình nguyện viên BV (Bài 1A)", ok: valAssign && !valSample },
+          { r: 0, c: 1, title: "Nội tại CAO · Khái quát CAO", sub: "Tiêu chuẩn vàng: Lấy mẫu NN + Gán NN (Bài 1C)", ok: valAssign && valSample },
+          { r: 1, c: 0, title: "Nội tại THẤP · Khái quát THẤP", sub: "VD: Mẫu tiện lợi, không đối chứng", ok: !valAssign && !valSample },
+          { r: 1, c: 1, title: "Nội tại THẤP · Khái quát CAO", sub: "VD: Khảo sát NN toàn quốc (Bài 1B)", ok: !valAssign && valSample }
+        ];
+        const desc = document.getElementById("val-desc");
+        cells.forEach(cell => {
+          const x = pad.l + cell.c * cw, y = pad.t + cell.r * ch;
+          ctx.fillStyle = cell.ok ? "rgba(45,122,89,0.20)" : X.cssVar("--bg-subtle", "#f3f4f6");
+          ctx.fillRect(x + 4, y + 4, cw - 8, ch - 8);
+          ctx.strokeStyle = cell.ok ? X.cssVar("--accent-3", "#2d7a59") : X.cssVar("--border", "#d1d5db");
+          ctx.lineWidth = cell.ok ? 2.6 : 1.2;
+          ctx.strokeRect(x + 4, y + 4, cw - 8, ch - 8);
+          ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 12.5px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(cell.title, x + cw / 2, y + ch / 2 - 4);
+          ctx.fillStyle = X.cssVar("--text-secondary", "#555"); ctx.font = "11px sans-serif";
+          ctx.fillText(cell.sub, x + cw / 2, y + ch / 2 + 16);
+          if (cell.ok) desc.innerHTML = "Đang ở ô <strong>" + X.escapeHtml(cell.title) + "</strong> — " + X.escapeHtml(cell.sub) + ".";
+        });
+        ctx.fillStyle = X.cssVar("--text-secondary", "#555"); ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Lấy mẫu thuận tiện", pad.l + cw / 2, 22);
+        ctx.fillText("Lấy mẫu ngẫu nhiên", pad.l + cw * 1.5, 22);
+        ctx.textAlign = "right";
+        ctx.fillText("Có gán NN", pad.l - 10, pad.t + ch / 2 + 4);
+        ctx.fillText("Không gán NN", pad.l - 10, pad.t + ch * 1.5 + 4);
+      }
+
+      /* ---------- LAB 2: CRD vs RBD Monte Carlo ---------- */
+      let crdVals = [], rbdVals = [];
+      function simRBD() {
+        const gap = parseFloat(document.getElementById("rbd-gap").value);
+        document.getElementById("rbd-gap-val").textContent = String(gap);
+        const trueTau = 4.0;
+        const blocks = [0, 1];
+        // 30 units: 15 block 0 (base 50), 15 block 1 (base 50 + gap), each half treated
+        const units = [];
+        for (let i = 0; i < 30; i++) {
+          const b = i < 15 ? 0 : 1;
+          const y0 = 50 + b * gap + (i % 5 - 2) * 1.1;
+          units.push({ b, y0, y1: y0 + trueTau });
+        }
+        crdVals = []; rbdVals = [];
+        const R = 500;
+        for (let r = 0; r < R; r++) {
+          // CRD: random 15 of 30
+          const idx = Array.from({ length: 30 }, (_, i) => i).sort(() => Math.random() - 0.5);
+          let s1 = 0, s0 = 0;
+          for (let i = 0; i < 30; i++) { if (i < 15) s1 += units[idx[i]].y1; else s0 += units[idx[i]].y0; }
+          crdVals.push(s1 / 15 - s0 / 15);
+          // RBD: random 7 of 15 in b0, 8 of 15 in b1 (or fixed 7/8 balanced)
+          let rb1 = 0, rb0 = 0;
+          blocks.forEach(b => {
+            const sub = units.filter(u => u.b === b).sort(() => Math.random() - 0.5);
+            const m = 7;
+            let t1 = 0, t0 = 0;
+            sub.forEach((u, j) => { if (j < m) t1 += u.y1; else t0 += u.y0; });
+            rb1 += t1 / m * 0.5;
+            rb0 += t0 / (sub.length - m) * 0.5;
+          });
+          rbdVals.push(rb1 - rb0);
+        }
+        const sd = arr => {
+          const m = arr.reduce((a, b) => a + b, 0) / arr.length;
+          return Math.sqrt(arr.reduce((a, b) => a + (b - m) * (b - m), 0) / arr.length);
+        };
+        const sdC = sd(crdVals), sdR = sd(rbdVals);
+        document.getElementById("rbd-sd-crd").textContent = X.formatVN(sdC, 2);
+        document.getElementById("rbd-sd-rbd").textContent = X.formatVN(sdR, 2);
+        const vr = sdC > 0 ? Math.max(0, 1 - (sdR * sdR) / (sdC * sdC)) : 0;
+        document.getElementById("rbd-ratio").textContent = Math.round(vr * 100) + "%";
+        drawRBD();
+      }
+      function drawRBD() {
+        const c = document.getElementById("canvas-rbd");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 44, r: 24, t: 30, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const minX = -6, maxX = 14, bins = 40;
+        const binW = (maxX - minX) / bins;
+        const hC = new Array(bins).fill(0), hR = new Array(bins).fill(0);
+        crdVals.forEach(v => { const i = Math.floor((v - minX) / binW); if (i >= 0 && i < bins) hC[i]++; });
+        rbdVals.forEach(v => { const i = Math.floor((v - minX) / binW); if (i >= 0 && i < bins) hR[i]++; });
+        const maxH = Math.max(10, ...hC, ...hR);
+        const xOf = v => pad.l + pw * ((v - minX) / (maxX - minX));
+        const bw = pw / bins;
+        for (let i = 0; i < bins; i++) {
+          const x = pad.l + i * bw;
+          const yC = (hC[i] / maxH) * ph;
+          ctx.fillStyle = "rgba(200,75,49,0.45)";
+          ctx.fillRect(x, pad.t + ph - yC, bw - 1, yC);
+          const yR = (hR[i] / maxH) * ph;
+          ctx.fillStyle = "rgba(45,122,89,0.62)";
+          ctx.fillRect(x, pad.t + ph - yR, bw - 1, yR);
+        }
+        // True tau line
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(xOf(4), pad.t); ctx.lineTo(xOf(4), pad.t + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("■ CRD (không phân khối)", pad.l + 8, pad.t - 10);
+        ctx.fillStyle = X.cssVar("--accent-3", "#2d7a59");
+        ctx.fillText("■ RBD (phân khối)", pad.l + 185, pad.t - 10);
+        ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "center";
+        [-4, 0, 4, 8, 12].forEach(v => ctx.fillText(String(v), xOf(v), h - 12));
+      }
+
+      /* ---------- LAB 3: Design Effect & n_eff ---------- */
+      function drawDE() {
+        const K = parseInt(document.getElementById("de-k").value, 10);
+        const m = parseInt(document.getElementById("de-m").value, 10);
+        const rho = parseFloat(document.getElementById("de-rho").value);
+        document.getElementById("de-k-val").textContent = String(K);
+        document.getElementById("de-m-val").textContent = String(m);
+        document.getElementById("de-rho-val").textContent = X.formatVN(rho, 2);
+
+        const N = K * m;
+        const DE = 1 + (m - 1) * rho;
+        const neff = N / DE;
+        document.getElementById("de-N").textContent = String(N);
+        document.getElementById("de-val").textContent = X.formatVN(DE, 2);
+        document.getElementById("de-neff").textContent = X.formatVN(neff, 1);
+        document.getElementById("de-semult").textContent = X.formatVN(Math.sqrt(DE), 2) + "×";
+
+        const c = document.getElementById("canvas-de");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 230);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 58, r: 26, t: 28, b: 38 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = r => pad.l + pw * (r / 0.50);
+        const yOf = val => pad.t + ph * (1 - val / N);
+
+        ctx.strokeStyle = X.cssVar("--border", "#ddd"); ctx.lineWidth = 1;
+        [0, 0.5, 1].forEach(f => {
+          const y = yOf(f * N);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "right";
+          ctx.fillText(String(Math.round(f * N)), pad.l - 8, y + 4);
+        });
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const r = (i / 100) * 0.50;
+          const nv = N / (1 + (m - 1) * r);
+          if (i === 0) ctx.moveTo(xOf(r), yOf(nv)); else ctx.lineTo(xOf(r), yOf(nv));
+        }
+        ctx.stroke();
+        const cx = xOf(rho), cy = yOf(neff);
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 12px monospace"; ctx.textAlign = "left";
+        ctx.fillText("n_eff ≈ " + X.formatVN(neff, 1) + " / " + N, Math.min(cx + 10, w - 160), Math.max(cy - 8, pad.t + 14));
+        ctx.textAlign = "center"; ctx.fillStyle = X.cssVar("--text-secondary", "#555");
+        ctx.fillText("Hệ số tương quan nội cụm ICC (ρ từ 0 đến 0,50)", pad.l + pw / 2, h - 10);
+      }
+
+      /* ---------- LAB 4: DiD & Parallel Trends + ITS ---------- */
+      let didMode = "ok";
+      function drawDiD() {
+        const eff = parseFloat(document.getElementById("did-eff").value);
+        document.getElementById("did-eff-val").textContent = (eff >= 0 ? "+" : "") + String(eff);
+
+        const c0 = 40, c1 = 50; // control trend +10
+        const t0 = 55;
+        const violBias = didMode === "viol" ? 7 : 0;
+        const t1_cf = t0 + (c1 - c0);
+        const t1 = t1_cf + eff + violBias;
+        const dT = t1 - t0, dC = c1 - c0, est = dT - dC;
+
+        document.getElementById("did-dt").textContent = (dT >= 0 ? "+" : "") + X.formatVN(dT, 1);
+        document.getElementById("did-dc").textContent = didMode === "its" ? "Không có C" : ((dC >= 0 ? "+" : "") + X.formatVN(dC, 1));
+        document.getElementById("did-est").textContent = didMode === "its" ? ((dT >= 0 ? "+" : "") + X.formatVN(dT, 1)) : ((est >= 0 ? "+" : "") + X.formatVN(est, 1));
+        const vEl = document.getElementById("did-verdict");
+        if (didMode === "ok") { vEl.textContent = "Đúng = τ thật!"; vEl.style.color = X.cssVar("--accent-3", "#2d7a59"); }
+        else if (didMode === "viol") { vEl.textContent = "Chệch +7 do xu hướng lệch"; vEl.style.color = X.cssVar("--accent-2", "#c84b31"); }
+        else { vEl.textContent = "ITS dễ lẫn xu hướng chung"; vEl.style.color = "#b7791f"; }
+
+        const c = document.getElementById("canvas-did");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 56, r: 44, t: 32, b: 40 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const x0 = pad.l + pw * 0.22, x1 = pad.l + pw * 0.78;
+        const xMid = (x0 + x1) / 2;
+        const minY = 30, maxY = 98;
+        const yOf = v => pad.t + ph * (1 - (v - minY) / (maxY - minY));
+
+        // Intervention dashed vertical
+        ctx.strokeStyle = X.cssVar("--text-muted", "#999"); ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xMid, pad.t); ctx.lineTo(xMid, pad.t + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Thời điểm can thiệp", xMid, pad.t - 10);
+        ctx.fillText("Trước (t=0)", x0, h - 14);
+        ctx.fillText("Sau (t=1)", x1, h - 14);
+
+        if (didMode !== "its") {
+          const rightLbl = w < 520;
+          const lblX = rightLbl ? x1 - 8 : x1 + 8;
+          // Control line
+          ctx.strokeStyle = X.cssVar("--text-secondary", "#666"); ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(x0, yOf(c0)); ctx.lineTo(x1, yOf(c1)); ctx.stroke();
+          ctx.fillStyle = X.cssVar("--text-secondary", "#666");
+          ctx.beginPath(); ctx.arc(x0, yOf(c0), 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x1, yOf(c1), 5, 0, Math.PI * 2); ctx.fill();
+          ctx.textAlign = rightLbl ? "right" : "left"; ctx.font = "bold 11.5px sans-serif";
+          ctx.fillText("Đối chứng C", lblX, yOf(c1) + (rightLbl ? -6 : 4));
+
+          // Counterfactual parallel dashed line
+          ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(x0, yOf(t0)); ctx.lineTo(x1, yOf(t1_cf)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillText(rightLbl ? "Phản thực" : "Phản thực (song song)", lblX, yOf(t1_cf) + 14);
+        }
+
+        // Treated actual line
+        const rightLblT = w < 520;
+        const lblXT = rightLblT ? x1 - 8 : x1 + 8;
+        ctx.strokeStyle = X.cssVar("--accent-3", "#2d7a59"); ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x0, yOf(t0)); ctx.lineTo(x1, yOf(t1)); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--accent-3", "#2d7a59");
+        ctx.beginPath(); ctx.arc(x0, yOf(t0), 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x1, yOf(t1), 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = rightLblT ? "right" : "left"; ctx.font = "bold 11.5px sans-serif";
+        ctx.fillText("Can thiệp T (" + X.formatVN(t1, 0) + ")", lblXT, yOf(t1) - 4);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-de");
+
+        document.getElementById("val-assign-btn").addEventListener("click", function () {
+          valAssign = !valAssign;
+          this.textContent = "Gán ngẫu nhiên: " + (valAssign ? "BẬT" : "TẮT");
+          this.classList.toggle("btn-active", valAssign);
+          drawValidity();
+        });
+        document.getElementById("val-sample-btn").addEventListener("click", function () {
+          valSample = !valSample;
+          this.textContent = "Lấy mẫu ngẫu nhiên: " + (valSample ? "BẬT" : "TẮT");
+          this.classList.toggle("btn-active", valSample);
+          drawValidity();
+        });
+        drawValidity();
+
+        document.getElementById("rbd-run").addEventListener("click", simRBD);
+        document.getElementById("rbd-gap").addEventListener("input", simRBD);
+        simRBD();
+
+        ["de-k", "de-m", "de-rho"].forEach(id => document.getElementById(id).addEventListener("input", drawDE));
+        drawDE();
+
+        const dBtns = [["did-ok","ok"],["did-viol","viol"],["did-its","its"]];
+        dBtns.forEach(([id, mode]) => {
+          document.getElementById(id).addEventListener("click", function () {
+            didMode = mode;
+            dBtns.forEach(([bid]) => document.getElementById(bid).classList.toggle("btn-active", bid === id));
+            drawDiD();
+          });
+        });
+        document.getElementById("did-eff").addEventListener("input", drawDiD);
+        drawDiD();
+
+        X.onRedraw(() => { drawValidity(); drawRBD(); drawDE(); drawDiD(); });
+      });
+    })();
+  </script>
+</body>
+</html>

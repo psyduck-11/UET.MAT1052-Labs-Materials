@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 05: Nền tảng &amp; Tính toán Xác suất — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W05">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 05 · Nền tảng &amp; Tính toán Xác suất</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 05</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Hai trò chơi De Méré</a></li>
+        <li><a href="#s2">2. Venn &amp; Luật De Morgan</a></li>
+        <li><a href="#s3">3. Kolmogorov &amp; Quy tắc cộng</a></li>
+        <li><a href="#s4">4. Xác suất có điều kiện</a></li>
+        <li><a href="#s5">5. Độc lập vs Xung khắc</a></li>
+        <li><a href="#s6">6. Toàn phần &amp; Định lý Bayes</a></li>
+        <li><a href="#s7">7. Luyện tập PS05 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 05</span>
+          <span id="toc-progress-text">0 / 12 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 05 · Khối 2: Nền tảng Xác suất</span>
+        <h1>Nền tảng và Tính toán Xác suất</h1>
+        <p class="hero-lead">
+          Từ nghịch lý sòng bạc thế kỷ 17 của Chevalier de Méré đến trực giác “thu hẹp vũ trụ” của xác suất có điều kiện, vụ án kinh điển Sally Clark và biểu đồ diện tích Bayes — mọi công thức đều được nhìn thấy tận mắt trước khi tính toán.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W5 + PS05 + MAT1052</span>
+          <span class="meta-chip">🧪 5 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 6 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Hai trò chơi của De Méré &amp; Sự ra đời của Xác suất</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Tại sao gieo 1 xúc xắc 4 lần (chờ ít nhất một mặt 6) lại dễ thắng hơn 50%, trong khi gieo 2 xúc xắc 24 lần (chờ ít nhất một cặp 6-6) lại âm thầm làm người chơi thua về dài hạn?
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/02_stat20_de_mere_gambling.jpg" alt="Minh họa trò chơi xúc xắc của Chevalier de Méré">
+          <figcaption>Minh họa lịch sử hai trò chơi xúc xắc của Chevalier de Méré (1654) — nguồn gốc cuộc trao đổi giữa Pascal và Fermat. (Nguồn: <code>figures/02_stat20_de_mere_gambling.jpg</code>)</figcaption>
+        </figure>
+
+        <p>De Méré suy luận tuyến tính: “1 xúc xắc có 6 mặt và tôi chơi 4 lần ($4/6$); 2 xúc xắc có 36 cặp nên tôi chơi 24 lần ($24/36 = 4/6$), vậy hai trò phải ngang nhau!”. Nhưng xác suất của biến cố <strong>“ít nhất một lần thành công”</strong> không cộng dồn tuyến tính — ta phải tính qua biến cố đối <em>“không lần nào thành công”</em>.</p>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Vì sao 24 lần vẫn lỗ?</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="step-c1" data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Trò chơi 1 (4 lần gieo 1 xúc xắc):</strong> Xác suất <em>không</em> ra mặt 6 trong 1 lần là $\frac{5}{6}$. Trong 4 lần độc lập, xác suất trượt cả 4 lần là $\left(\frac{5}{6}\right)^4 = \frac{625}{1296} \approx 0{,}4823$.
+            </div>
+            <div class="step-content">
+              <strong>Lấy phần bù cho Trò chơi 1:</strong> $P(\text{ít nhất một mặt 6}) = 1 - \left(\frac{5}{6}\right)^4 \approx \mathbf{0{,}5177}$ ($51{,}77\% > 50\%$) → Lợi thế nhẹ thuộc về người chơi!
+            </div>
+            <div class="step-content">
+              <strong>Trò chơi 2 (24 lần gieo 2 xúc xắc):</strong> Xác suất <em>không</em> ra cặp (6,6) trong 1 lần là $\frac{35}{36}$. Sau 24 lần độc lập: $P(\text{không lần nào 6-6}) = \left(\frac{35}{36}\right)^{24} \approx 0{,}5086$.
+            </div>
+            <div class="step-content">
+              <strong>Kết luận:</strong> $P(\text{ít nhất một cặp 6-6}) = 1 - \left(\frac{35}{36}\right)^{24} \approx \mathbf{0{,}4914}$ ($49{,}14\% < 50\%$). Chênh lệch chỉ $0{,}86\%$ nhưng chơi đủ lâu sẽ chắc chắn lộ rõ!
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Mô phỏng Hai trò chơi của De Méré</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="dm-run-10">Chạy 10 lượt</button>
+              <button class="btn btn-sm" id="dm-run-100">Chạy 100 lượt</button>
+              <button class="btn btn-sm btn-primary" id="dm-run-10000">Chạy 10.000 lượt</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-demere" width="760" height="270"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Trò 1 · Thực nghiệm</div><div class="stat-value" id="dm-stat-1">—</div></div>
+            <div class="stat-box"><div class="stat-label">Trò 1 · Lý thuyết</div><div class="stat-value" style="color:var(--accent);">51,77%</div></div>
+            <div class="stat-box"><div class="stat-label">Trò 2 · Thực nghiệm</div><div class="stat-value" id="dm-stat-2">—</div></div>
+            <div class="stat-box"><div class="stat-label">Trò 2 · Lý thuyết</div><div class="stat-value" style="color:var(--accent-2);">49,14%</div></div>
+          </div>
+          <p class="lab-caption">Quan sát cách tần suất thực nghiệm dao động mạnh ở 10 lượt, dần ổn định ở 100 lượt và bám sát hai đường lý thuyết khi đạt 10.000 lượt.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w05-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Nếu gieo 2 xúc xắc 24 lần liên tiếp, xác suất xuất hiện ít nhất một cặp (6,6) là bao nhiêu so với mốc 50%?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Lớn hơn 50% vì $24/36 = 4/6$ tương đương Trò chơi 1.</button>
+            <button class="qc-opt">Nhỏ hơn 50% ($\approx 49{,}14\%$) vì phép cộng xác suất bỏ sót các trường hợp trùng lặp nhiều lần ra (6,6).</button>
+            <button class="qc-opt">Bằng đúng 50% khi số lượt gieo là số chẵn.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Cộng $24 \times \frac{1}{36}$ sẽ đếm lặp những lượt có từ 2 cặp (6,6) trở lên. Dùng phần bù $1 - (35/36)^{24} \approx 0{,}4914$ mới cho kết quả chính xác.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Không gian mẫu, Biến cố, Sơ đồ Venn &amp; Luật De Morgan</h2>
+        </div>
+
+        <p><strong>Không gian mẫu $\Omega$</strong> là tập hợp mọi kết quả có thể xảy ra của một phép thử. Mỗi <strong>biến cố</strong> $A \subseteq \Omega$ là một tập con của không gian mẫu. Công thức cổ điển $P(A) = |A|/|\Omega|$ <em>chỉ đúng</em> khi mọi kết quả sơ cấp đồng khả năng.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Tương tác</span> Sơ đồ Venn &amp; Luật De Morgan</span>
+          </div>
+          <div class="lab-controls" id="venn-ops">
+            <button class="btn btn-sm btn-active" data-op="union">$A \cup B$</button>
+            <button class="btn btn-sm" data-op="inter">$A \cap B$</button>
+            <button class="btn btn-sm" data-op="onlyA">$A \setminus B$</button>
+            <button class="btn btn-sm" data-op="sym">$(A\setminus B)\cup(B\setminus A)$</button>
+            <button class="btn btn-sm" data-op="notA">$\bar{A}$</button>
+            <button class="btn btn-sm" data-op="demorgan1">$\overline{A \cup B} = \bar{A}\cap\bar{B}$</button>
+            <button class="btn btn-sm" data-op="demorgan2">$\overline{A \cap B} = \bar{A}\cup\bar{B}$</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-venn-ops" width="760" height="270"></canvas>
+          </div>
+          <p class="lab-caption" id="venn-ops-desc">Đang tô vùng <strong>$A \cup B$</strong>: ít nhất một trong hai biến cố $A$ hoặc $B$ xảy ra.</p>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy &amp; Hiểu lầm kinh điển</div>
+          <strong>Không phải không gian mẫu nào cũng đồng khả năng!</strong> Trong PS05 Bài 3 (dừng kiểm tra sách ngay khi gặp bản in thứ hai), chuỗi ngắn <code>"5"</code> có xác suất $1/5 = 0{,}20$, trong khi chuỗi dài <code>"125"</code> chỉ có xác suất $\frac{1}{5}\cdot\frac{1}{4}\cdot\frac{1}{3} = \frac{1}{60}$ — chênh nhau tới <strong>12 lần</strong>! Đừng bao giờ lấy $|A|/|\Omega|$ theo thói quen trước khi kiểm chứng tính đồng khả năng.
+        </div>
+
+        <div class="quick-check" data-qid="w05-q2" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Theo Luật De Morgan, biến cố phủ định của “ít nhất một trong hai thiết bị $A$, $B$ hoạt động” ($\overline{A \cup B}$) là gì?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Cả hai thiết bị $A$ và $B$ đều hỏng ($\bar{A} \cap \bar{B}$).</button>
+            <button class="qc-opt">Ít nhất một trong hai thiết bị hỏng ($\bar{A} \cup \bar{B}$).</button>
+            <button class="qc-opt">Cả hai thiết bị cùng hoạt động ($A \cap B$).</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Phủ định của “ít nhất 1” luôn là “không cái nào”, tức là đảo hợp ($\cup$) thành giao ($\cap$) và phủ định từng biến cố thành phần.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>3 Tiên đề Kolmogorov &amp; Quy tắc Cộng bù trừ</h2>
+        </div>
+
+        <p>Mọi xác suất hợp lệ đều đứng trên đúng 3 tiên đề Kolmogorov: (1) $P(A) \ge 0$, (2) $P(\Omega) = 1$, và (3) nếu các biến cố $A_i$ <strong>đôi một xung khắc</strong> thì $P\left(\bigcup A_i\right) = \sum P(A_i)$. Khi $A$ và $B$ có phần giao chung, ta phải trừ đi phần bị cộng lặp:</p>
+
+        <div class="anatomy-box" id="anat-add">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác (di chuột hoặc bấm vào từng cụm)
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="union" data-color="purple" data-label="P(A ∪ B)" data-meaning="Xác suất xảy ra ít nhất một trong hai biến cố A hoặc B (toàn bộ vùng phủ bởi cả hai vòng tròn).">$P(A \cup B)$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="pA" data-color="blue" data-label="P(A)" data-meaning="Toàn bộ vòng tròn A — nhưng lưu ý nó đã chứa một lần phần giao A ∩ B.">$P(A)$</span>
+            <span class="anat-op">+</span>
+            <span class="anat-term" data-key="pB" data-color="red" data-label="P(B)" data-meaning="Toàn bộ vòng tròn B — nó cũng chứa phần giao A ∩ B thêm một lần nữa (tổng cộng đếm 2 lần!).">$P(B)$</span>
+            <span class="anat-op">−</span>
+            <span class="anat-term" data-key="inter" data-color="green" data-label="− P(A ∩ B)" data-meaning="Trừ bớt 1 lần phần giao bị đếm lặp để diện tích tổng quay về đúng bằng 1 lần mỗi vùng.">$P(A \cap B)$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Kéo phần giao &amp; Quy tắc bù trừ 2 / 3 biến cố</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm btn-active" id="ie-mode-2">2 biến cố</button>
+              <button class="btn btn-sm" id="ie-mode-3">3 biến cố (PS05 Bài 8)</button>
+            </div>
+          </div>
+          <div class="lab-controls" id="ie-sliders">
+            <div class="control-group">
+              <label for="ie-pa">P(A):</label>
+              <input type="range" id="ie-pa" min="0.1" max="0.7" step="0.02" value="0.40">
+              <span class="control-val" id="ie-pa-val">0,40</span>
+            </div>
+            <div class="control-group">
+              <label for="ie-pb">P(B):</label>
+              <input type="range" id="ie-pb" min="0.1" max="0.7" step="0.02" value="0.44">
+              <span class="control-val" id="ie-pb-val">0,44</span>
+            </div>
+            <div class="control-group">
+              <label for="ie-pab">P(A∩B):</label>
+              <input type="range" id="ie-pab" min="0" max="0.4" step="0.02" value="0.14">
+              <span class="control-val" id="ie-pab-val">0,14</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-ie" width="760" height="270"></canvas>
+          </div>
+          <div class="lab-stats" id="ie-stats">
+            <div class="stat-box"><div class="stat-label" id="ie-lbl-u">P(A ∪ B)</div><div class="stat-value" id="ie-out-u">0,70</div></div>
+            <div class="stat-box"><div class="stat-label" id="ie-lbl-out">Không A, không B</div><div class="stat-value" id="ie-out-out">0,30</div></div>
+            <div class="stat-box"><div class="stat-label" id="ie-lbl-a">Chỉ A</div><div class="stat-value" id="ie-out-a">0,26</div></div>
+            <div class="stat-box"><div class="stat-label" id="ie-lbl-b">Chỉ B</div><div class="stat-value" id="ie-out-b">0,30</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w05-q3" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Nếu $P(A) = 0{,}6$ và $P(B) = 0{,}7$, điều gì chắc chắn phải xảy ra?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$A$ và $B$ có thể xung khắc nhau.</button>
+            <button class="qc-opt">$P(A \cup B) = 1{,}3$.</button>
+            <button class="qc-opt">$P(A \cap B)$ ít nhất phải bằng $0{,}3$ vì $P(A \cup B) \le 1$.</button>
+          </div>
+          <div class="qc-feedback">Đúng! Vì $P(A \cup B) = P(A) + P(B) - P(A \cap B) \le 1$, suy ra $P(A \cap B) \ge 0{,}6 + 0{,}7 - 1 = 0{,}3$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Xác suất Có điều kiện: “Thu hẹp Vũ trụ” &amp; Quy tắc Nhân</h2>
+        </div>
+
+        <p>Khi bạn biết chắc biến cố $B$ đã xảy ra, toàn bộ phần nằm ngoài $B$ biến mất. <strong>$B$ trở thành không gian mẫu mới</strong> — ta chỉ cần hỏi: trong phạm vi $B$, phần nào cũng thuộc về $A$?</p>
+
+        <div class="anatomy-box" id="anat-cond">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="cond" data-color="purple" data-label="P(A | B)" data-meaning="Tỉ lệ phần diện tích của A bên trong thế giới mới chỉ còn lại biến cố B.">$P(A \mid B)$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="num" data-color="green" data-label="Tử số: P(A ∩ B)" data-meaning="Phần duy nhất của A còn sống sót sau khi ta thu hẹp vũ trụ về B.">$P(A \cap B)$</span>
+            <span class="anat-op">÷</span>
+            <span class="anat-term" data-key="den" data-color="red" data-label="Mẫu số: P(B)" data-meaning="Vũ trụ mới sau điều kiện hóa (bắt buộc P(B) > 0).">$P(B)$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Thu hẹp Vũ trụ &amp; Hoàn lại vs Không hoàn lại</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="cond-view-full">Xem toàn bộ Ω</button>
+              <button class="btn btn-sm" id="cond-view-zoom">Thu hẹp vào B</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-cond" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-controls" style="margin-top:14px;margin-bottom:0;justify-content:space-between;">
+            <span><strong>Ví dụ Hộp thẻ {0, 1, 2, 3} (PS05 Bài 10):</strong> $A$ = lần 1 chẵn $\{0,2\}$, $B$ = lần 2 $\ge 1$.</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm btn-active" id="draw-with">Có hoàn lại</button>
+              <button class="btn btn-sm" id="draw-without">Không hoàn lại</button>
+            </div>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">P(B) không điều kiện</div><div class="stat-value" id="draw-pb">3/4 = 0,750</div></div>
+            <div class="stat-box"><div class="stat-label">P(B | A)</div><div class="stat-value" id="draw-pba">3/4 = 0,750</div></div>
+            <div class="stat-box"><div class="stat-label">P(B | Ā)</div><div class="stat-value" id="draw-pbna">3/4 = 0,750</div></div>
+            <div class="stat-box"><div class="stat-label">Kết luận</div><div class="stat-value" id="draw-verdict" style="font-size:0.9rem;color:var(--accent-3);">Độc lập</div></div>
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy: Ngụy biện Đảo ngược điều kiện</div>
+          <strong>$P(A \mid B)$ và $P(B \mid A)$ có hai mẫu số hoàn toàn khác nhau!</strong> Ví dụ (PS05 Bài 11): trong các cốc cỡ nhỏ, $58{,}8\%$ là cà phê khử caffeine ($P(D\mid N)$), nhưng trong các cốc khử caffeine chỉ có $50\%$ là cỡ nhỏ ($P(N\mid D)$).
+        </div>
+
+        <div class="quick-check" data-qid="w05-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Khi rút 2 thẻ <em>không hoàn lại</em> từ $\{0,1,2,3\}$, $P(B)$ ở lần rút 2 vẫn bằng $3/4$ giống như khi có hoàn lại. Vậy hai lần rút có độc lập không?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Có, vì xác suất biên $P(B)$ không hề thay đổi.</button>
+            <button class="qc-opt">Không, vì $P(B\mid A) = 5/6 \neq 3/4 = P(B)$.</button>
+            <button class="qc-opt">Chỉ độc lập nếu lần 1 rút ra số lẻ.</button>
+          </div>
+          <div class="qc-feedback">Đúng! Độc lập đòi hỏi phân phối có điều kiện bằng xác suất biên với <strong>mọi</strong> điều kiện, không chỉ nhìn xác suất biên $P(B)$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Độc lập vs Xung khắc &amp; Hai lỗi sai vụ án Sally Clark</h2>
+        </div>
+
+        <p>Hai khái niệm dễ nhầm nhất của xác suất: <strong>Xung khắc</strong> ($A \cap B = \emptyset$) nói rằng hai biến cố <em>không thể cùng xảy ra</em>. Ngược lại, <strong>Độc lập</strong> ($P(A\cap B)=P(A)P(B)$) nói rằng biết $A$ xảy ra không thay đổi cơ hội của $B$. Do đó, nếu $P(A) > 0$ và $P(B) > 0$, hai biến cố xung khắc <strong>không bao giờ độc lập</strong>!</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Bảng 2×2: Độc lập vs Xung khắc</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="ind-preset-ind">Độc lập</button>
+              <button class="btn btn-sm" id="ind-preset-disj">Xung khắc</button>
+              <button class="btn btn-sm" id="ind-preset-pos">Phụ thuộc dương</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="ind-pa">P(A):</label>
+              <input type="range" id="ind-pa" min="0.1" max="0.8" step="0.05" value="0.4">
+              <span class="control-val" id="ind-pa-val">0,40</span>
+            </div>
+            <div class="control-group">
+              <label for="ind-pb">P(B):</label>
+              <input type="range" id="ind-pb" min="0.1" max="0.8" step="0.05" value="0.5">
+              <span class="control-val" id="ind-pb-val">0,50</span>
+            </div>
+            <div class="control-group">
+              <label for="ind-pab">P(A∩B):</label>
+              <input type="range" id="ind-pab" min="0" max="0.8" step="0.02" value="0.20">
+              <span class="control-val" id="ind-pab-val">0,20</span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="matrix-2x2" id="ind-table"></table>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Thực tế P(A ∩ B)</div><div class="stat-value" id="ind-real">0,200</div></div>
+            <div class="stat-box"><div class="stat-label">Nếu độc lập: P(A)P(B)</div><div class="stat-value" id="ind-prod">0,200</div></div>
+            <div class="stat-box"><div class="stat-label">P(A | B) so với P(A)</div><div class="stat-value" id="ind-cond">0,40 vs 0,40</div></div>
+            <div class="stat-box"><div class="stat-label">Chẩn đoán</div><div class="stat-value" id="ind-diag" style="font-size:0.9rem;color:var(--accent-3);">Độc lập</div></div>
+          </div>
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/09_stat20_sally_clark_photo.png" alt="Vụ án Sally Clark (Anh, 1999)">
+          <figcaption>Vụ án Sally Clark (Anh, 1999) — minh họa hậu quả nặng nề của hai lỗi tư duy xác suất ngay trước tòa án. (Nguồn: <code>figures/09_stat20_sally_clark_photo.png</code>)</figcaption>
+        </figure>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Hai lỗi sai kinh điển trong vụ án Sally Clark</div>
+          <ol style="margin:6px 0 0;">
+            <li><strong>Lỗi giả định độc lập sai lầm:</strong> Nhân trực tiếp $\frac{1}{8543} \times \frac{1}{8543} \approx \frac{1}{73\text{ triệu}}$ cho hai ca hội chứng đột tử trẻ sơ sinh (SIDS) trong <em>cùng một gia đình</em> — bỏ qua hoàn toàn yếu tố di truyền và môi trường dùng chung.</li>
+            <li><strong>Ngụy biện công tố viên (đảo chiều điều kiện):</strong> Đánh đồng $P(\text{2 tử vong} \mid \text{vô tội}) = \frac{1}{73\text{ triệu}}$ với $P(\text{vô tội} \mid \text{2 tử vong})$ mà quên mất rằng khả năng sát hại con cũng cực kỳ hiếm trong tỉ lệ nền xã hội!</li>
+          </ol>
+        </div>
+
+        <div class="quick-check" data-qid="w05-q5" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Cho hai biến cố $A$ và $B$ xung khắc, biết $P(A) = 0{,}3$ và $P(B) = 0{,}4$. Kết luận nào đúng?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$A$ và $B$ độc lập vì không chồng lấn lên nhau.</button>
+            <button class="qc-opt">$P(A \cap B) = 0{,}12$.</button>
+            <button class="qc-opt">$A$ và $B$ phụ thuộc mạnh: hễ $A$ xảy ra thì chắc chắn $B$ không thể xảy ra ($P(B\mid A) = 0 \neq 0{,}4$).</button>
+          </div>
+          <div class="qc-feedback">Đúng! Biến cố xung khắc có xác suất dương luôn triệt tiêu lẫn nhau nên là dạng phụ thuộc ngược cực đoan nhất.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Xác suất Toàn phần &amp; Định lý Bayes (Biểu đồ Mosaic)</h2>
+        </div>
+
+        <p>Sơ đồ cây đi xuôi từ nguyên nhân sang bằng chứng ($A \to B$). <strong>Định lý Bayes</strong> đảo ngược mũi tên: khi đã thấy bằng chứng $B$ (dương tính xét nghiệm, sản phẩm lỗi), ta cập nhật lại niềm tin về nguyên nhân ẩn $A$.</p>
+
+        <div class="anatomy-box" id="anat-bayes">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức Bayes
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="post" data-color="purple" data-label="Hậu nghiệm P(D | +)" data-meaning="Xác suất thực sự mắc bệnh / bị lỗi SAU KHI đã thấy kết quả dương tính.">$P(D \mid +)$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="tp" data-color="green" data-label="Dương tính thật: P(+|D)·P(D)" data-meaning="Diện tích ô xanh trên biểu đồ Mosaic — phần người bệnh thực sự nhận kết quả dương tính.">$P(+\mid D)\,P(D)$</span>
+            <span class="anat-op">÷</span>
+            <span class="anat-term" data-key="denom" data-color="amber" data-label="Toàn phần P(+)" data-meaning="Tổng diện tích mọi kết quả dương tính = Dương tính thật (xanh) + Dương tính giả (cam).">$P(+\mid D)P(D) + P(+\mid \bar{D})P(\bar{D})$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Biểu đồ Diện tích Mosaic &amp; Cây Bayes</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="bayes-preset-med">Bệnh hiếm (1%)</button>
+              <button class="btn btn-sm" id="bayes-preset-fac">Truy nguồn lỗi SX (2 máy)</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="b-prior">Tỉ lệ nền $P(D)$:</label>
+              <input type="range" id="b-prior" min="0.005" max="0.6" step="0.005" value="0.01">
+              <span class="control-val" id="b-prior-val">1,0%</span>
+            </div>
+            <div class="control-group">
+              <label for="b-sens">Độ nhạy $P(+\mid D)$:</label>
+              <input type="range" id="b-sens" min="0.01" max="0.99" step="0.01" value="0.95">
+              <span class="control-val" id="b-sens-val">95%</span>
+            </div>
+            <div class="control-group">
+              <label for="b-fpr">Dương tính giả $P(+\mid\bar{D})$:</label>
+              <input type="range" id="b-fpr" min="0.005" max="0.4" step="0.005" value="0.05">
+              <span class="control-val" id="b-fpr-val">5,0%</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-bayes" width="760" height="290"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Dương tính thật (TP)</div><div class="stat-value" style="color:var(--accent-3);" id="b-out-tp">—</div></div>
+            <div class="stat-box"><div class="stat-label">Dương tính giả (FP)</div><div class="stat-value" style="color:var(--accent-2);" id="b-out-fp">—</div></div>
+            <div class="stat-box"><div class="stat-label">Toàn phần P(+)</div><div class="stat-value" id="b-out-pos">—</div></div>
+            <div class="stat-box"><div class="stat-label">Hậu nghiệm P(D | +)</div><div class="stat-value" style="color:var(--accent-5);" id="b-out-post">—</div></div>
+          </div>
+        </div>
+
+        <div class="insight-box">
+          <div class="insight-title">Ghi nhớ cốt lõi</div>
+          Ở mặc định <em>bệnh hiếm 1%</em> với xét nghiệm chính xác 95%, tỉ lệ <strong>thực sự mắc bệnh khi dương tính</strong> chỉ là <strong>16,1%</strong>! Tại sao? Vì 99% dân số khỏe mạnh tạo ra lượng báo động giả lớn gấp 5 lần số ca dương tính thật. Bỏ qua tỉ lệ nền gọi là <em>base-rate neglect</em>.
+        </div>
+
+        <div class="quick-check" data-qid="w05-q6" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 6</div>
+          <div class="qc-q">Khi xét nghiệm giữ nguyên độ nhạy 95% và tỉ lệ dương tính giả 5%, điều gì xảy ra với hậu nghiệm $P(D \mid +)$ nếu tỉ lệ nền $P(D)$ tăng từ 1% lên 20%?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$P(D \mid +)$ tăng mạnh lên trên 80% vì ô dương tính thật rộng ra gấp 20 lần.</button>
+            <button class="qc-opt">$P(D \mid +)$ không đổi vì độ nhạy của xét nghiệm vẫn là 95%.</button>
+            <button class="qc-opt">$P(D \mid +)$ giảm đi vì có thêm người mắc bệnh.</button>
+          </div>
+          <div class="qc-feedback">Tuyệt vời! Tỉ lệ nền cao làm áp đảo lượng báo động giả — kéo thanh trượt $P(D)$ lên $0{,}20$ ở trên bạn sẽ thấy $P(D\mid+) \approx 82{,}6\%$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 7 ===================== -->
+      <section class="lesson-section" id="s7">
+        <div class="section-header">
+          <span class="section-num">07</span>
+          <h2>Thực hành Tuyển chọn từ Problem Set 05 (Tự chấm &amp; Gợi ý 3 tầng)</h2>
+        </div>
+        <p>Hệ thống chấp nhận số thập phân dùng dấu chấm (<code>0.75</code>), dấu phẩy (<code>0,75</code>), phân số tối giản (<code>3/4</code>) hoặc phần trăm (<code>75%</code>). Mở gợi ý từng tầng nếu bạn bị kẹt.</p>
+
+        <!-- Problem 1: PS05 Bai 6 -->
+        <article class="problem-card" data-pid="w05-p1" data-answer="0.74" data-tol="0.002" data-is-prob="true" data-display-ans="0,74 (74%)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS05 Bài 6 (Quy tắc cộng)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một cửa hàng chấp nhận thẻ American Express hoặc VISA. Có $24\%$ khách mang thẻ American Express, $61\%$ mang thẻ VISA và $11\%$ mang cả hai loại thẻ. Xác suất một khách hàng ngẫu nhiên mang <strong>ít nhất một loại thẻ</strong> mà cửa hàng chấp nhận là bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.74 hoặc 74%">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Nếu cộng trực tiếp $24\%$ và $61\%$, những người có cả hai loại thẻ đã bị đếm mấy lần?</div>
+          <div class="hint-panel tier-2" data-tier="2">Áp dụng quy tắc cộng bù trừ: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$P(A \cup B) = 0{,}24 + 0{,}61 - 0{,}11 = \mathbf{0{,}74}$ ($74\%$).</div>
+        </article>
+
+        <!-- Problem 2: PS05 Bai 8b -->
+        <article class="problem-card" data-pid="w05-p2" data-answer="0.32" data-tol="0.002" data-is-prob="true" data-display-ans="0,32 (8/25)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS05 Bài 8b (Venn 3 tập)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trong $100$ học sinh tiểu học: $28$ học Tây Ban Nha (S), $26$ học Pháp (F), $16$ học Đức (G). Có $12$ học S&amp;F, $4$ học S&amp;G, $6$ học F&amp;G và $2$ học cả 3 thứ tiếng. Chọn ngẫu nhiên 1 em, xác suất em đó học <strong>đúng một ngoại ngữ</strong> là bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.32 hoặc 8/25">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Điền sơ đồ Venn từ lõi trong cùng ra ngoài: bắt đầu với $2$ học sinh học cả 3 môn.</div>
+          <div class="hint-panel tier-2" data-tier="2">Chỉ S&amp;F = $12-2=10$; Chỉ S&amp;G = $4-2=2$; Chỉ F&amp;G = $6-2=4$. Từ đó trừ khỏi tổng từng vòng tròn.</div>
+          <div class="hint-panel tier-3" data-tier="3">Chỉ S $=28-(10+2+2)=14$; Chỉ F $=26-(10+4+2)=10$; Chỉ G $=16-(2+4+2)=8$. Tổng đúng 1 môn $=14+10+8=32 \Rightarrow P = 32/100 = \mathbf{0{,}32}$.</div>
+        </article>
+
+        <!-- Problem 3: PS05 Bai 10d -->
+        <article class="problem-card" data-pid="w05-p3" data-answer="0.833333" data-tol="0.005" data-is-prob="true" data-display-ans="5/6 (≈ 0,8333)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS05 Bài 10d (Có điều kiện)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một hộp có 4 thẻ ghi $\{0, 1, 2, 3\}$. Rút 2 thẻ <strong>không hoàn lại</strong>. Gọi $A$: lần 1 rút số chẵn ($\{0,2\}$), $B$: lần 2 rút số $\ge 1$. Tính $P(B \mid A)$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 5/6 hoặc 0.8333">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Biến cố $A$ gồm 2 khả năng đồng khả năng ở lần 1: ra thẻ $0$ hoặc ra thẻ $2$. Xét riêng từng nhánh!</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(B \mid A) = \frac{1}{2}P(B\mid 0) + \frac{1}{2}P(B\mid 2)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">Nếu lần 1 là $0$, còn $\{1,2,3\} \Rightarrow P(B\mid 0)=1$. Nếu lần 1 là $2$, còn $\{0,1,3\} \Rightarrow P(B\mid 2)=2/3$. Vậy $P(B\mid A) = \frac{1}{2}(1 + 2/3) = \mathbf{5/6} \approx 0{,}8333$.</div>
+        </article>
+
+        <!-- Problem 4: PS05 Bai 14b -->
+        <article class="problem-card" data-pid="w05-p4" data-answer="0.030303" data-tol="0.002" data-is-prob="true" data-display-ans="1/33 (≈ 0,0303)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS05 Bài 14b (Thu hẹp không gian)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Rút ngẫu nhiên 2 lá bài không hoàn lại từ bộ bài chuẩn 52 lá. Biết rằng <strong>có ít nhất một lá là Át</strong>, xác suất cả hai lá đều là Át bằng bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 1/33 hoặc 0.0303">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Cẩn thận! Đề nói “ít nhất một lá Át” (không chỉ rõ Át nào), nên mẫu số là số cặp có $\ge 1$ Át — không phải $51$!</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(B\mid A) = \frac{\binom{4}{2}}{\binom{52}{2} - \binom{48}{2}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">Tử số $= \binom{4}{2} = 6$. Mẫu số $= 1326 - 1128 = 198$. Do đó $P = \frac{6}{198} = \mathbf{1/33} \approx 0{,}0303$.</div>
+        </article>
+
+        <!-- Problem 5: PS05 Bai 18b -->
+        <article class="problem-card" data-pid="w05-p5" data-answer="0.226219" data-tol="0.003" data-is-prob="true" data-display-ans="0,2262">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS05 Bài 18b (Độc lập &amp; Phần bù)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một nồi hơi có 5 van an toàn giống hệt nhau hoạt động độc lập. Xác suất một van mở khi được yêu cầu là $0{,}95$. Tính xác suất <strong>ít nhất một van không mở</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.2262">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Phần bù của “ít nhất một van không mở” là biến cố dễ tính hơn nhiều: “cả 5 van đều mở”.</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(\ge 1\text{ không mở}) = 1 - (0{,}95)^5$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$0{,}95^5 \approx 0{,}77378 \Rightarrow P = 1 - 0{,}77378 = \mathbf{0{,}2262}$.</div>
+        </article>
+
+        <!-- Problem 6: PS05 Bai 21d -->
+        <article class="problem-card" data-pid="w05-p6" data-answer="0.75" data-tol="0.002" data-is-prob="true" data-display-ans="3/4 (0,75)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS05 Bài 21d (Định lý Bayes)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Hộp I có 6 bi đỏ, 4 xanh; Hộp II có 7 đỏ, 3 xanh. Chuyển ngẫu nhiên 1 bi từ I sang II, rồi chuyển 1 bi từ II về I. Biết sau hai lần chuyển <strong>số bi mỗi màu trong hộp I trở lại như ban đầu</strong>, xác suất viên chuyển đi đầu tiên là màu đỏ bằng bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 3/4 hoặc 0.75">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Hộp I như ban đầu nghĩa là hai lần chuyển phải cùng màu: (Đỏ rồi Đỏ) hoặc (Xanh rồi Xanh). Lưu ý Hộp II có 11 viên ở bước 2!</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(\text{Đ}_1\mid H) = \frac{P(\text{Đ}_1\cap \text{Đ}_2)}{P(\text{Đ}_1\cap \text{Đ}_2) + P(\text{X}_1\cap \text{X}_2)}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$P(\text{Đ}_1\cap \text{Đ}_2) = \frac{6}{10}\cdot\frac{8}{11} = \frac{48}{110}$; $P(\text{X}_1\cap \text{X}_2) = \frac{4}{10}\cdot\frac{4}{11} = \frac{16}{110}$. Vậy $P(\text{Đ}_1\mid H) = \frac{48}{48+16} = \frac{48}{64} = \mathbf{3/4 = 0{,}75}$.</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w04_tuong_quan_hoi_quy.html">← Tuần 04: Tương quan &amp; Hồi quy Tuyến tính</a></div>
+        <div><a href="w06_phan_phoi_bien_ngau_nhien.html">Tiếp theo: Tuần 06 — Phân phối &amp; Biến Ngẫu nhiên →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: De Mere Simulation ---------- */
+      let dmHist1 = [], dmHist2 = [], dmCount = 0;
+      function runDeMere(n) {
+        dmHist1 = []; dmHist2 = []; dmCount = n;
+        let w1 = 0, w2 = 0;
+        const step = Math.max(1, Math.floor(n / 120));
+        for (let i = 1; i <= n; i++) {
+          let hit1 = false;
+          for (let j = 0; j < 4; j++) if (Math.floor(Math.random() * 6) === 5) { hit1 = true; break; }
+          if (hit1) w1++;
+          let hit2 = false;
+          for (let j = 0; j < 24; j++) {
+            if (Math.floor(Math.random() * 6) === 5 && Math.floor(Math.random() * 6) === 5) { hit2 = true; break; }
+          }
+          if (hit2) w2++;
+          if (i % step === 0 || i === n) {
+            dmHist1.push({ x: i, p: w1 / i });
+            dmHist2.push({ x: i, p: w2 / i });
+          }
+        }
+        document.getElementById("dm-stat-1").textContent = X.formatVN((w1 / n) * 100, 2) + "% (" + w1 + "/" + n + ")";
+        document.getElementById("dm-stat-2").textContent = X.formatVN((w2 / n) * 100, 2) + "% (" + w2 + "/" + n + ")";
+        drawDeMere();
+      }
+      function drawDeMere() {
+        const c = document.getElementById("canvas-demere");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 270);
+        const pad = { l: 52, r: 22, t: 22, b: 34 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        ctx.clearRect(0, 0, w, h);
+
+        const gridC = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+        const axisC = X.cssVar("--chart-axis", "#666");
+        const txtC = X.cssVar("--chart-text", "#222");
+        const c1 = X.cssVar("--accent", "#1d5b79");
+        const c2 = X.cssVar("--accent-2", "#c84b31");
+
+        const yMin = 0.15, yMax = 0.85;
+        const yToPx = p => pad.t + (1 - (Math.max(yMin, Math.min(yMax, p)) - yMin) / (yMax - yMin)) * ph;
+        const xToPx = x => pad.l + (x / Math.max(1, dmCount)) * pw;
+
+        ctx.strokeStyle = gridC;
+        ctx.lineWidth = 1;
+        [0.2, 0.35, 0.5, 0.65, 0.8].forEach(yv => {
+          const py = yToPx(yv);
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+          ctx.fillStyle = axisC; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText(Math.round(yv * 100) + "%", pad.l - 8, py + 4);
+        });
+
+        // Theoretical dashed lines
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+        ctx.strokeStyle = c1; ctx.beginPath(); ctx.moveTo(pad.l, yToPx(0.5177)); ctx.lineTo(pad.l + pw, yToPx(0.5177)); ctx.stroke();
+        ctx.strokeStyle = c2; ctx.beginPath(); ctx.moveTo(pad.l, yToPx(0.4914)); ctx.lineTo(pad.l + pw, yToPx(0.4914)); ctx.stroke();
+        ctx.restore();
+
+        // Empirical paths
+        function plot(hist, col) {
+          if (!hist.length) return;
+          ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          hist.forEach((pt, i) => {
+            const px = xToPx(pt.x), py = yToPx(pt.p);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+        plot(dmHist1, c1);
+        plot(dmHist2, c2);
+
+        ctx.fillStyle = c1; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("— Trò 1 (4 lần 1 xúc xắc, LT 51,77%)", pad.l + 8, pad.t + 14);
+        ctx.fillStyle = c2;
+        if (w < 540) {
+          ctx.fillText("— Trò 2 (24 lần 2 xúc xắc, LT 49,14%)", pad.l + 8, pad.t + 30);
+        } else {
+          ctx.fillText("— Trò 2 (24 lần 2 xúc xắc, LT 49,14%)", pad.l + 245, pad.t + 14);
+        }
+        ctx.fillStyle = axisC; ctx.textAlign = "center";
+        ctx.fillText("Số lượt mô phỏng (n = " + dmCount + ")", pad.l + pw / 2, h - 10);
+      }
+
+      /* ---------- LAB 2: Interactive Venn Ops & De Morgan ---------- */
+      let vennOp = "union";
+      const vennDescs = {
+        union: "Đang tô <strong>$A \\cup B$</strong>: ít nhất một trong hai biến cố $A$ hoặc $B$ xảy ra.",
+        inter: "Đang tô <strong>$A \\cap B$</strong>: cả $A$ và $B$ cùng xảy ra đồng thời.",
+        onlyA: "Đang tô <strong>$A \\setminus B = A \\cap \\bar{B}$</strong>: chỉ $A$ xảy ra, $B$ không xảy ra.",
+        sym: "Đang tô <strong>$(A\\setminus B)\\cup(B\\setminus A)$</strong>: đúng một trong hai biến cố xảy ra (hiệu đối xứng).",
+        notA: "Đang tô <strong>$\\bar{A}$</strong>: phần bù của $A$ trong toàn không gian mẫu $\\Omega$.",
+        demorgan1: "Đang tô <strong>$\\overline{A \\cup B} = \\bar{A} \\cap \\bar{B}$</strong>: không $A$, cũng không $B$ (bên ngoài cả hai vòng).",
+        demorgan2: "Đang tô <strong>$\\overline{A \\cap B} = \\bar{A} \\cup \\bar{B}$</strong>: trừ đúng phần giao chung ở giữa."
+      };
+      function drawVennOps() {
+        const c = document.getElementById("canvas-venn-ops");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 270);
+        ctx.clearRect(0, 0, w, h);
+        const pad = 22;
+        const cxA = w * 0.41, cxB = w * 0.59, cy = h * 0.52, r = Math.min(h * 0.34, w * 0.16);
+        const hl = X.cssVar("--accent", "#1d5b79");
+        const borderC = X.cssVar("--text-secondary", "#555");
+        const txtC = X.cssVar("--text-primary", "#222");
+
+        // Universe box
+        ctx.fillStyle = (vennOp === "notA" || vennOp === "demorgan1" || vennOp === "demorgan2")
+          ? "rgba(29,91,121,0.22)" : "transparent";
+        ctx.fillRect(pad, pad, w - 2 * pad, h - 2 * pad);
+
+        // Region shading via composite clipping
+        ctx.save();
+        if (vennOp === "union") {
+          // Draw union on an offscreen canvas so the overlap isn't double-darkened
+          const off = document.createElement("canvas");
+          off.width = c.width; off.height = c.height;
+          const octx = off.getContext("2d");
+          const dpr = Math.max(window.devicePixelRatio || 1, 1);
+          octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          octx.fillStyle = hl;
+          octx.beginPath(); octx.arc(cxA, cy, r, 0, Math.PI * 2); octx.fill();
+          octx.beginPath(); octx.arc(cxB, cy, r, 0, Math.PI * 2); octx.fill();
+          ctx.globalAlpha = 0.30;
+          ctx.drawImage(off, 0, 0, w, h);
+        } else if (vennOp === "inter") {
+          ctx.beginPath(); ctx.arc(cxA, cy, r, 0, Math.PI * 2); ctx.clip();
+          ctx.fillStyle = "rgba(45,122,89,0.48)";
+          ctx.beginPath(); ctx.arc(cxB, cy, r, 0, Math.PI * 2); ctx.fill();
+        } else if (vennOp === "onlyA") {
+          ctx.fillStyle = "rgba(29,91,121,0.35)";
+          ctx.beginPath(); ctx.arc(cxA, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.beginPath(); ctx.arc(cxB, cy, r, 0, Math.PI * 2); ctx.fill();
+        } else if (vennOp === "sym") {
+          ctx.fillStyle = "rgba(200,75,49,0.32)";
+          ctx.beginPath(); ctx.arc(cxA, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cxB, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.beginPath(); ctx.arc(cxA, cy, r, 0, Math.PI * 2); ctx.clip();
+          ctx.beginPath(); ctx.arc(cxB, cy, r, 0, Math.PI * 2); ctx.fill();
+        } else if (vennOp === "notA") {
+          ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+          ctx.beginPath(); ctx.arc(cxA, cy, r, 0, Math.PI * 2); ctx.fill();
+        } else if (vennOp === "demorgan1") {
+          ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+          ctx.beginPath(); ctx.arc(cxA, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cxB, cy, r, 0, Math.PI * 2); ctx.fill();
+        } else if (vennOp === "demorgan2") {
+          ctx.beginPath(); ctx.arc(cxA, cy, r, 0, Math.PI * 2); ctx.clip();
+          ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+          ctx.beginPath(); ctx.arc(cxB, cy, r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        // Outlines
+        ctx.strokeStyle = borderC; ctx.lineWidth = 1.6;
+        ctx.strokeRect(pad, pad, w - 2 * pad, h - 2 * pad);
+        ctx.strokeStyle = hl; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(cxA, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.beginPath(); ctx.arc(cxB, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = txtC; ctx.font = "bold 16px Georgia, serif"; ctx.textAlign = "center";
+        ctx.fillText("A", cxA - r * 0.45, cy + 5);
+        ctx.fillText("B", cxB + r * 0.45, cy + 5);
+        ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Ω", pad + 10, pad + 20);
+      }
+
+      /* ---------- LAB 3: Inclusion-Exclusion (2 & 3 sets) ---------- */
+      let ieMode = 2;
+      let ieHighlight = "union";
+      function drawIE() {
+        const c = document.getElementById("canvas-ie");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 270);
+        ctx.clearRect(0, 0, w, h);
+        const txtC = X.cssVar("--text-primary", "#222");
+        const cA = X.cssVar("--accent", "#1d5b79");
+        const cB = X.cssVar("--accent-2", "#c84b31");
+        const cG = X.cssVar("--accent-3", "#2d7a59");
+
+        if (ieMode === 3) {
+          // PS05 Bai 8: 100 students S=28, F=26, G=16, SF=12, SG=4, FG=6, SFG=2
+          const r = Math.min(72, h * 0.25);
+          const d = r * 0.6;
+          const cx = w / 2, cy = h * 0.54;
+          const pts = [
+            { x: cx - d, y: cy - d * 0.55, col: "rgba(29,91,121,0.18)", st: cA, lbl: "Tây Ban Nha (28)" },
+            { x: cx + d, y: cy - d * 0.55, col: "rgba(200,75,49,0.18)", st: cB, lbl: "Pháp (26)" },
+            { x: cx, y: cy + d * 0.72, col: "rgba(45,122,89,0.18)", st: cG, lbl: "Đức (16)" }
+          ];
+          pts.forEach(p => {
+            ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = p.st; ctx.lineWidth = 2; ctx.stroke();
+          });
+          ctx.fillStyle = txtC; ctx.font = "bold 13px monospace"; ctx.textAlign = "center";
+          ctx.fillText("14", cx - r * 0.95, cy - r * 0.45);
+          ctx.fillText("10", cx + r * 0.95, cy - r * 0.45);
+          ctx.fillText("8", cx, cy + r * 0.92);
+          ctx.fillText("10", cx, cy - r * 0.56);
+          ctx.fillText("2", cx - r * 0.44, cy + r * 0.22);
+          ctx.fillText("4", cx + r * 0.44, cy + r * 0.22);
+          ctx.fillStyle = cG; ctx.font = "bold 15px monospace";
+          ctx.fillText("2", cx, cy + 2);
+          ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif";
+          ctx.fillText("Tây Ban Nha (28)", cx - r * 1.8, cy - r * 1.15);
+          ctx.fillText("Pháp (26)", cx + r * 1.7, cy - r * 1.15);
+          ctx.fillText("Đức (16)", cx, Math.min(h - 8, cy + r * 1.55));
+          ctx.textAlign = "right"; ctx.fillStyle = X.cssVar("--text-muted", "#666");
+          ctx.fillText("Không học gì: 50 / 100", w - 20, 26);
+
+          document.getElementById("ie-lbl-u").textContent = "Học ≥ 1 môn";
+          document.getElementById("ie-lbl-out").textContent = "Không học môn nào";
+          document.getElementById("ie-lbl-a").textContent = "Học đúng 1 môn";
+          document.getElementById("ie-lbl-b").textContent = "Học cả 3 môn";
+          document.getElementById("ie-out-u").textContent = "50 / 100 (0,50)";
+          document.getElementById("ie-out-out").textContent = "50 / 100 (0,50)";
+          document.getElementById("ie-out-a").textContent = "32 / 100 (0,32)";
+          document.getElementById("ie-out-b").textContent = "2 / 100 (0,02)";
+          return;
+        }
+
+        document.getElementById("ie-lbl-u").textContent = "P(A ∪ B)";
+        document.getElementById("ie-lbl-out").textContent = "Không A, không B";
+        document.getElementById("ie-lbl-a").textContent = "Chỉ A";
+        document.getElementById("ie-lbl-b").textContent = "Chỉ B";
+
+        const pA = parseFloat(document.getElementById("ie-pa").value);
+        const pB = parseFloat(document.getElementById("ie-pb").value);
+        const pabEl = document.getElementById("ie-pab");
+        const maxAB = Math.min(pA, pB);
+        const minAB = Math.max(0, pA + pB - 1);
+        pabEl.min = minAB.toFixed(2);
+        pabEl.max = maxAB.toFixed(2);
+        let pAB = Math.max(minAB, Math.min(maxAB, parseFloat(pabEl.value)));
+        pabEl.value = pAB.toFixed(2);
+
+        document.getElementById("ie-pa-val").textContent = X.formatVN(pA, 2);
+        document.getElementById("ie-pb-val").textContent = X.formatVN(pB, 2);
+        document.getElementById("ie-pab-val").textContent = X.formatVN(pAB, 2);
+        const pU = pA + pB - pAB;
+        document.getElementById("ie-out-u").textContent = X.formatVN(pU, 2);
+        document.getElementById("ie-out-out").textContent = X.formatVN(1 - pU, 2);
+        document.getElementById("ie-out-a").textContent = X.formatVN(pA - pAB, 2);
+        document.getElementById("ie-out-b").textContent = X.formatVN(pB - pAB, 2);
+
+        const rA = 46 + pA * 60, rB = 46 + pB * 60;
+        const ovRatio = maxAB > 0 ? pAB / maxAB : 0;
+        const dist = (rA + rB) * (1 - 0.62 * ovRatio);
+        const cxA = w / 2 - dist / 2, cxB = w / 2 + dist / 2, cy = h / 2;
+
+        ctx.fillStyle = ieHighlight === "pA" ? "rgba(29,91,121,0.42)" : "rgba(29,91,121,0.20)";
+        ctx.beginPath(); ctx.arc(cxA, cy, rA, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ieHighlight === "pB" ? "rgba(200,75,49,0.42)" : "rgba(200,75,49,0.20)";
+        ctx.beginPath(); ctx.arc(cxB, cy, rB, 0, Math.PI * 2); ctx.fill();
+
+        if (ieHighlight === "inter" && pAB > 0) {
+          ctx.save();
+          ctx.beginPath(); ctx.arc(cxA, cy, rA, 0, Math.PI * 2); ctx.clip();
+          ctx.fillStyle = "rgba(45,122,89,0.55)";
+          ctx.beginPath(); ctx.arc(cxB, cy, rB, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.strokeStyle = cA; ctx.lineWidth = ieHighlight === "pA" || ieHighlight === "union" ? 3 : 2;
+        ctx.beginPath(); ctx.arc(cxA, cy, rA, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = cB; ctx.lineWidth = ieHighlight === "pB" || ieHighlight === "union" ? 3 : 2;
+        ctx.beginPath(); ctx.arc(cxB, cy, rB, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = txtC; ctx.font = "bold 13px monospace"; ctx.textAlign = "center";
+        ctx.fillText("Chỉ A: " + X.formatVN(pA - pAB, 2), cxA - rA * 0.28, cy + 5);
+        ctx.fillText("Chỉ B: " + X.formatVN(pB - pAB, 2), cxB + rB * 0.28, cy + 5);
+        if (pAB > 0.01) {
+          ctx.fillStyle = cG;
+          ctx.fillText(X.formatVN(pAB, 2), (cxA + cxB) / 2, cy - rA * 0.15);
+        }
+      }
+
+      /* ---------- LAB 4: Conditional "Shrink Universe" ---------- */
+      let condZoom = false;
+      function drawCond() {
+        const c = document.getElementById("canvas-cond");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = 28;
+        const bx = pad, by = 36, bw = w - 2 * pad, bh = h - 72;
+        const txtC = X.cssVar("--text-primary", "#222");
+        const cA = X.cssVar("--accent", "#1d5b79");
+        const cB = X.cssVar("--accent-2", "#c84b31");
+        const cG = X.cssVar("--accent-3", "#2d7a59");
+
+        if (!condZoom) {
+          ctx.fillStyle = X.cssVar("--bg-subtle", "#eee");
+          ctx.fillRect(bx, by, bw, bh);
+          // B occupies 40% right side
+          const xB = bx + bw * 0.45, wB = bw * 0.40;
+          ctx.fillStyle = "rgba(200,75,49,0.22)";
+          ctx.fillRect(xB, by + 20, wB, bh - 40);
+          // A overlaps part of B
+          const xA = bx + bw * 0.20, wA = bw * 0.42;
+          ctx.fillStyle = "rgba(29,91,121,0.22)";
+          ctx.fillRect(xA, by + 38, wA, bh - 76);
+          // Intersection
+          ctx.fillStyle = "rgba(45,122,89,0.52)";
+          ctx.fillRect(xB, by + 38, (xA + wA) - xB, bh - 76);
+          ctx.strokeStyle = cB; ctx.lineWidth = 2; ctx.strokeRect(xB, by + 20, wB, bh - 40);
+          ctx.strokeStyle = cA; ctx.lineWidth = 2; ctx.strokeRect(xA, by + 38, wA, bh - 76);
+
+          ctx.fillStyle = txtC; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("Toàn bộ không gian mẫu Ω (P = 1,00)", bx, by - 10);
+          ctx.fillStyle = cA; ctx.fillText("A (0,42)", xA + 10, by + 62);
+          ctx.fillStyle = cB; ctx.fillText("B (0,40)", xB + wB - 62, by + 38);
+          ctx.fillStyle = "#fff"; ctx.fillText("A∩B = 0,17", xB + 14, by + bh / 2 + 4);
+        } else {
+          ctx.fillStyle = "rgba(200,75,49,0.18)";
+          ctx.fillRect(bx, by, bw, bh);
+          const frac = 0.17 / 0.40;
+          ctx.fillStyle = "rgba(45,122,89,0.55)";
+          ctx.fillRect(bx, by, bw * frac, bh);
+          ctx.strokeStyle = cB; ctx.lineWidth = 2.5; ctx.strokeRect(bx, by, bw, bh);
+          ctx.fillStyle = txtC; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("VŨ TRỤ MỚI: Chỉ còn B (mẫu số P(B) = 0,40 → xem như 100%)", bx, by - 10);
+          ctx.fillStyle = "#fff"; ctx.font = "bold 15px monospace"; ctx.textAlign = "center";
+          ctx.fillText("P(A|B) = 0,17 / 0,40 = 42,5%", bx + bw * frac / 2, by + bh / 2 + 5);
+          ctx.fillStyle = cB;
+          ctx.fillText("P(Ā|B) = 57,5%", bx + bw * (frac + (1 - frac) / 2), by + bh / 2 + 5);
+        }
+      }
+
+      /* ---------- LAB 5: 2x2 Independence Matrix ---------- */
+      function updateInd() {
+        const pA = parseFloat(document.getElementById("ind-pa").value);
+        const pB = parseFloat(document.getElementById("ind-pb").value);
+        const minAB = Math.max(0, pA + pB - 1), maxAB = Math.min(pA, pB);
+        const indPabEl = document.getElementById("ind-pab");
+        indPabEl.min = minAB.toFixed(2);
+        indPabEl.max = maxAB.toFixed(2);
+        const pAB = Math.max(minAB, Math.min(maxAB, parseFloat(indPabEl.value)));
+        indPabEl.value = pAB.toFixed(2);
+        document.getElementById("ind-pa-val").textContent = X.formatVN(pA, 2);
+        document.getElementById("ind-pb-val").textContent = X.formatVN(pB, 2);
+        document.getElementById("ind-pab-val").textContent = X.formatVN(pAB, 2);
+
+        const aNb = pA - pAB, naB = pB - pAB, naNb = 1 - pA - pB + pAB;
+        const prod = pA * pB;
+        const pAgB = pB > 0 ? pAB / pB : 0;
+
+        document.getElementById("ind-real").textContent = X.formatVN(pAB, 3);
+        document.getElementById("ind-prod").textContent = X.formatVN(prod, 3);
+        document.getElementById("ind-cond").textContent = X.formatVN(pAgB, 2) + " vs " + X.formatVN(pA, 2);
+
+        const diag = document.getElementById("ind-diag");
+        if (Math.abs(pAB) < 0.005) {
+          diag.textContent = "Xung khắc (KHÔNG độc lập)";
+          diag.style.color = X.cssVar("--accent-2", "#c84b31");
+        } else if (Math.abs(pAB - prod) < 0.015) {
+          diag.textContent = "Gần / Độc lập hoàn toàn";
+          diag.style.color = X.cssVar("--accent-3", "#2d7a59");
+        } else if (pAB > prod) {
+          diag.textContent = "Phụ thuộc dương";
+          diag.style.color = X.cssVar("--accent", "#1d5b79");
+        } else {
+          diag.textContent = "Phụ thuộc âm";
+          diag.style.color = X.cssVar("--accent-4", "#b7791f");
+        }
+
+        document.getElementById("ind-table").innerHTML =
+          '<thead><tr><th></th><th>$B$</th><th>$\\bar{B}$</th><th>Tổng biên</th></tr></thead>' +
+          '<tbody>' +
+          '<tr><th>$A$</th><td class="matrix-cell-hl">' + X.formatVN(pAB, 3) + '</td><td>' + X.formatVN(aNb, 3) + '</td><td><strong>' + X.formatVN(pA, 2) + '</strong></td></tr>' +
+          '<tr><th>$\\bar{A}$</th><td>' + X.formatVN(naB, 3) + '</td><td>' + X.formatVN(naNb, 3) + '</td><td><strong>' + X.formatVN(1 - pA, 2) + '</strong></td></tr>' +
+          '<tr><th>Tổng biên</th><td><strong>' + X.formatVN(pB, 2) + '</strong></td><td><strong>' + X.formatVN(1 - pB, 2) + '</strong></td><td><strong>1,00</strong></td></tr>' +
+          '</tbody>';
+        X.renderMath(document.getElementById("ind-table"));
+      }
+
+      /* ---------- LAB 6: Bayes Mosaic ---------- */
+      function drawBayes() {
+        const pD = parseFloat(document.getElementById("b-prior").value);
+        const sens = parseFloat(document.getElementById("b-sens").value);
+        const fpr = parseFloat(document.getElementById("b-fpr").value);
+        document.getElementById("b-prior-val").textContent = X.formatVN(pD * 100, 1) + "%";
+        document.getElementById("b-sens-val").textContent = Math.round(sens * 100) + "%";
+        document.getElementById("b-fpr-val").textContent = X.formatVN(fpr * 100, 1) + "%";
+
+        const tp = pD * sens;
+        const fp = (1 - pD) * fpr;
+        const pPos = tp + fp;
+        const post = pPos > 0 ? tp / pPos : 0;
+
+        document.getElementById("b-out-tp").textContent = X.formatVN(tp * 100, 2) + "%";
+        document.getElementById("b-out-fp").textContent = X.formatVN(fp * 100, 2) + "%";
+        document.getElementById("b-out-pos").textContent = X.formatVN(pPos * 100, 2) + "%";
+        document.getElementById("b-out-post").textContent = X.formatVN(post * 100, 1) + "%";
+
+        const c = document.getElementById("canvas-bayes");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 290);
+        ctx.clearRect(0, 0, w, h);
+
+        // Left: Unit square mosaic
+        const mx = 36, my = 42, mw = Math.min(340, w * 0.48), mh = h - 78;
+        const wD = Math.max(24, mw * pD); // visual minimum sliver so labels stay readable
+        const wND = mw - wD;
+
+        // D column (TP top, FN bottom)
+        const hTP = mh * sens, hFN = mh - hTP;
+        ctx.fillStyle = "rgba(45,122,89,0.72)"; ctx.fillRect(mx, my, wD, hTP);
+        ctx.fillStyle = "rgba(45,122,89,0.20)"; ctx.fillRect(mx, my + hTP, wD, hFN);
+        // Not D column (FP top, TN bottom)
+        const hFP = mh * fpr, hTN = mh - hFP;
+        ctx.fillStyle = "rgba(200,75,49,0.68)"; ctx.fillRect(mx + wD, my, wND, hFP);
+        ctx.fillStyle = X.cssVar("--bg-subtle", "#eee"); ctx.fillRect(mx + wD, my + hFP, wND, hTN);
+
+        ctx.strokeStyle = X.cssVar("--text-secondary", "#555"); ctx.lineWidth = 1.5;
+        ctx.strokeRect(mx, my, mw, mh);
+        ctx.beginPath(); ctx.moveTo(mx + wD, my); ctx.lineTo(mx + wD, my + mh); ctx.stroke();
+
+        const txtC = X.cssVar("--text-primary", "#222");
+        ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        const isMagnified = (mw * pD) < 24;
+        ctx.fillText("1. Biểu đồ Mosaic (Toàn bộ Ω = 100%)", mx, my - 16);
+        ctx.fillStyle = X.cssVar("--text-secondary", "#555"); ctx.font = "11px sans-serif";
+        ctx.fillText("D (" + X.formatVN(pD * 100, 1) + "%)" + (isMagnified ? "*" : ""), mx, my + mh + 16);
+        ctx.textAlign = "right";
+        ctx.fillText("D̄ (" + X.formatVN((1 - pD) * 100, 1) + "%)", mx + mw, my + mh + 16);
+        if (isMagnified) {
+          ctx.textAlign = "left"; ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "10px sans-serif";
+          ctx.fillText("*Cột D phóng đại tối thiểu để dễ đọc nhãn; số liệu tính theo tỷ lệ thật.", mx, my + mh + 31);
+        }
+
+        // Right: Posterior bar comparing TP vs FP directly + compact tree summary
+        const rx = mx + mw + 48, rw = w - rx - 30;
+        ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("2. Thu hẹp vào nhóm Dương tính (+)", rx, my - 16);
+
+        const barY = my + 18, barH = 44;
+        ctx.fillStyle = "rgba(45,122,89,0.78)";
+        ctx.fillRect(rx, barY, rw * post, barH);
+        ctx.fillStyle = "rgba(200,75,49,0.72)";
+        ctx.fillRect(rx + rw * post, barY, rw * (1 - post), barH);
+        ctx.strokeStyle = X.cssVar("--text-secondary", "#555");
+        ctx.strokeRect(rx, barY, rw, barH);
+
+        ctx.fillStyle = txtC; ctx.font = "bold 12px monospace";
+        ctx.fillText("TP: " + X.formatVN(post * 100, 1) + "%", rx, barY + barH + 18);
+        ctx.textAlign = "right";
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.fillText("FP: " + X.formatVN((1 - post) * 100, 1) + "%", rx + rw, barY + barH + 18);
+
+        ctx.textAlign = "left"; ctx.fillStyle = txtC; ctx.font = "bold 11.5px sans-serif";
+        ctx.fillText("Sơ đồ cây 2 bước:", rx, barY + barH + 46);
+        ctx.fillStyle = X.cssVar("--accent-3", "#2d7a59"); ctx.font = "11px monospace";
+        ctx.fillText("D (" + X.formatVN(pD, 3) + ") → + (" + X.formatVN(sens, 2) + ") = " + X.formatVN(tp, 4), rx, barY + barH + 66);
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.fillText("D̄ (" + X.formatVN(1 - pD, 3) + ") → + (" + X.formatVN(fpr, 3) + ") = " + X.formatVN(fp, 4), rx, barY + barH + 84);
+        ctx.fillStyle = X.cssVar("--text-secondary", "#555"); ctx.font = "11.5px sans-serif";
+        ctx.fillText("Hậu nghiệm P(D|+) = " + X.formatVN(tp, 4) + " / " + X.formatVN(pPos, 4) + " = " + X.formatVN(post * 100, 1) + "%", rx, barY + barH + 106);
+      }
+
+      /* ---------- Wire Events ---------- */
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-add", function (k) { ieHighlight = k; drawIE(); });
+        X.initAnatomy("anat-cond");
+        X.initAnatomy("anat-bayes");
+
+        // De Mere
+        document.getElementById("dm-run-10").addEventListener("click", () => runDeMere(10));
+        document.getElementById("dm-run-100").addEventListener("click", () => runDeMere(100));
+        document.getElementById("dm-run-10000").addEventListener("click", () => runDeMere(10000));
+        runDeMere(100);
+
+        // Venn ops
+        document.querySelectorAll("#venn-ops .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#venn-ops .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            vennOp = btn.dataset.op;
+            const d = document.getElementById("venn-ops-desc");
+            d.innerHTML = vennDescs[vennOp] || "";
+            X.renderMath(d);
+            drawVennOps();
+          });
+        });
+        drawVennOps();
+
+        // Inclusion-Exclusion
+        document.getElementById("ie-mode-2").addEventListener("click", function () {
+          ieMode = 2; this.classList.add("btn-active");
+          document.getElementById("ie-mode-3").classList.remove("btn-active");
+          document.getElementById("ie-sliders").style.display = "flex";
+          drawIE();
+        });
+        document.getElementById("ie-mode-3").addEventListener("click", function () {
+          ieMode = 3; this.classList.add("btn-active");
+          document.getElementById("ie-mode-2").classList.remove("btn-active");
+          document.getElementById("ie-sliders").style.display = "none";
+          drawIE();
+        });
+        ["ie-pa", "ie-pb", "ie-pab"].forEach(id => document.getElementById(id).addEventListener("input", drawIE));
+        drawIE();
+
+        // Conditional
+        document.getElementById("cond-view-full").addEventListener("click", function () {
+          condZoom = false; this.classList.add("btn-active");
+          document.getElementById("cond-view-zoom").classList.remove("btn-active");
+          drawCond();
+        });
+        document.getElementById("cond-view-zoom").addEventListener("click", function () {
+          condZoom = true; this.classList.add("btn-active");
+          document.getElementById("cond-view-full").classList.remove("btn-active");
+          drawCond();
+        });
+        document.getElementById("draw-with").addEventListener("click", function () {
+          this.classList.add("btn-active");
+          document.getElementById("draw-without").classList.remove("btn-active");
+          document.getElementById("draw-pb").textContent = "3/4 = 0,750";
+          document.getElementById("draw-pba").textContent = "3/4 = 0,750";
+          document.getElementById("draw-pbna").textContent = "3/4 = 0,750";
+          const v = document.getElementById("draw-verdict");
+          v.textContent = "Độc lập"; v.style.color = X.cssVar("--accent-3", "#2d7a59");
+        });
+        document.getElementById("draw-without").addEventListener("click", function () {
+          this.classList.add("btn-active");
+          document.getElementById("draw-with").classList.remove("btn-active");
+          document.getElementById("draw-pb").textContent = "3/4 = 0,750";
+          document.getElementById("draw-pba").textContent = "5/6 = 0,833";
+          document.getElementById("draw-pbna").textContent = "2/3 = 0,667";
+          const v = document.getElementById("draw-verdict");
+          v.textContent = "Phụ thuộc!"; v.style.color = X.cssVar("--accent-2", "#c84b31");
+        });
+        drawCond();
+
+        // Independence 2x2
+        const indPresets = ["ind-preset-ind", "ind-preset-disj", "ind-preset-pos"];
+        function setIndActive(id) {
+          indPresets.forEach(pid => document.getElementById(pid).classList.toggle("btn-active", pid === id));
+        }
+        ["ind-pa", "ind-pb", "ind-pab"].forEach(id => document.getElementById(id).addEventListener("input", () => {
+          setIndActive(""); updateInd();
+        }));
+        document.getElementById("ind-preset-ind").addEventListener("click", () => {
+          setIndActive("ind-preset-ind");
+          document.getElementById("ind-pa").value = 0.4;
+          document.getElementById("ind-pb").value = 0.5;
+          document.getElementById("ind-pab").value = 0.2;
+          updateInd();
+        });
+        document.getElementById("ind-preset-disj").addEventListener("click", () => {
+          setIndActive("ind-preset-disj");
+          document.getElementById("ind-pa").value = 0.35;
+          document.getElementById("ind-pb").value = 0.45;
+          document.getElementById("ind-pab").value = 0;
+          updateInd();
+        });
+        document.getElementById("ind-preset-pos").addEventListener("click", () => {
+          setIndActive("ind-preset-pos");
+          document.getElementById("ind-pa").value = 0.4;
+          document.getElementById("ind-pb").value = 0.4;
+          document.getElementById("ind-pab").value = 0.32;
+          updateInd();
+        });
+        updateInd();
+
+        // Bayes
+        const bayesPresets = ["bayes-preset-med", "bayes-preset-fac"];
+        function setBayesActive(id) {
+          bayesPresets.forEach(pid => document.getElementById(pid).classList.toggle("btn-active", pid === id));
+        }
+        ["b-prior", "b-sens", "b-fpr"].forEach(id => document.getElementById(id).addEventListener("input", () => {
+          setBayesActive(""); drawBayes();
+        }));
+        document.getElementById("bayes-preset-med").addEventListener("click", () => {
+          setBayesActive("bayes-preset-med");
+          document.getElementById("b-prior").value = 0.01;
+          document.getElementById("b-sens").value = 0.95;
+          document.getElementById("b-fpr").value = 0.05;
+          drawBayes();
+        });
+        document.getElementById("bayes-preset-fac").addEventListener("click", () => {
+          setBayesActive("bayes-preset-fac");
+          document.getElementById("b-prior").value = 0.35;
+          document.getElementById("b-sens").value = 0.08;
+          document.getElementById("b-fpr").value = 0.02;
+          drawBayes();
+        });
+        drawBayes();
+
+        X.onRedraw(() => { drawDeMere(); drawVennOps(); drawIE(); drawCond(); updateInd(); drawBayes(); });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 01: Câu hỏi và Dữ liệu — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W01">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 01 · Câu hỏi và Dữ liệu</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 01</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Vòng đời &amp; Tỉ lệ đúng mẫu số</a></li>
+        <li><a href="#s2">2. Bốn loại khẳng định</a></li>
+        <li><a href="#s3">3. Khung dữ liệu &amp; Loại biến</a></li>
+        <li><a href="#s4">4. Phép đo lặp &amp; Trọng số</a></li>
+        <li><a href="#s5">5. Phạm vi lấy mẫu &amp; Giới hạn</a></li>
+        <li><a href="#s6">6. Luyện tập PS01 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 01</span>
+          <span id="toc-progress-text">0 / 11 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 01 · Khối 1: Khám phá Dữ liệu, Đồ họa &amp; Hồi quy Mô tả</span>
+        <h1>Câu hỏi và Dữ liệu</h1>
+        <p class="hero-lead">
+          Mọi phân tích thống kê đều bắt đầu trước cả khi có bảng tính: câu hỏi nghiên cứu quyết định mỗi hàng là thực thể nào, mẫu số nào là công bằng, và kết luận nào thực sự được phép rút ra từ dữ liệu.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W1 + PS01 + STAT 20</span>
+          <span class="meta-chip">🧪 4 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 5 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Vòng đời Khoa học Dữ liệu &amp; Vai trò của Mẫu số</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Trong một tháng, máy chủ Loại A gặp <strong>48 sự cố</strong> còn Loại B chỉ gặp <strong>21 sự cố</strong>. Liệu có thể kết luận ngay rằng Loại A kém tin cậy hơn Loại B không?
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/stat20_vong_doi_khoa_hoc_du_lieu.png" alt="Vòng đời khoa học dữ liệu STAT 20">
+          <figcaption>Vòng đời khoa học dữ liệu: từ đặt câu hỏi, thu thập dữ liệu, khám phá, mô hình hóa đến giao tiếp khẳng định hợp lệ. (Nguồn: <code>figures/stat20_vong_doi_khoa_hoc_du_lieu.png</code>)</figcaption>
+        </figure>
+
+        <p>Con số thô <strong>48 &gt; 21</strong> chỉ trả lời “loại nào tạo ra nhiều ca sự cố hơn về mặt tổng tải”, chứ không đo rủi ro trên mỗi máy đang chạy. Khi biết Loại A có <strong>2.400 máy</strong> còn Loại B chỉ có <strong>700 máy</strong>, ta phải quy về <em>tỉ lệ</em> bằng cách chia cho đúng mẫu số:</p>
+
+        <div class="anatomy-box" id="anat-rate">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác (di chuột hoặc bấm vào từng cụm)
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="rate" data-color="purple" data-label="Tỉ lệ sự cố r" data-meaning="Đo rủi ro gặp sự cố trên mỗi đơn vị vận hành (thường nhân 1.000 để dễ đọc thành số sự cố trên 1.000 máy).">$r$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="num" data-color="red" data-label="Số sự cố (tử số)" data-meaning="Tổng số biến cố được ghi nhận trong kỳ quan sát (vd: 48 ở Loại A, 21 ở Loại B). Nhạy mạnh với quy mô đội máy.">Số sự cố</span>
+            <span class="anat-op">÷</span>
+            <span class="anat-term" data-key="den" data-color="blue" data-label="Số máy vận hành (mẫu số)" data-meaning="Tổng số 'cơ hội' có thể xảy ra sự cố (vd: 2.400 máy A, 700 máy B). Thiếu mẫu số khiến phép so sánh thiên vị nhóm nhỏ.">Số máy</span>
+            <span class="anat-op">×</span>
+            <span class="anat-term" data-key="scale" data-color="green" data-label="Hệ số chuẩn hóa 1.000" data-meaning="Đưa tỉ lệ nhỏ (0,02 hay 0,03) về dạng dễ so sánh: 20 sự cố / 1.000 máy vs 30 sự cố / 1.000 máy.">$1.000$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 1</span> Số đếm thô vs Tỉ lệ chuẩn hóa</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="w1-rate-count">Xem số đếm thô</button>
+              <button class="btn btn-sm" id="w1-rate-norm">Xem tỉ lệ / 1.000 máy</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="w1-na">Máy Loại A:</label>
+              <input type="range" id="w1-na" min="500" max="4000" step="100" value="2400">
+              <span class="control-val" id="w1-na-val">2.400</span>
+            </div>
+            <div class="control-group">
+              <label for="w1-nb">Máy Loại B:</label>
+              <input type="range" id="w1-nb" min="300" max="2500" step="100" value="700">
+              <span class="control-val" id="w1-nb-val">700</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w1-rate" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Loại A (48 sự cố)</div><div class="stat-value" id="w1-stat-a">20,0 / 1.000</div></div>
+            <div class="stat-box"><div class="stat-label">Loại B (21 sự cố)</div><div class="stat-value" id="w1-stat-b">30,0 / 1.000</div></div>
+            <div class="stat-box"><div class="stat-label">Kết luận theo cách xem</div><div class="stat-value" id="w1-stat-verdict" style="color:var(--accent-2);">B rủi ro gấp 1,5×</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w01-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Tại sao câu nói “Dùng máy chủ Loại B làm tăng nguy cơ sự cố lên 1,5 lần” vẫn vượt quá dữ liệu dù ta đã chia đúng mẫu số?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Vì tỉ lệ 30/1.000 thực ra nhỏ hơn 20/1.000.</button>
+            <button class="qc-opt">Vì đó là khẳng định nhân quả, trong khi dữ liệu quan sát thiếu gán ngẫu nhiên (Loại B có thể chạy tác vụ nặng hơn hoặc đặt ở phòng nóng hơn).</button>
+            <button class="qc-opt">Vì không được phép nhân tỉ lệ với 1.000.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Tỉ lệ đúng chỉ giúp <em>mô tả</em> công bằng rủi ro trong tháng quan sát; để nói “làm tăng nguy cơ” cần thiết kế đối chứng/ngẫu nhiên hóa để loại bỏ các yếu tố gây nhiễu.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Bốn loại khẳng định thống kê</h2>
+        </div>
+
+        <p>Từ cùng một bảng dữ liệu, người phân tích có thể đưa ra nhiều kiểu phát biểu rất khác nhau về <strong>độ mạnh của bằng chứng</strong>. STAT 20 chia khẳng định thành 4 nhóm chính:</p>
+
+        <figure class="figure-card">
+          <img src="../figures/stat20_bon_loai_khang_dinh.png" alt="Bốn loại khẳng định thống kê">
+          <figcaption>Bốn loại khẳng định: Tóm tắt (mô tả), Khái quát hóa, Nhân quả và Dự đoán. (Nguồn: <code>figures/stat20_bon_loai_khang_dinh.png</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 2</span> Bộ phân loại 4 loại khẳng định</span>
+            <span id="w1-clf-score" style="font-size:0.85rem;font-weight:700;color:var(--accent-3);">Điểm: 0 / 8</span>
+          </div>
+          <div style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:12px;">
+            <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;" id="w1-clf-idx">Tình huống 1 / 8</div>
+            <div style="font-size:1.02rem;font-weight:600;" id="w1-clf-text"></div>
+          </div>
+          <div class="lab-controls" id="w1-clf-btns" style="margin-bottom:10px;">
+            <button class="btn btn-sm" data-cat="mota">1. Mô tả (Tóm tắt)</button>
+            <button class="btn btn-sm" data-cat="khaiquat">2. Khái quát hóa</button>
+            <button class="btn btn-sm" data-cat="nhanquas">3. Nhân quả</button>
+            <button class="btn btn-sm" data-cat="dudoan">4. Dự đoán</button>
+            <button class="btn btn-sm btn-primary" id="w1-clf-next" style="margin-left:auto;">Câu tiếp →</button>
+          </div>
+          <div id="w1-clf-fb" style="min-height:28px;font-size:0.9rem;color:var(--text-secondary);margin-bottom:10px;"></div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w1-claims" width="760" height="170"></canvas>
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển: Đảo chiều nhân quả &amp; Tự chọn mẫu</div>
+          <strong>Sick-Quitter Bias (PS01 Bài 5):</strong> Trong nghiên cứu quan sát, người vừa bỏ thuốc lá có sức khỏe kém hơn người đang hút → báo chí vội kết luận “Bỏ thuốc làm sức khỏe xấu đi”. Thực chất: <em>bệnh xuất hiện trước</em> khiến bác sĩ khuyên bỏ thuốc! Tương tự ở <strong>Boot camp (PS01 Bài 7)</strong>, người tự nguyện đăng ký &amp; theo hết khóa có động lực cao hơn sẵn — nhân mẫu lên 100.000 người theo đúng quy trình tự nguyện vẫn bảo toàn nguyên xi sai lệch chọn mẫu.
+        </div>
+
+        <div class="quick-check" data-qid="w01-q2" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Phát biểu: “Dựa trên điểm giữa kỳ và số giờ tự học, mô hình ước tính sinh viên A có 82% khả năng đạt điểm B+ trở lên cuối kỳ.” Đây là loại khẳng định nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Mô tả (chỉ tóm tắt lại quá khứ của lớp).</button>
+            <button class="qc-opt">Nhân quả (khẳng định tăng giờ học sẽ gây ra điểm cao).</button>
+            <button class="qc-opt">Dự đoán (ước lượng giá trị/nhãn chưa quan sát của một cá thể cụ thể).</button>
+          </div>
+          <div class="qc-feedback">Đúng! Dự đoán tập trung vào kết cục chưa xảy ra cho một trường hợp cụ thể, không đòi hỏi chứng minh quan hệ nhân quả giữa các biến đầu vào và đầu ra.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Khung dữ liệu (Data Frame) &amp; Phân loại biến</h2>
+        </div>
+
+        <p>Một <strong>khung dữ liệu (data frame)</strong> chuẩn gồm ba thành phần: mỗi <strong>hàng</strong> là một <em>đơn vị quan sát</em>, mỗi <strong>cột</strong> là một <em>biến</em>, và mỗi <strong>ô</strong> chứa một <em>giá trị</em> cụ thể.</p>
+
+        <figure class="figure-card">
+          <img src="../figures/stat20_khung_du_lieu_bang_bieu_do.png" alt="Cấu trúc khung dữ liệu bảng biểu đồ">
+          <figcaption>Từ đối tượng thực tế đến bảng dữ liệu có cấu trúc: hàng = đơn vị quan sát, cột = biến, ô = giá trị. (Nguồn: <code>figures/stat20_khung_du_lieu_bang_bieu_do.png</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 3</span> Bộ soi Data Frame &amp; Loại biến thống kê</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="w1-df-tab-pen">penguins (5 hàng mẫu)</button>
+              <button class="btn btn-sm" id="w1-df-tab-type">Soi dtype vs Loại thống kê</button>
+            </div>
+          </div>
+          <div id="w1-df-view" style="overflow-x:auto;"></div>
+          <div id="w1-df-info" style="margin-top:12px;padding:12px 14px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;font-size:0.9rem;">
+            Bấm vào bất kỳ <strong>tiêu đề cột</strong>, <strong>hàng</strong> hoặc <strong>ô giá trị</strong> nào ở bảng trên để soi vai trò thống kê của nó.
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển: <code>dtype</code> phần mềm ≠ Loại biến thống kê</div>
+          Trong <strong>PS01 Bài 8</strong>, cột <code>student_id</code> (24001234, 24001235) được máy tính lưu kiểu số nguyên <code>int64</code>, nhưng về mặt thống kê nó là biến <strong>phân loại danh nghĩa (nominal)</strong>! Tương tự, mã hóa <code>Adelie=1, Chinstrap=2, Gentoo=3</code> không biến loài chim thành biến số — tính trung bình <code>(Adelie + Gentoo)/2 = Chinstrap</code> là vô nghĩa.
+        </div>
+
+        <div class="quick-check" data-qid="w01-q3" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Nếu ta cắt biến <code>bill_length_mm</code> (chiều dài mỏ, số liên tục) thành 3 nhãn <code>ngắn &lt; vừa &lt; dài</code>, biến mới thuộc loại nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Phân loại thứ bậc (ordinal) — và ta bị mất thông tin khoảng cách chính xác theo mm.</button>
+            <button class="qc-opt">Số rời rạc (discrete) vì chỉ có 3 nhóm.</button>
+            <button class="qc-opt">Vẫn là số liên tục vì bắt nguồn từ số đo mm.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Rời rạc hóa biến liên tục thành nhóm có thứ tự tạo ra biến phân loại thứ bậc và luôn làm mất thông tin chi tiết bên trong mỗi nhóm.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Phép đo lặp, Trọng số &amp; Gộp dữ liệu</h2>
+        </div>
+
+        <p>Khi một đơn vị được đo nhiều lần (ví dụ PS01 Bài 3: đo nhiệt độ 3 bộ pin <strong>P1</strong> = (10, 14), <strong>P2</strong> = (20, 20, 20, 20), <strong>P3</strong> = (30)), ta có tới <strong>7 hàng</strong> nhưng chỉ có <strong>3 bộ pin độc lập</strong>. “Trung bình” sẽ cho hai đáp số khác nhau tùy vào việc bạn đặt câu hỏi theo đơn vị nào!</p>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Tại sao 20,67°C ≠ 19,14°C?</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1 — Tính trung bình từng bộ pin:</strong> $\bar{x}_{P1} = \frac{10+14}{2} = 12^\circ\text{C}$; $\bar{x}_{P2} = \frac{20\times 4}{4} = 20^\circ\text{C}$; $\bar{x}_{P3} = 30^\circ\text{C}$.
+            </div>
+            <div class="step-content">
+              <strong>Bước 2 — Hỏi về “một bộ pin điển hình”:</strong> Mỗi pin nhận trọng số đều $\frac{1}{3}$:<br>
+              $$\bar{x}_{\text{pin}} = \frac{12 + 20 + 30}{3} = \frac{62}{3} \approx \mathbf{20{,}67^\circ\text{C}}.$$
+            </div>
+            <div class="step-content">
+              <strong>Bước 3 — Hỏi về “một phép đo được ghi lại”:</strong> Mỗi hàng nhận trọng số $\frac{1}{7}$ (nên P2 nặng tới $\frac{4}{7}$, gấp 4 lần P3 chỉ có $\frac{1}{7}$!):<br>
+              <div style="text-align:center;margin:8px 0;">$\bar{x}$<sub>đo</sub> $= \dfrac{10+14+20+20+20+20+30}{7} = \dfrac{134}{7} \approx \mathbf{19{,}14^\circ\text{C}}.$</div>
+            </div>
+            <div class="step-content">
+              <strong>Bước 4 — Bài học lớn:</strong> 100.000 hàng log không đồng nghĩa với $n = 100.000$ cá thể độc lập! Luôn kiểm tra đơn vị phân tích trước khi tính trung bình hoặc suy diễn.
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w01-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Trong bài toán 3 bộ pin trên, vì sao trung bình 7 phép đo (19,14°C) lại thấp hơn trung bình 3 bộ pin (20,67°C)?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Vì phép chia cho 7 luôn nhỏ hơn phép chia cho 3.</button>
+            <button class="qc-opt">Vì pin nóng nhất P3 (30°C) chỉ có 1 phép đo nên trọng số bị giảm từ 1/3 xuống 1/7, còn P1 và P2 nhận tới 6/7 tổng trọng số.</button>
+            <button class="qc-opt">Vì nhiệt độ P2 bị làm tròn khi đo lặp.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Số lần lặp không đều biến trung bình gộp thành trung bình có trọng số lệch về phía đối tượng được đo nhiều lần hơn.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Phạm vi lấy mẫu, Cỡ mẫu &amp; Giới hạn dữ liệu</h2>
+        </div>
+
+        <p>Một hiểu lầm phổ biến nhất là nghĩ rằng “cỡ mẫu càng lớn thì kết quả chắc chắn càng đúng”. Thực tế, cỡ mẫu lớn chỉ làm giảm <strong>sai số ngẫu nhiên</strong> (dao động quanh kỳ vọng của quy trình lấy mẫu), chứ <em>không hề xóa bỏ</em> <strong>sai lệch hệ thống (bias)</strong> do chọn mẫu lệch.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 4</span> Tăng cỡ mẫu n có sửa được mẫu lệch không?</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="w1-samp-rand">Lấy mẫu ngẫu nhiên (không chệch)</button>
+              <button class="btn btn-sm" id="w1-samp-bias">Mẫu tự chọn / thuận tiện (chệch +15%)</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group" style="flex:1;min-width:220px;">
+              <label for="w1-samp-n">Cỡ mẫu $n$:</label>
+              <input type="range" id="w1-samp-n" min="20" max="5000" step="20" value="100" style="width:180px;">
+              <span class="control-val" id="w1-samp-n-val">100</span>
+            </div>
+            <button class="btn btn-sm btn-primary" id="w1-samp-resample">Lấy mẫu lại</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w1-sample" width="760" height="240"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Tham số thật tổng thể</div><div class="stat-value">50,0%</div></div>
+            <div class="stat-box"><div class="stat-label">Ước lượng mẫu hiện tại</div><div class="stat-value" id="w1-samp-est">—</div></div>
+            <div class="stat-box"><div class="stat-label">Độ lệch so với sự thật</div><div class="stat-value" id="w1-samp-err">—</div></div>
+          </div>
+          <p class="lab-caption">Kéo $n$ từ 20 lên 5.000 ở chế độ “Mẫu tự chọn”: phân phối ước lượng co lại rất hẹp (rất “tự tin”) nhưng lại hội tụ thẳng vào con số sai 65% thay vì 50%!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w01-q5" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Một khảo sát trực tuyến tự nguyện thu được 100.000 phản hồi từ người theo dõi một fanpage. Khi tăng thêm lên 500.000 phản hồi theo đúng cách đó, điều gì xảy ra?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Sai số ngẫu nhiên giảm rất nhỏ, nhưng sai lệch tự chọn (selection bias) vẫn còn nguyên.</button>
+            <button class="qc-opt">Kết quả tự động đại diện tốt cho toàn bộ dân số Việt Nam.</button>
+            <button class="qc-opt">Sai lệch tự chọn giảm theo tỷ lệ $1/\sqrt{n}$.</button>
+          </div>
+          <div class="qc-feedback">Chuẩn xác! Thêm hàng từ cùng một phễu lấy mẫu lệch chỉ giúp ta đo lường <em>độ chính xác</em> cao hơn cho một con số vốn đã bị chệch.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6: PS01 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Luyện tập Problem Set 01 (6 bài tự chấm)</h2>
+        </div>
+        <p style="color:var(--text-secondary);">Hỗ trợ nhập số thập phân bằng dấu chấm <code>.</code>, dấu phẩy <code>,</code>, phân số <code>a/b</code> hoặc phần trăm <code>%</code> (đối với tỉ lệ). Bấm Gợi ý 1–3 nếu cần định hướng từng bước.</p>
+
+        <!-- Bài 1 -->
+        <article class="problem-card" data-pid="w01-p1" data-answer="30" data-tol="0.05" data-display-ans="30 sự cố / 1.000 máy">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS01 Bài 1 (Tỉ lệ đúng mẫu số)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trung tâm dữ liệu trong 1 tháng: máy chủ Loại A có 2.400 máy với 48 sự cố; Loại B có 700 máy với 21 sự cố. Tính số sự cố <strong>trên 1.000 máy vận hành</strong> của Loại B.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 30">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Chia số sự cố của Loại B cho tổng số máy Loại B đang chạy rồi quy đổi về mốc 1.000 máy.</div>
+          <div class="hint-panel tier-2" data-tier="2">$r_B = \frac{21}{700} \times 1.000$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$r_B = \frac{21}{700} = \frac{3}{100} = 0{,}03 = \mathbf{30}$ sự cố / 1.000 máy (gấp 1,5 lần Loại A là 20 / 1.000 máy).</div>
+        </article>
+
+        <!-- Bài 2 -->
+        <article class="problem-card" data-pid="w01-p2" data-answer="0.2636" data-tol="0.002" data-is-prob="true" data-display-ans="29/110 (≈ 26,36%)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS01 Bài 2 (Simpson — Hệ thống A)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Hệ thống A hoàn thành 9/10 tác vụ Dễ (90%) và 20/100 tác vụ Khó (20%). Tính <strong>tỉ lệ thành công gộp</strong> của hệ thống A (nhập phân số, số thập phân hoặc %).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 29/110 hoặc 0.2636">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Không lấy trung bình cộng (90%+20%)/2. Phải cộng tổng số ca thành công chia cho tổng số tác vụ!</div>
+          <div class="hint-panel tier-2" data-tier="2">$p_A = \frac{9 + 20}{10 + 100}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$p_A = \frac{29}{110} \approx \mathbf{0{,}2636}$ (26,36%).</div>
+        </article>
+
+        <!-- Bài 3 -->
+        <article class="problem-card" data-pid="w01-p3" data-answer="0.7364" data-tol="0.002" data-is-prob="true" data-display-ans="81/110 (≈ 73,64%)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS01 Bài 2 (Simpson — Hệ thống B)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Cùng bài toán trên, Hệ thống B hoàn thành 80/100 tác vụ Dễ (80%) và 1/10 tác vụ Khó (10%). Dù thua A ở cả hai tầng, hãy tính <strong>tỉ lệ thành công gộp</strong> của B.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 81/110 hoặc 0.7364">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Cộng tổng số tác vụ thành công của B ở hai tầng rồi chia cho tổng số tác vụ B đã làm.</div>
+          <div class="hint-panel tier-2" data-tier="2">$p_B = \frac{80 + 1}{100 + 10}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$p_B = \frac{81}{110} \approx \mathbf{0{,}7364}$ (73,64% — vượt xa 26,36% của A do B nhận chủ yếu việc Dễ!).</div>
+        </article>
+
+        <!-- Bài 4 -->
+        <article class="problem-card" data-pid="w01-p4" data-answer="20.6667" data-tol="0.02" data-display-ans="62/3 (≈ 20,67 °C)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS01 Bài 3 (Trung bình theo bộ pin)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Đo nhiệt độ (°C) trên 3 bộ pin: P1 = (10, 14), P2 = (20, 20, 20, 20), P3 = (30). Nếu câu hỏi là “nhiệt độ điển hình của <strong>một bộ pin</strong>”, hãy tính giá trị trung bình (trọng số đều mỗi pin).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 62/3 hoặc 20.67">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tính nhiệt độ trung bình của từng bộ pin trước, rồi lấy trung bình cộng của 3 con số đó.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\bar{x}_{P1} = 12,\; \bar{x}_{P2} = 20,\; \bar{x}_{P3} = 30 \Rightarrow \bar{x}_{\text{pin}} = \frac{12 + 20 + 30}{3}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\bar{x}_{\text{pin}} = \frac{62}{3} \approx \mathbf{20{,}67^\circ\text{C}}$.</div>
+        </article>
+
+        <!-- Bài 5 -->
+        <article class="problem-card" data-pid="w01-p5" data-answer="19.1429" data-tol="0.02" data-display-ans="134/7 (≈ 19,14 °C)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS01 Bài 3 (Trung bình theo phép đo)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Vẫn với 7 phép đo gốc P1 = (10, 14), P2 = (20, 20, 20, 20), P3 = (30). Nếu câu hỏi là “nhiệt độ điển hình của <strong>một phép đo được ghi lại</strong>”, kết quả bằng bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 134/7 hoặc 19.14">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Cho mỗi phép đo trong 7 hàng trọng số bằng nhau 1/7.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\bar{x}$<sub>đo</sub> $= \frac{10 + 14 + 20\times 4 + 30}{7}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\bar{x}$<sub>đo</sub> $= \frac{134}{7} \approx \mathbf{19{,}14^\circ\text{C}}$.</div>
+        </article>
+
+        <!-- Bài 6 -->
+        <article class="problem-card" data-pid="w01-p6" data-answer="0.6667" data-tol="0.005" data-is-prob="true" data-display-ans="2/3 (≈ 66,7%)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS01 Bài 4 (Tỉ lệ hàng trong bảng liên hợp)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Bảng khảo sát 10 sinh viên theo mùa thích nhất (<code>season</code>) và nơi du lịch (<code>Mountains</code> / <code>Beach</code>): Spring (1 / 1), Summer (1 / 2), Fall (2 / 0), Winter (1 / 2). Tính <strong>tỉ lệ chọn Beach trong số sinh viên thích mùa Summer</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 2/3 hoặc 0.667">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Mẫu số chỉ là tổng số sinh viên ở hàng Summer (không phải 10 và không phải tổng cột Beach).</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(\text{Beach}\mid\text{Summer}) = \frac{2}{1 + 2}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$P(\text{Beach}\mid\text{Summer}) = \frac{2}{3} \approx \mathbf{0{,}667}$ (66,7%).</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="index.html">← Quay về Cổng 14 tuần</a></div>
+        <div><a href="w02_tom_tat_du_lieu.html">Tiếp theo: Tuần 02 — Tóm tắt dữ liệu →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: Raw count vs Rate ---------- */
+      let rateMode = "count";
+      function drawRateLab() {
+        const nA = parseInt(document.getElementById("w1-na").value, 10);
+        const nB = parseInt(document.getElementById("w1-nb").value, 10);
+        const incA = 48, incB = 21;
+        const rA = (incA / nA) * 1000;
+        const rB = (incB / nB) * 1000;
+        document.getElementById("w1-na-val").textContent = nA.toLocaleString("vi-VN");
+        document.getElementById("w1-nb-val").textContent = nB.toLocaleString("vi-VN");
+        document.getElementById("w1-stat-a").textContent = X.formatVN(rA, 1) + " / 1.000";
+        document.getElementById("w1-stat-b").textContent = X.formatVN(rB, 1) + " / 1.000";
+        const vEl = document.getElementById("w1-stat-verdict");
+        if (rateMode === "count") {
+          vEl.textContent = "A nhiều hơn (48 vs 21)";
+          vEl.style.color = X.cssVar("--accent", "#1d5b79");
+        } else if (rB > rA) {
+          vEl.textContent = "B cao gấp " + X.formatVN(rB / rA, 2) + "×";
+          vEl.style.color = X.cssVar("--accent-2", "#c84b31");
+        } else {
+          vEl.textContent = "A cao gấp " + X.formatVN(rA / rB, 2) + "×";
+          vEl.style.color = X.cssVar("--accent", "#1d5b79");
+        }
+
+        const c = document.getElementById("canvas-w1-rate");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 58, r: 30, t: 30, b: 42 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const vals = rateMode === "count" ? [incA, incB] : [rA, rB];
+        const maxV = Math.max(rateMode === "count" ? 60 : 80, Math.max(vals[0], vals[1]) * 1.25);
+        const gridC = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+        const axisC = X.cssVar("--chart-axis", "#666");
+        const txtC = X.cssVar("--chart-text", "#222");
+        const cA = X.cssVar("--accent", "#1d5b79");
+        const cB = X.cssVar("--accent-2", "#c84b31");
+
+        ctx.strokeStyle = gridC; ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const yv = (maxV / 4) * i;
+          const py = pad.t + ph * (1 - yv / maxV);
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+          ctx.fillStyle = axisC; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText(Math.round(yv), pad.l - 8, py + 4);
+        }
+
+        const barW = Math.min(130, pw * 0.24);
+        const xs = [pad.l + pw * 0.28 - barW / 2, pad.l + pw * 0.72 - barW / 2];
+        const labels = ["Loại A (" + nA.toLocaleString("vi-VN") + " máy)", "Loại B (" + nB.toLocaleString("vi-VN") + " máy)"];
+        const cols = [cA, cB];
+
+        vals.forEach((v, i) => {
+          const bh = (v / maxV) * ph;
+          const by = pad.t + ph - bh;
+          ctx.fillStyle = cols[i];
+          ctx.fillRect(xs[i], by, barW, bh);
+          ctx.fillStyle = txtC; ctx.font = "bold 14px monospace"; ctx.textAlign = "center";
+          ctx.fillText(rateMode === "count" ? v + " sự cố" : X.formatVN(v, 1) + " / 1.000", xs[i] + barW / 2, by - 8);
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText(labels[i], xs[i] + barW / 2, pad.t + ph + 20);
+        });
+
+        ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText(rateMode === "count" ? "Chế độ: Số đếm tuyệt đối (bị quy mô đội máy chi phối)" : "Chế độ: Tỉ lệ trên 1.000 máy vận hành (cùng mẫu số)", pad.l, 18);
+      }
+
+      /* ---------- LAB 2: 4 Types of Claims Classifier ---------- */
+      const claimItems = [
+        { text: "Trong 342 cá thể chim cánh cụt đã đo ở đảo Palmer, khối lượng trung bình là 4.201,8 g.", cat: "mota", exp: "Chỉ tóm tắt lại những gì quan sát trực tiếp trong mẫu hiện có — không vươn ra ngoài mẫu." },
+        { text: "Dựa trên mẫu khảo sát ngẫu nhiên 1.200 hộ dân, ước tính khoảng 34% hộ gia đình cả nước có dùng điện mặt trời.", cat: "khaiquat", exp: "Mở rộng từ một mẫu ngẫu nhiên ra toàn bộ tổng thể chưa được đo hết." },
+        { text: "Chạy quảng cáo TV vào khung giờ vàng làm doanh số tăng thêm 12% trong quý tiếp theo.", cat: "nhanquas", exp: "Từ khóa 'làm ... tăng thêm' khẳng định quan hệ nguyên nhân–kết quả do can thiệp." },
+        { text: "Với căn hộ 70 m² ở quận Cầu Giấy, mô hình dự báo giá thuê tháng sau là 11,5 triệu đồng.", cat: "dudoan", exp: "Ước lượng giá trị chưa quan sát cho một đối tượng cụ thể." },
+        { text: "Năm 2024, có 28,6% người tham gia khảo sát GSS khai báo làm việc đúng 40 giờ mỗi tuần.", cat: "mota", exp: "Mô tả tỉ lệ ngay trong chính bộ dữ liệu đã thu thập." },
+        { text: "Người hoàn thành khóa boot camp tự nguyện sẽ giảm được 40% nguy cơ tái phạm.", cat: "nhanquas", exp: "Khẳng định tác động can thiệp (dù dữ liệu tự chọn không đủ chứng minh nhân quả!)." },
+        { text: "Bộ lọc email đánh dấu bức thư vừa đến hộp thư có xác suất 0,91 là thư rác.", cat: "dudoan", exp: "Phân loại / ước lượng nhãn ẩn cho một quan sát mới." },
+        { text: "Từ tỉ lệ lỗi 2% trong lô 500 chip lấy ngẫu nhiên, ta kết luận tỉ lệ lỗi của cả nhà máy là khoảng 2%.", cat: "khaiquat", exp: "Suy diễn từ mẫu ngẫu nhiên đại diện ra quy trình/tổng thể lớn hơn." }
+      ];
+      let clfIdx = 0, clfScore = 0, clfAnswered = {}, lastClaimState = { cat: null, ok: true };
+      function renderClaim() {
+        const it = claimItems[clfIdx];
+        document.getElementById("w1-clf-idx").textContent = "Tình huống " + (clfIdx + 1) + " / " + claimItems.length;
+        document.getElementById("w1-clf-text").textContent = it.text;
+        document.getElementById("w1-clf-score").textContent = "Điểm: " + clfScore + " / " + claimItems.length;
+        document.querySelectorAll("#w1-clf-btns [data-cat]").forEach(b => {
+          b.classList.remove("btn-active");
+          b.style.borderColor = "";
+          b.style.background = "";
+        });
+        document.getElementById("w1-clf-fb").textContent = "Chọn một trong 4 loại khẳng định ở trên.";
+        lastClaimState = { cat: null, ok: true };
+        drawClaimsCanvas(null, true);
+      }
+      function drawClaimsCanvas(activeCat, isCorrect) {
+        const c = document.getElementById("canvas-w1-claims");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 170);
+        ctx.clearRect(0, 0, w, h);
+        const cols = [
+          { key: "mota", title: "1. Mô tả", sub: "Tóm tắt mẫu hiện có", col: X.cssVar("--accent", "#1d5b79") },
+          { key: "khaiquat", title: "2. Khái quát hóa", sub: "Từ mẫu → Tổng thể", col: X.cssVar("--accent-5", "#6b4c9a") },
+          { key: "nhanquas", title: "3. Nhân quả", sub: "Can thiệp → Kết quả", col: X.cssVar("--accent-2", "#c84b31") },
+          { key: "dudoan", title: "4. Dự đoán", sub: "Cá thể mới → Nhãn/số", col: X.cssVar("--accent-3", "#2d7a59") }
+        ];
+        const gap = 14, bw = (w - 32 - gap * 3) / 4, bh = h - 40, y0 = 20;
+        const txtC = X.cssVar("--text-primary", "#222");
+        cols.forEach((d, i) => {
+          const x = 16 + i * (bw + gap);
+          const isAct = activeCat === d.key;
+          const borderCol = isAct ? (isCorrect ? d.col : X.cssVar("--accent-2", "#c84b31")) : X.cssVar("--border-strong", "#ccc");
+          ctx.fillStyle = isAct ? borderCol : X.cssVar("--bg-subtle", "#f2eee5");
+          ctx.globalAlpha = isAct ? 0.22 : 1;
+          ctx.fillRect(x, y0, bw, bh);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = isAct ? 2.8 : 1.2;
+          ctx.strokeRect(x, y0, bw, bh);
+          ctx.fillStyle = d.col; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(d.title, x + bw / 2, y0 + 38);
+          ctx.fillStyle = txtC; ctx.font = "11.5px sans-serif";
+          ctx.fillText(d.sub, x + bw / 2, y0 + 62);
+          if (isAct) {
+            ctx.fillStyle = borderCol; ctx.font = "bold 11px sans-serif";
+            ctx.fillText(isCorrect ? "✓ Đang chọn" : "✗ Chưa đúng", x + bw / 2, y0 + 96);
+          }
+        });
+      }
+
+      /* ---------- LAB 3: Data Frame Inspector ---------- */
+      const dfRows = [
+        { species: "Adelie", island: "Torgersen", bill: "39,1", mass: "3750", year: "2007" },
+        { species: "Adelie", island: "Torgersen", bill: "39,5", mass: "3800", year: "2007" },
+        { species: "Gentoo", island: "Biscoe", bill: "46,1", mass: "4500", year: "2008" },
+        { species: "Chinstrap", island: "Dream", bill: "46,5", mass: "3500", year: "2008" },
+        { species: "Gentoo", island: "Biscoe", bill: "50,0", mass: "5700", year: "2009" }
+      ];
+      const dfColMeta = {
+        species: "<strong>Biến <code>species</code>:</strong> Phân loại <em>danh nghĩa</em> (nominal) — các loài không có thứ tự lớn/nhỏ. Dù gán mã 1/2/3 vẫn không được lấy trung bình.",
+        island: "<strong>Biến <code>island</code>:</strong> Phân loại <em>danh nghĩa</em> (nominal) — tên 3 hòn đảo khảo sát ở Palmer.",
+        bill: "<strong>Biến <code>bill_length_mm</code>:</strong> Số <em>liên tục</em> (continuous) — đo chiều dài mỏ (mm), hiệu hai giá trị có nghĩa định lượng.",
+        mass: "<strong>Biến <code>body_mass_g</code>:</strong> Số <em>liên tục</em> (continuous) — cân nặng (g), thực hiện được mọi phép cộng, trừ, trung bình.",
+        year: "<strong>Biến <code>year</code>:</strong> Số <em>rời rạc / mốc thời gian thứ bậc</em> (2007–2009). Lưu dạng số nguyên nhưng bản chất là mùa khảo sát."
+      };
+      function renderDfTab(tab) {
+        const wrap = document.getElementById("w1-df-view");
+        const info = document.getElementById("w1-df-info");
+        if (tab === "pen") {
+          const cols = ["species", "island", "bill", "mass", "year"];
+          const hdrs = ["species", "island", "bill_length_mm", "body_mass_g", "year"];
+          let html = '<table class="data-table"><thead><tr><th>#</th>' +
+            cols.map((c, i) => '<th><button class="btn btn-sm" style="padding:2px 8px;font-size:0.78rem;" data-col="' + c + '">' + hdrs[i] + '</button></th>').join("") +
+            '</tr></thead><tbody>';
+          dfRows.forEach((r, idx) => {
+            html += '<tr data-row="' + idx + '" style="cursor:pointer;"><td><strong>' + (idx + 1) + '</strong></td>' +
+              cols.map(c => '<td data-cell-col="' + c + '" data-cell-val="' + X.escapeHtml(r[c]) + '">' + X.escapeHtml(r[c]) + '</td>').join("") + '</tr>';
+          });
+          html += '</tbody></table>';
+          wrap.innerHTML = html;
+          wrap.querySelectorAll("[data-col]").forEach(btn => {
+            btn.addEventListener("click", () => { info.innerHTML = dfColMeta[btn.dataset.col] || ""; });
+          });
+          wrap.querySelectorAll("tbody tr").forEach(tr => {
+            tr.addEventListener("click", e => {
+              const td = e.target.closest("td[data-cell-col]");
+              const rIdx = parseInt(tr.dataset.row, 10) + 1;
+              if (td) {
+                info.innerHTML = "<strong>Ô giá trị (Hàng " + rIdx + ", Cột <code>" + X.escapeHtml(td.dataset.cellCol) + "</code>):</strong> " +
+                  "Giá trị = <strong>" + X.escapeHtml(td.dataset.cellVal) + "</strong>. " + (dfColMeta[td.dataset.cellCol] || "");
+              } else {
+                info.innerHTML = "<strong>Đơn vị quan sát (Hàng " + rIdx + "):</strong> 1 cá thể chim cánh cụt được đo tại trạm Palmer.";
+              }
+            });
+          });
+        } else {
+          wrap.innerHTML =
+            '<table class="data-table"><thead><tr><th>Tên cột</th><th>Ví dụ</th><th>dtype máy tính</th><th>Loại biến thống kê</th><th>Trung bình có nghĩa?</th></tr></thead><tbody>' +
+            '<tr><td><code>student_id</code></td><td>24001234, 24001235</td><td><code>int64</code></td><td>Phân loại danh nghĩa</td><td style="color:var(--accent-2);font-weight:600;">✗ Không</td></tr>' +
+            '<tr><td><code>satisfaction</code></td><td>1, 2, 3, 4, 5</td><td><code>int64</code></td><td>Phân loại thứ bậc</td><td style="color:var(--accent-4);font-weight:600;">⚠ Thận trọng</td></tr>' +
+            '<tr><td><code>num_siblings</code></td><td>0, 1, 2, 3</td><td><code>int64</code></td><td>Số rời rạc</td><td style="color:var(--accent-3);font-weight:600;">✓ Có</td></tr>' +
+            '<tr><td><code>temperature_c</code></td><td>21,4; 21,9; 22,1</td><td><code>float64</code></td><td>Số liên tục</td><td style="color:var(--accent-3);font-weight:600;">✓ Có</td></tr>' +
+            '</tbody></table>';
+          info.innerHTML = "<strong>Quy tắc vàng (PS01 Bài 8):</strong> <code>dtype</code> chỉ cho biết cách bộ nhớ máy tính lưu ký hiệu; <em>loại biến thống kê</em> mới quyết định phép toán nào có ý nghĩa thực tế.";
+        }
+      }
+
+      /* ---------- LAB 4: Sampling Bias vs Sample Size ---------- */
+      let sampBiased = false;
+      let sampDraws = [];
+      function runSampling() {
+        const n = parseInt(document.getElementById("w1-samp-n").value, 10);
+        document.getElementById("w1-samp-n-val").textContent = n.toLocaleString("vi-VN");
+        const trueP = 0.50;
+        const targetP = sampBiased ? 0.65 : 0.50;
+        sampDraws = [];
+        for (let k = 0; k < 200; k++) {
+          const se = Math.sqrt(targetP * (1 - targetP) / n);
+          sampDraws.push(Math.max(0.05, Math.min(0.95, targetP + X.randNormal() * se)));
+        }
+        const latest = sampDraws[0];
+        document.getElementById("w1-samp-est").textContent = X.formatVN(latest * 100, 1) + "%";
+        const errEl = document.getElementById("w1-samp-err");
+        errEl.textContent = (latest >= trueP ? "+" : "") + X.formatVN((latest - trueP) * 100, 1) + " đ%";
+        errEl.style.color = Math.abs(latest - trueP) > 0.08 ? X.cssVar("--accent-2", "#c84b31") : X.cssVar("--accent-3", "#2d7a59");
+        drawSampleCanvas(trueP, targetP, n);
+      }
+      function drawSampleCanvas(trueP, targetP, n) {
+        const c = document.getElementById("canvas-w1-sample");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 240);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 44, r: 24, t: 28, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xMin = 0.20, xMax = 0.85;
+        const xToPx = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+
+        const bins = 26;
+        const counts = new Array(bins).fill(0);
+        sampDraws.forEach(v => {
+          const idx = Math.floor(((v - xMin) / (xMax - xMin)) * bins);
+          if (idx >= 0 && idx < bins) counts[idx]++;
+        });
+        const maxC = Math.max(10, Math.max(...counts));
+        const bw = pw / bins;
+        const fillCol = sampBiased ? "rgba(200,75,49,0.52)" : "rgba(29,91,121,0.52)";
+        ctx.fillStyle = fillCol;
+        counts.forEach((cnt, i) => {
+          const bh = (cnt / maxC) * ph;
+          ctx.fillRect(pad.l + i * bw + 1, pad.t + ph - bh, bw - 2, bh);
+        });
+
+        // True parameter line
+        ctx.save();
+        ctx.strokeStyle = X.cssVar("--accent-3", "#2d7a59");
+        ctx.lineWidth = 2.6;
+        const tx = xToPx(trueP);
+        ctx.beginPath(); ctx.moveTo(tx, pad.t); ctx.lineTo(tx, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--accent-3", "#2d7a59"); ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Sự thật = 50%", tx, pad.t - 8);
+        if (sampBiased) {
+          const bx = xToPx(targetP);
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31");
+          ctx.beginPath(); ctx.moveTo(bx, pad.t); ctx.lineTo(bx, pad.t + ph); ctx.stroke();
+          ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+          ctx.fillText("Tâm lệch = 65%", bx, pad.t - 8);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#666"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        [0.2, 0.35, 0.5, 0.65, 0.8].forEach(v => {
+          ctx.fillText(Math.round(v * 100) + "%", xToPx(v), pad.t + ph + 16);
+        });
+        ctx.fillText("Phân phối 200 ước lượng mẫu với n = " + n.toLocaleString("vi-VN"), pad.l + pw / 2, h - 4);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-rate");
+
+        // Lab 1
+        document.getElementById("w1-rate-count").addEventListener("click", function () {
+          rateMode = "count"; this.classList.add("btn-active");
+          document.getElementById("w1-rate-norm").classList.remove("btn-active");
+          drawRateLab();
+        });
+        document.getElementById("w1-rate-norm").addEventListener("click", function () {
+          rateMode = "norm"; this.classList.add("btn-active");
+          document.getElementById("w1-rate-count").classList.remove("btn-active");
+          drawRateLab();
+        });
+        document.getElementById("w1-na").addEventListener("input", drawRateLab);
+        document.getElementById("w1-nb").addEventListener("input", drawRateLab);
+        drawRateLab();
+
+        // Lab 2
+        document.querySelectorAll("#w1-clf-btns [data-cat]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const it = claimItems[clfIdx];
+            const choice = btn.dataset.cat;
+            const ok = choice === it.cat;
+            const fb = document.getElementById("w1-clf-fb");
+            document.querySelectorAll("#w1-clf-btns [data-cat]").forEach(b => b.classList.remove("btn-active"));
+            if (ok) {
+              if (!clfAnswered[clfIdx]) { clfScore++; clfAnswered[clfIdx] = true; }
+              fb.innerHTML = "<strong style='color:var(--accent-3);'>✓ Chính xác!</strong> " + X.escapeHtml(it.exp);
+              btn.classList.add("btn-active");
+            } else {
+              fb.innerHTML = "<strong style='color:var(--accent-2);'>✗ Chưa đúng.</strong> Hãy thử phân tích lại mục đích câu phát biểu.";
+            }
+            document.getElementById("w1-clf-score").textContent = "Điểm: " + clfScore + " / " + claimItems.length;
+            lastClaimState = { cat: choice, ok };
+            drawClaimsCanvas(choice, ok);
+          });
+        });
+        document.getElementById("w1-clf-next").addEventListener("click", () => {
+          clfIdx = (clfIdx + 1) % claimItems.length;
+          renderClaim();
+        });
+        renderClaim();
+
+        // Lab 3
+        document.getElementById("w1-df-tab-pen").addEventListener("click", function () {
+          this.classList.add("btn-active");
+          document.getElementById("w1-df-tab-type").classList.remove("btn-active");
+          renderDfTab("pen");
+        });
+        document.getElementById("w1-df-tab-type").addEventListener("click", function () {
+          this.classList.add("btn-active");
+          document.getElementById("w1-df-tab-pen").classList.remove("btn-active");
+          renderDfTab("type");
+        });
+        renderDfTab("pen");
+
+        // Lab 4
+        document.getElementById("w1-samp-rand").addEventListener("click", function () {
+          sampBiased = false; this.classList.add("btn-active");
+          document.getElementById("w1-samp-bias").classList.remove("btn-active");
+          runSampling();
+        });
+        document.getElementById("w1-samp-bias").addEventListener("click", function () {
+          sampBiased = true; this.classList.add("btn-active");
+          document.getElementById("w1-samp-rand").classList.remove("btn-active");
+          runSampling();
+        });
+        document.getElementById("w1-samp-n").addEventListener("input", runSampling);
+        document.getElementById("w1-samp-resample").addEventListener("click", runSampling);
+        runSampling();
+
+        X.onRedraw(() => { drawRateLab(); drawClaimsCanvas(lastClaimState.cat, lastClaimState.ok); drawSampleCanvas(0.50, sampBiased ? 0.65 : 0.50, parseInt(document.getElementById("w1-samp-n").value, 10)); });
+      });
+    })();
+  </script>
+</body>
+</html>

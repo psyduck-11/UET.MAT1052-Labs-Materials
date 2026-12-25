@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 10: Bootstrap &amp; Mở đầu Kiểm định Giả thuyết — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W10">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 10 · Bootstrap &amp; Mở đầu Kiểm định</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 10</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Phòng thí nghiệm Bootstrap</a></li>
+        <li><a href="#s2">2. Kiểm định 1 tỉ lệ &amp; p-value</a></li>
+        <li><a href="#s3">3. Tâm Bootstrap vs Tâm $H_0$</a></li>
+        <li><a href="#s4">4. Hoán vị 2 nhóm &amp; Gilbert</a></li>
+        <li><a href="#s5">5. Ý nghĩa thống kê vs thực tế</a></li>
+        <li><a href="#s6">6. Luyện tập PS10 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 10</span>
+          <span id="toc-progress-text">0 / 11 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 10 · Khối 3: Suy diễn Thống kê</span>
+        <h1>Bootstrap &amp; Mở đầu Kiểm định Giả thuyết</h1>
+        <p class="hero-lead">
+          Phân biệt rạch ròi hai thế giới mô phỏng: <strong>Bootstrap</strong> (lấy mẫu lại <em>có hoàn lại</em> để đo bất định quanh $\hat{p}$) và <strong>Kiểm định hoán vị / giả thuyết</strong> (gán lại nhãn <em>không hoàn lại</em> dưới $H_0$ để tính $p$-value).
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W10 + PS10 + MAT1052</span>
+          <span class="meta-chip">🧪 4 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 5 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Phòng thí nghiệm Bootstrap (Lấy mẫu lại có hoàn lại)</h2>
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W10_book_14.jpg" alt="Minh họa lấy mẫu lại Bootstrap từ mẫu gốc">
+          <figcaption>Bootstrap coi mẫu gốc như “tổng thể thu nhỏ” và rút lại $n$ phần tử <strong>có hoàn lại</strong> $B$ lần để ước lượng sai số chuẩn và khoảng tin cậy phân vị. (Nguồn: <code>figures/W10_book_14.jpg</code>)</figcaption>
+        </figure>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Quy trình Bootstrap phân vị 95%</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1 (Giữ nguyên cỡ mẫu $n$):</strong> Từ mẫu gốc cỡ $n$ có thống kê $\hat{\theta}$, rút ngẫu nhiên đúng $n$ phần tử <strong>có hoàn lại</strong>. Nếu rút không hoàn lại, bạn chỉ hoán vị lại đúng $n$ số cũ — mọi mẫu mới đều cho cùng một $\bar{x}^*$!
+            </div>
+            <div class="step-content">
+              <strong>Bước 2 (Lặp $B$ lần):</strong> Tính thống kê $\hat{\theta}_b^*$ trên mỗi mẫu Bootstrap ($b = 1, \dots, B$, thường $B = 1000\text{–}10\,000$).
+            </div>
+            <div class="step-content">
+              <strong>Bước 3 (Ước lượng SE Bootstrap):</strong> Độ lệch chuẩn của $B$ giá trị $\hat{\theta}_b^*$:
+              $$\mathrm{SE}_{\text{boot}} = \sqrt{\frac{1}{B-1}\sum_{b=1}^B (\hat{\theta}_b^* - \bar{\theta}^*)^2}$$
+            </div>
+            <div class="step-content">
+              <strong>Bước 4 (KTC phân vị 95%):</strong> Cắt bỏ 2,5% ở hai đầu phân phối Bootstrap: $[q^*_{0{,}025},\; q^*_{0{,}975}]$.
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Bootstrap tỉ lệ $\hat{p}^*$ &amp; KTC phân vị 95%</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="boot-bias-btn">Thử mẫu bị chệch (PS10 B18)</button>
+              <button class="btn btn-sm btn-primary" id="boot-run">Chạy Bootstrap</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>Cỡ mẫu $n = $ <strong id="boot-n-val">60</strong></span>
+              <input type="range" id="boot-n" min="10" max="250" step="10" value="60">
+            </label>
+            <label class="slider-group">
+              <span>Tỉ lệ mẫu $\hat{p} = $ <strong id="boot-p-val">0,70</strong></span>
+              <input type="range" id="boot-p" min="0.1" max="0.95" step="0.05" value="0.70">
+            </label>
+            <label class="slider-group">
+              <span>Số lần lặp $B = $ <strong id="boot-B-val">1000</strong></span>
+              <input type="range" id="boot-B" min="200" max="3000" step="200" value="1000">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-bootstrap" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Tâm Bootstrap $\bar{p}^*$</div><div class="stat-value" id="boot-mean">—</div></div>
+            <div class="stat-box"><div class="stat-label">$\mathrm{SE}_{\text{boot}}$</div><div class="stat-value" id="boot-se">—</div></div>
+            <div class="stat-box"><div class="stat-label">KTC phân vị 95%</div><div class="stat-value" id="boot-ci" style="font-size:0.86rem;color:var(--accent-3);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Tỉ lệ thật giả định</div><div class="stat-value" id="boot-true" style="color:var(--accent-2);">p = 0,70</div></div>
+          </div>
+          <p class="lab-caption">Đường cam đánh dấu tỉ lệ thật của tổng thể; vùng xanh là KTC phân vị 95% Bootstrap. Hãy bấm <strong>Thử mẫu bị chệch</strong> để thấy dù tăng $B$ lên vô hạn, Bootstrap vẫn đóng khung quanh mẫu lệch $\hat{p}=0{,}85$ và trượt xa $p_{\text{thật}}=0{,}30$!</p>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển</div>
+          <strong>Bootstrap không tạo thêm dữ liệu mới và không sửa được chệch chọn mẫu!</strong> (Garbage in, garbage out.) Tăng $B$ từ $10\,000$ lên $100\,000$ chỉ giảm nhiễu mô phỏng Monte Carlo, <em>không bao giờ</em> giảm sai số lấy mẫu do $n$ cố định hay sửa khung mẫu bị lỗi (PS10 Bài 3d, Bài 18).
+        </div>
+
+        <div class="quick-check" data-qid="w10-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Tại sao khi làm Bootstrap từ mẫu gốc $(8, 10, 12, 14)$, ta <strong>bắt buộc</strong> phải rút có hoàn lại thay vì không hoàn lại?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Vì rút có hoàn lại giúp tăng cỡ mẫu gốc từ 4 lên 10.000.</button>
+            <button class="qc-opt">Vì nếu rút đủ 4 phần tử không hoàn lại, mọi mẫu chỉ là hoán vị của đúng 4 số ban đầu nên $\bar{x}^*$ luôn bằng 11.</button>
+            <button class="qc-opt">Vì rút có hoàn lại sẽ tự động khử được chệch chọn mẫu.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Rút không hoàn lại không tạo ra biến thiên mới nào cho trung bình mẫu ($\mathrm{SE}^* = 0$), hoàn toàn vô dụng cho việc ước lượng độ bất định.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Kiểm định 1 tỉ lệ &amp; Trực quan hóa $p$-value</h2>
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W10_book_15.png" alt="Minh họa p-value dưới giả thuyết không H0">
+          <figcaption><strong>$p$-value</strong> là xác suất — <em>giả sử $H_0$ đúng</em> — quan sát được thống kê cực đoan ít nhất như dữ liệu thực tế. (Nguồn: <code>figures/W10_book_15.png</code>)</figcaption>
+        </figure>
+
+        <div class="anatomy-box" id="anat-z1">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác — Thống kê kiểm định $Z$ cho 1 tỉ lệ
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="z" data-label="Z (thống kê chuẩn hóa)" data-meaning="Số sai số chuẩn mà p̂ lệch khỏi giả thuyết không p₀.">$Z$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="diff" data-color="green" data-label="p̂ − p₀" data-meaning="Độ chênh lệch giữa tỉ lệ quan sát được trong mẫu và giá trị giả định dưới H₀.">$\hat{p} - p_0$</span>
+            <span class="anat-op">/</span>
+            <span class="anat-term" data-key="se0" data-color="orange" data-label="SE₀ = √(p₀(1−p₀)/n)" data-meaning="BẮT BUỘC dùng p₀ (KHÔNG dùng p̂!) ở mẫu số vì ta đang đánh giá dưới giả định H₀ đúng.">$\sqrt{\frac{p_0(1-p_0)}{n}}$</span>
+          </div>
+          <div class="anat-explain">Điều kiện xấp xỉ chuẩn: $np_0 \ge 10$ và $n(1-p_0) \ge 10$. Nếu không đạt, phải dùng kiểm định Nhị thức chính xác $\text{Bin}(n, p_0)$.</div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Kiểm định 1 tỉ lệ: Chính xác $\text{Bin}(n,p_0)$ vs Xấp xỉ $Z$</span>
+            <div class="btn-group" id="p1-tails">
+              <button class="btn btn-sm" data-tail="left">1 phía trái ($&lt;$)</button>
+              <button class="btn btn-sm btn-active" data-tail="right">1 phía phải ($&gt;$)</button>
+              <button class="btn btn-sm" data-tail="two">2 phía ($\neq$)</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>$n = $ <strong id="p1-n-val">120</strong></span>
+              <input type="range" id="p1-n" min="15" max="200" step="5" value="120">
+            </label>
+            <label class="slider-group">
+              <span>Số thành công $k = $ <strong id="p1-k-val">84</strong></span>
+              <input type="range" id="p1-k" min="0" max="120" value="84">
+            </label>
+            <label class="slider-group">
+              <span>Giả thuyết $p_0 = $ <strong id="p1-p0-val">0,60</strong></span>
+              <input type="range" id="p1-p0" min="0.1" max="0.9" step="0.05" value="0.60">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-pval" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$\hat{p}$ vs $p_0$</div><div class="stat-value" id="p1-stat-p">—</div></div>
+            <div class="stat-box"><div class="stat-label">$Z$-score</div><div class="stat-value" id="p1-stat-z">—</div></div>
+            <div class="stat-box"><div class="stat-label">$p$-value (Binomial)</div><div class="stat-value" id="p1-stat-pbin" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">$p$-value (Chuẩn $Z$)</div><div class="stat-value" id="p1-stat-pz" style="color:var(--accent);">—</div></div>
+          </div>
+          <p class="lab-caption">Cột cam: miền cực đoan tạo thành $p$-value dưới $H_0$. Đường xanh: xấp xỉ chuẩn $\mathcal{N}(np_0, np_0(1-p_0))$. Hãy kéo $n$ nhỏ (vd. $n=20, p_0=0{,}30$) để thấy hai giá trị lệch nhau khi $np_0 &lt; 10$.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w10-q2" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Khi kiểm định $H_0: p = p_0$ bằng thống kê $Z$, ta phải dùng giá trị nào trong công thức sai số chuẩn $\mathrm{SE}$ ở mẫu số?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Dùng $p_0$ (giá trị giả thuyết không), vì toàn bộ phép kiểm định giả định $H_0$ đang đúng.</button>
+            <button class="qc-opt">Dùng $\hat{p}$ (tỉ lệ mẫu), giống hệt công thức Khoảng tin cậy Wald.</button>
+            <button class="qc-opt">Luôn dùng $0{,}5$.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! KTC dùng $\hat{p}$ vì không có giả thuyết $p_0$; kiểm định giả thuyết giả sử $H_0: p = p_0$ đúng nên dùng $\sqrt{p_0(1-p_0)/n}$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Đối chiếu: Tâm Bootstrap ($\hat{p}$) vs Tâm Kiểm định ($p_0$)</h2>
+        </div>
+
+        <p>Đây là nhầm lẫn tinh vi nhất của Tuần 10: cùng vẽ biểu đồ phân phối hình chuông, nhưng <strong>Bootstrap</strong> và <strong>Kiểm định giả thuyết</strong> đặt tâm ở hai vị trí hoàn toàn khác nhau!</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">So sánh trực quan</span> Tâm Bootstrap ($\hat{p}$) vs Tâm Null ($p_0$)</span>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>Tỉ lệ mẫu $\hat{p} = $ <strong id="cmp-phat-val">0,70</strong></span>
+              <input type="range" id="cmp-phat" min="0.2" max="0.9" step="0.05" value="0.70">
+            </label>
+            <label class="slider-group">
+              <span>Giả thuyết $p_0 = $ <strong id="cmp-p0-val">0,50</strong></span>
+              <input type="range" id="cmp-p0" min="0.2" max="0.8" step="0.05" value="0.50">
+            </label>
+            <label class="slider-group">
+              <span>$n = $ <strong id="cmp-n-val">100</strong></span>
+              <input type="range" id="cmp-n" min="25" max="300" step="25" value="100">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-boot-vs-null" width="760" height="235"></canvas>
+          </div>
+          <p class="lab-caption">Đường xanh: phân phối Null dưới $H_0$ đặt tâm tại $p_0$ (dùng để tính $p$-value ở đuôi xa $\hat{p}$). Đường cam: phân phối Bootstrap đặt tâm tại $\hat{p}$ (dùng để ước lượng SE và KTC 95%).</p>
+        </div>
+
+        <div class="quick-check" data-qid="w10-q3" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Tại sao ta <strong>không thể</strong> lấy trực tiếp $P^*(\hat{p}^* \ge \hat{p}_{\text{obs}})$ từ phân phối Bootstrap làm $p$-value cho kiểm định $H_0: p = p_0$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Vì Bootstrap chỉ chạy được cho trung bình, không chạy được cho tỉ lệ.</button>
+            <button class="qc-opt">Vì $p$-value luôn phải lớn hơn $0{,}5$.</button>
+            <button class="qc-opt">Vì phân phối Bootstrap đặt tâm ngay tại $\hat{p}_{\text{obs}}$ nên $P^*(\hat{p}^* \ge \hat{p}_{\text{obs}}) \approx 50\%$ bất kể $H_0$ đúng hay sai!</button>
+          </div>
+          <div class="qc-feedback">Tuyệt vời! (PS10 Bài 16d.) Muốn tính $p$-value, phân phối tham chiếu bắt buộc phải đặt tâm ở giả thuyết không $H_0$ (bằng mô hình lý thuyết hoặc hoán vị).</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Kiểm định Hoán vị (Permutation) 2 nhóm &amp; Vụ án Kristen Gilbert</h2>
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W10_book_21.jpg" alt="Minh họa bảng 2x2 và kiểm định ngẫu nhiên hóa">
+          <figcaption>Dưới giả thuyết không $H_0$ “không có khác biệt giữa 2 nhóm”, mọi nhãn nhóm đều có thể <strong>hoán đổi ngẫu nhiên</strong> (rút không hoàn lại) trong khi giữ nguyên tổng số ca thành công. (Nguồn: <code>figures/W10_book_21.jpg</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Kiểm định Hoán vị (Permutation Test) 2×2</span>
+            <button class="btn btn-sm btn-primary" id="perm-run">Xáo trộn 2.000 lần</button>
+          </div>
+          <div class="lab-controls" id="perm-presets">
+            <button class="btn btn-sm btn-active" data-preset="gilbert">Kristen Gilbert (40/257 vs 34/1384)</button>
+            <button class="btn btn-sm" data-preset="ps14">PS10 Bài 14 (4/4 vs 2/6)</button>
+            <button class="btn btn-sm" data-preset="ps16">PS10 Bài 16 (4/5 vs 1/5)</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-perm" width="760" height="255"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$t_{\text{obs}} = \hat{p}_1 - \hat{p}_2$</div><div class="stat-value" id="perm-tobs" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Trung bình Null</div><div class="stat-value" id="perm-mean">0,000</div></div>
+            <div class="stat-box"><div class="stat-label">$p$-value 1 phía phải</div><div class="stat-value" id="perm-p1">—</div></div>
+            <div class="stat-box"><div class="stat-label">$p$-value 2 phía</div><div class="stat-value" id="perm-p2" style="color:var(--accent);">—</div></div>
+          </div>
+          <p class="lab-caption">Ở trường hợp Kristen Gilbert ($t_{\text{obs}} = +13{,}11$ điểm %), kết quả thực tế nằm <em>rất xa</em> bên phải toàn bộ phân phối hoán vị ($p \approx 4{,}3\times 10^{-15}$). Lưu ý: dữ liệu quan sát vẫn cần điều tra yếu tố nhiễu (lịch trực ngày/đêm, độ nặng bệnh nhân) trước khi kết luận nhân quả!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w10-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Trong nghiên cứu Kristen Gilbert ($p \approx 4{,}3\times 10^{-15}$), kết luận nào sau đây là <strong>chuẩn xác về mặt thống kê</strong>?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Chứng minh 100% Kristen Gilbert cố ý gây ra các ca tử vong.</button>
+            <button class="qc-opt">Bác bỏ rất mạnh giả thuyết “tử vong phân bố ngẫu nhiên như nhau giữa hai loại ca trực”, nhưng cần kiểm tra thêm các yếu tố nhiễu vì đây là dữ liệu quan sát.</button>
+            <button class="qc-opt">Không thể kết luận gì vì cỡ mẫu quá nhỏ.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Một $p$-value siêu nhỏ bác bỏ mạnh mô hình ngẫu nhiên $H_0$, nhưng không tự động chứng minh quan hệ nhân quả hay trách nhiệm pháp lý nếu không kiểm soát biến trộn lẫn.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Ý nghĩa thống kê vs Ý nghĩa thực tế (PS10 Bài 10)</h2>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy $p$-value &amp; Cỡ mẫu khổng lồ</div>
+          <strong>1. $p = 0{,}23$ KHÔNG phải là “xác suất $H_0$ đúng bằng 23%”</strong> — nó chỉ là $P(\text{dữ liệu cực đoan như vậy} \mid H_0)$.<br>
+          <strong>2. $p$-value siêu nhỏ không đồng nghĩa hiệu ứng lớn!</strong> Với $n = 1\,000\,000$, chỉ một chênh lệch tí hon $\hat{p} = 0{,}503$ so với $p_0 = 0{,}500$ ($+0{,}3$ điểm %) đã tạo ra $Z = 6{,}00$ và $p \approx 9{,}9\times 10^{-10}$! Luôn đọc $p$-value đi kèm <strong>độ lớn hiệu ứng (effect size)</strong> và Khoảng tin cậy.
+        </div>
+
+        <div class="quick-check" data-qid="w10-q5" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Khi chạy $B = 500$ lần mô phỏng hoán vị và không gặp bất kỳ lần nào cực đoan bằng dữ liệu quan sát ($0/500$), ta nên báo cáo $p$-value như thế nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Khẳng định chắc chắn $p = 0$.</button>
+            <button class="qc-opt">Khẳng định $p = 0{,}5$.</button>
+            <button class="qc-opt">Báo ước lượng bảo thủ cộng-1: $\hat{p} = \frac{0+1}{500+1} \approx 0{,}002$ (hoặc $p &lt; 0{,}002$), không kết luận $p = 0$.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! (PS10 Bài 9c.) Chỉ vì 500 lần ngẫu nhiên chưa bắt gặp biến cố hiếm không có nghĩa xác suất thật bằng 0.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6: PS10 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Luyện tập Problem Set 10 (6 bài tự chấm)</h2>
+        </div>
+
+        <!-- Problem 1: PS10 Bai 2c -->
+        <article class="problem-card" data-pid="w10-p1" data-answer="0.2191" data-tol="0.002" data-is-prob="false" data-display-ans="0,2191">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS10 Bài 2c (Bootstrap SE tỉ lệ)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một mẫu nhỏ gồm $n = 5$ cảm biến có $3$ cảm biến đạt ($\hat{p} = 3/5 = 0{,}60$). Trong phân phối Bootstrap chính xác $K^* \sim \text{Bin}(5;\, 0{,}60)$, tính sai số chuẩn Bootstrap $\mathrm{SE}^*(\hat{p}^*)$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.2191">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">$\hat{p}^* = K^*/5$, do đó $\mathrm{Var}^*(\hat{p}^*) = \frac{\hat{p}(1-\hat{p})}{n}$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\mathrm{SE}^* = \sqrt{\frac{0{,}6 \times 0{,}4}{5}} = \sqrt{0{,}048}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\mathrm{SE}^*(\hat{p}^*) = \sqrt{0{,}048} \approx \mathbf{0{,}2191}$.</div>
+        </article>
+
+        <!-- Problem 2: PS10 Bai 5c -->
+        <article class="problem-card" data-pid="w10-p2" data-answer="2.236" data-tol="0.02" data-is-prob="false" data-display-ans="2,236">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS10 Bài 5c (Thống kê $Z$ một tỉ lệ)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Kiểm định $H_0: p = 0{,}60$ đối đầu $H_A: p &gt; 0{,}60$. Mẫu $n = 120$ ghi nhận $84$ ca nhận dạng đúng ($\hat{p} = 0{,}70$). Tính thống kê chuẩn hóa $Z$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 2.236">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Nhớ dùng $p_0 = 0{,}60$ (không dùng $0{,}70$) trong sai số chuẩn ở mẫu số!</div>
+          <div class="hint-panel tier-2" data-tier="2">$Z = \frac{0{,}70 - 0{,}60}{\sqrt{0{,}60 \times 0{,}40 / 120}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\mathrm{SE}_0 = \sqrt{0{,}002} \approx 0{,}04472 \Rightarrow Z = \frac{0{,}10}{0{,}04472} \approx \mathbf{2{,}236}$.</div>
+        </article>
+
+        <!-- Problem 3: PS10 Bai 7b -->
+        <article class="problem-card" data-pid="w10-p3" data-answer="0.2375" data-tol="0.003" data-is-prob="true" data-display-ans="0,2375">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS10 Bài 7b ($p$-value Nhị thức chính xác)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Kiểm định $H_0: p = 0{,}30$ đối đầu $H_A: p &lt; 0{,}30$ trên mẫu nhỏ $n = 20$, thấy $4$ sản phẩm lỗi. Vì $np_0 = 6 &lt; 10$, tính $p$-value <strong>chính xác</strong> theo $\text{Bin}(20;\, 0{,}30)$ (dùng Phòng thí nghiệm Mục 2 để kiểm tra!).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.2375">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Đuôi trái của $k_{\text{obs}} = 4$ là tổng $P(K \le 4)$ dưới $\text{Bin}(20; 0{,}30)$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$p = \sum_{k=0}^4 \binom{20}{k}(0{,}30)^k(0{,}70)^{20-k}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">Kéo thanh trượt ở Mục 2 về $n=20, k=4, p_0=0{,}30$, chọn 1 phía trái: $p \approx \mathbf{0{,}2375}$.</div>
+        </article>
+
+        <!-- Problem 4: PS10 Bai 6b -->
+        <article class="problem-card" data-pid="w10-p4" data-answer="0.0386" data-tol="0.002" data-is-prob="true" data-display-ans="0,0386 (158/4096)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS10 Bài 6b ($p$-value hai phía)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Thu được $10$ bit 1 trong $12$ bit truyền ngẫu nhiên. Kiểm định hai phía $H_0: p = 0{,}5$ vs $H_A: p \neq 0{,}5$. Tính $p$-value hai phía chính xác.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.0386 hoặc 158/4096">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Vì $p_0 = 0{,}5$ đối xứng, đuôi hai phía gồm $K \ge 10$ và $K \le 2$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$p_2 = 2 \cdot \frac{\binom{12}{10}+\binom{12}{11}+\binom{12}{12}}{2^{12}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$p_2 = 2 \times \frac{66+12+1}{4096} = \frac{158}{4096} \approx \mathbf{0{,}0386}$.</div>
+        </article>
+
+        <!-- Problem 5: PS10 Bai 14c -->
+        <article class="problem-card" data-pid="w10-p5" data-answer="0.0762" data-tol="0.002" data-is-prob="true" data-display-ans="16/210 (0,0762)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS10 Bài 14c (Hoán vị bất đối xứng 4–6)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Nhóm A ($n_A=4$) đạt $4/4$; nhóm B ($n_B=6$) đạt $2/6$, nên $t_{\text{obs}} = 1 - 2/6 = 2/3$. Tổng số cách gán là $\binom{10}{4} = 210$. Trong đó có $15$ cách cho $T \ge 2/3$ và chỉ $1$ cách cho $T \le -2/3$. Tính $p$-value <strong>hai phía</strong> ($|T| \ge 2/3$).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 16/210 hoặc 0.0762">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Cẩn thận: phân phối hoán vị không cân bằng 4–6 bị bất đối xứng — KHÔNG được nhân đôi $15/210$!</div>
+          <div class="hint-panel tier-2" data-tier="2">$p_2 = \frac{15 + 1}{210}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$p_2 = \frac{16}{210} \approx \mathbf{0{,}0762}$.</div>
+        </article>
+
+        <!-- Problem 6: PS10 Bai 17a -->
+        <article class="problem-card" data-pid="w10-p6" data-answer="0.1311" data-tol="0.002" data-is-prob="true" data-display-ans="0,1311 (13,11%)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS10 Bài 17a (Hiệu tỉ lệ Kristen Gilbert)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trong $1\,641$ ca trực, khi Gilbert làm việc có $40/257$ ca tử vong; khi vắng mặt có $34/1\,384$ ca tử vong. Tính hiệu tỉ lệ quan sát $t_{\text{obs}} = \hat{p}_G - \hat{p}_K$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.1311 hoặc 13.11%">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tính riêng $\hat{p}_G = 40/257$ và $\hat{p}_K = 34/1384$ rồi lấy hiệu.</div>
+          <div class="hint-panel tier-2" data-tier="2">$t_{\text{obs}} = \frac{40}{257} - \frac{34}{1384} \approx 0{,}15564 - 0{,}02457$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$t_{\text{obs}} \approx \mathbf{0{,}1311}$ ($+13{,}11$ điểm %).</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w09_mau_va_khoang_tin_cay.html">← Trước: Tuần 09 — Từ Mẫu đến Tổng thể &amp; KTC</a></div>
+        <div><a href="w11_kiem_dinh_hai_mau_chi2.html">Tiếp theo: Tuần 11 — Kiểm định Hai mẫu &amp; Chi-bình phương →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      function logFact(n) {
+        let s = 0;
+        for (let i = 2; i <= n; i++) s += Math.log(i);
+        return s;
+      }
+      function binomPMF(k, n, p) {
+        if (k < 0 || k > n) return 0;
+        if (p <= 0) return k === 0 ? 1 : 0;
+        if (p >= 1) return k === n ? 1 : 0;
+        return Math.exp(logFact(n) - logFact(k) - logFact(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+      }
+
+      /* ---------- LAB 1: Bootstrap ---------- */
+      let bootTrueP = 0.70, bootVals = [], bootState = null;
+      function runBootstrap(biased) {
+        const nEl = document.getElementById("boot-n");
+        const pEl = document.getElementById("boot-p");
+        const bEl = document.getElementById("boot-B");
+        if (biased) {
+          nEl.value = 100;
+          pEl.value = 0.85;
+          bootTrueP = 0.30;
+        } else {
+          bootTrueP = parseFloat(pEl.value);
+        }
+        const n = parseInt(nEl.value, 10);
+        const pHat = parseFloat(pEl.value);
+        const B = parseInt(bEl.value, 10);
+        document.getElementById("boot-n-val").textContent = n;
+        document.getElementById("boot-p-val").textContent = X.formatVN(pHat, 2);
+        document.getElementById("boot-B-val").textContent = B;
+        document.getElementById("boot-true").textContent = biased ? "p_thật = 0,30 (mẫu lệch!)" : "p = " + X.formatVN(bootTrueP, 2);
+
+        const kOrig = Math.round(n * pHat);
+        bootVals = [];
+        for (let b = 0; b < B; b++) {
+          let hits = 0;
+          for (let i = 0; i < n; i++) if (Math.random() < kOrig / n) hits++;
+          bootVals.push(hits / n);
+        }
+        bootVals.sort((a, b) => a - b);
+        const mean = bootVals.reduce((s, v) => s + v, 0) / B;
+        const vari = bootVals.reduce((s, v) => s + (v - mean) ** 2, 0) / (B - 1);
+        const se = Math.sqrt(vari);
+        const lo = bootVals[Math.floor(0.025 * (B - 1))];
+        const hi = bootVals[Math.floor(0.975 * (B - 1))];
+
+        document.getElementById("boot-mean").textContent = X.formatVN(mean, 3);
+        document.getElementById("boot-se").textContent = X.formatVN(se, 4);
+        document.getElementById("boot-ci").textContent = "[" + X.formatVN(lo, 3) + "; " + X.formatVN(hi, 3) + "]";
+        bootState = { lo, hi, pHat, pTrue: bootTrueP };
+        drawBootstrap(lo, hi, pHat, bootTrueP);
+      }
+
+      function drawBootstrap(lo, hi, pHat, pTrue) {
+        if (!bootVals.length) return;
+        const cv = document.getElementById("canvas-bootstrap");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 40, padR = 26, padT = 30, padB = 34;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const xMin = Math.min(0.15, pTrue - 0.1, lo - 0.08);
+        const xMax = Math.max(0.95, pTrue + 0.1, hi + 0.08);
+        const bins = 28;
+        const counts = new Array(bins).fill(0);
+        const bwVal = (xMax - xMin) / bins;
+        bootVals.forEach(v => {
+          const idx = Math.max(0, Math.min(bins - 1, Math.floor((v - xMin) / bwVal)));
+          counts[idx]++;
+        });
+        const maxC = Math.max(...counts) * 1.15;
+        const sx = v => padL + ((v - xMin) / (xMax - xMin)) * pW;
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const acc3 = X.cssVar("--accent-3", "#2d7a59");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        // Highlight 95% CI
+        ctx.fillStyle = acc3 + "1d";
+        ctx.fillRect(sx(lo), padT, sx(hi) - sx(lo), pH);
+
+        const barW = pW / bins;
+        counts.forEach((c, i) => {
+          const xVal = xMin + (i + 0.5) * bwVal;
+          const bh = (c / maxC) * pH;
+          ctx.fillStyle = (xVal >= lo && xVal <= hi) ? acc + "bb" : mut + "55";
+          ctx.fillRect(padL + i * barW + 1, padT + pH - bh, Math.max(2, barW - 2), bh);
+        });
+
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#5a6270");
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        // pHat & pTrue lines
+        ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(sx(pHat), padT); ctx.lineTo(sx(pHat), padT + pH); ctx.stroke();
+        ctx.strokeStyle = acc2; ctx.lineWidth = 2.4; ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(sx(pTrue), padT); ctx.lineTo(sx(pTrue), padT + pH); ctx.stroke();
+
+        ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = acc; ctx.fillText("p̂ = " + X.formatVN(pHat, 2), sx(pHat), padT - 8);
+        if (Math.abs(pTrue - pHat) > 0.04) {
+          ctx.fillStyle = acc2; ctx.fillText("p_thật = " + X.formatVN(pTrue, 2), sx(pTrue), padT - 8);
+        }
+
+        ctx.fillStyle = mut; ctx.font = "10.5px sans-serif";
+        for (let t = 0; t <= 5; t++) {
+          const val = xMin + (t / 5) * (xMax - xMin);
+          ctx.fillText(X.formatVN(val, 2), sx(val), padT + pH + 16);
+        }
+      }
+
+      /* ---------- LAB 2: 1-Proportion Test & p-value ---------- */
+      let p1Tail = "right";
+      function drawPval() {
+        const n = parseInt(document.getElementById("p1-n").value, 10);
+        const kEl = document.getElementById("p1-k");
+        kEl.max = n;
+        if (parseInt(kEl.value, 10) > n) kEl.value = n;
+        const kObs = parseInt(kEl.value, 10);
+        const p0 = parseFloat(document.getElementById("p1-p0").value);
+        const pHat = kObs / n;
+        const mu = n * p0;
+        const sd = Math.sqrt(n * p0 * (1 - p0));
+        const z = (pHat - p0) / Math.sqrt(p0 * (1 - p0) / n);
+
+        let pBin = 0, pZ = 0;
+        const distObs = Math.abs(kObs - mu);
+        const probs = [];
+        for (let k = 0; k <= n; k++) {
+          const pr = binomPMF(k, n, p0);
+          probs.push(pr);
+          if (p1Tail === "right" && k >= kObs) pBin += pr;
+          else if (p1Tail === "left" && k <= kObs) pBin += pr;
+          else if (p1Tail === "two" && Math.abs(k - mu) >= distObs - 1e-9) pBin += pr;
+        }
+        if (p1Tail === "right") pZ = 1 - X.normalCDF(z);
+        else if (p1Tail === "left") pZ = X.normalCDF(z);
+        else pZ = 2 * (1 - X.normalCDF(Math.abs(z)));
+
+        document.getElementById("p1-n-val").textContent = n;
+        document.getElementById("p1-k-val").textContent = kObs;
+        document.getElementById("p1-p0-val").textContent = X.formatVN(p0, 2);
+        document.getElementById("p1-stat-p").textContent = X.formatVN(pHat, 3) + " vs " + X.formatVN(p0, 2);
+        document.getElementById("p1-stat-z").textContent = X.formatVN(z, 3);
+        document.getElementById("p1-stat-pbin").textContent = X.formatVN(pBin, 4);
+        document.getElementById("p1-stat-pz").textContent = X.formatVN(pZ, 4);
+
+        const cv = document.getElementById("canvas-pval");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const kLo = Math.max(0, Math.floor(Math.min(mu - 4 * sd, kObs - 2)));
+        const kHi = Math.min(n, Math.ceil(Math.max(mu + 4 * sd, kObs + 2)));
+        const span = Math.max(1, kHi - kLo + 1);
+        const padL = 40, padR = 24, padT = 26, padB = 34;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const maxP = Math.max(...probs.slice(kLo, kHi + 1), X.normalPDF(mu, mu, sd)) * 1.18;
+        const stepX = pW / span;
+        const barW = Math.max(2, stepX * 0.72);
+        const sx = k => padL + (k - kLo + 0.5) * stepX;
+        const sy = pr => padT + pH - (pr / maxP) * pH;
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        for (let k = kLo; k <= kHi; k++) {
+          const isTail = (p1Tail === "right" && k >= kObs) || (p1Tail === "left" && k <= kObs) || (p1Tail === "two" && Math.abs(k - mu) >= distObs - 1e-9);
+          ctx.fillStyle = isTail ? acc2 + "cc" : acc + "44";
+          ctx.fillRect(sx(k) - barW / 2, sy(probs[k]), barW, padT + pH - sy(probs[k]));
+        }
+
+        // Normal approx curve
+        ctx.strokeStyle = acc; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const x = kLo + (i / 140) * (kHi - kLo);
+          const y = X.normalPDF(x, mu, sd);
+          if (i === 0) ctx.moveTo(sx(x), sy(y)); else ctx.lineTo(sx(x), sy(y));
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#5a6270");
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        ctx.fillStyle = mut; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+        const lStep = Math.max(1, Math.round(span / 10));
+        for (let k = kLo; k <= kHi; k += lStep) ctx.fillText(String(k), sx(k), padT + pH + 16);
+        ctx.fillStyle = acc2; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("k_obs=" + kObs, sx(kObs), padT - 7);
+      }
+
+      /* ---------- LAB 3: Bootstrap vs Null Center ---------- */
+      function drawBootVsNull() {
+        const pHat = parseFloat(document.getElementById("cmp-phat").value);
+        const p0 = parseFloat(document.getElementById("cmp-p0").value);
+        const n = parseInt(document.getElementById("cmp-n").value, 10);
+        document.getElementById("cmp-phat-val").textContent = X.formatVN(pHat, 2);
+        document.getElementById("cmp-p0-val").textContent = X.formatVN(p0, 2);
+        document.getElementById("cmp-n-val").textContent = n;
+
+        const se0 = Math.max(1e-6, Math.sqrt(p0 * (1 - p0) / n));
+        const seB = Math.max(1e-6, Math.sqrt(pHat * (1 - pHat) / n));
+        const cv = document.getElementById("canvas-boot-vs-null");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 235);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 36, padR = 28, padT = 34, padB = 34;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const xMin = 0, xMax = 1;
+        const maxY = Math.max(X.normalPDF(p0, p0, se0), X.normalPDF(pHat, pHat, seB)) * 1.15;
+        const sx = x => padL + ((x - xMin) / (xMax - xMin)) * pW;
+        const sy = y => padT + pH - (y / maxY) * pH;
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        // Null curve
+        ctx.fillStyle = acc + "22"; ctx.strokeStyle = acc; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(sx(0), sy(0));
+        for (let i = 0; i <= 180; i++) {
+          const x = i / 180;
+          ctx.lineTo(sx(x), sy(X.normalPDF(x, p0, se0)));
+        }
+        ctx.lineTo(sx(1), sy(0)); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Bootstrap curve
+        ctx.fillStyle = acc2 + "22"; ctx.strokeStyle = acc2; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(sx(0), sy(0));
+        for (let i = 0; i <= 180; i++) {
+          const x = i / 180;
+          ctx.lineTo(sx(x), sy(X.normalPDF(x, pHat, seB)));
+        }
+        ctx.lineTo(sx(1), sy(0)); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#5a6270");
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+        const closeCenters = Math.abs(pHat - p0) < 0.16;
+        ctx.fillStyle = acc; ctx.fillText("Null H₀ (tâm p₀=" + X.formatVN(p0, 2) + ")", sx(p0), closeCenters ? padT - 18 : padT - 10);
+        ctx.fillStyle = acc2; ctx.fillText("Bootstrap (tâm p̂=" + X.formatVN(pHat, 2) + ")", sx(pHat), closeCenters ? padT - 3 : padT - 10);
+
+        ctx.fillStyle = mut; ctx.font = "10.5px sans-serif";
+        [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(v => ctx.fillText(X.formatVN(v, 1), sx(v), padT + pH + 16));
+      }
+
+      /* ---------- LAB 4: Permutation 2x2 ---------- */
+      const permPresets = {
+        gilbert: { n1: 257, k1: 40, n2: 1384, k2: 34, label: "Kristen Gilbert" },
+        ps14: { n1: 4, k1: 4, n2: 6, k2: 2, label: "PS10 Bài 14 (4–6)" },
+        ps16: { n1: 5, k1: 4, n2: 5, k2: 1, label: "PS10 Bài 16 (5–5)" }
+      };
+      let permKey = "gilbert", permDiffs = [], permTObs = 0;
+      function runPerm() {
+        const d = permPresets[permKey];
+        const tObs = d.k1 / d.n1 - d.k2 / d.n2;
+        permTObs = tObs;
+        const N = d.n1 + d.n2, K = d.k1 + d.k2;
+        const B = 2000;
+        permDiffs = [];
+        let c1 = 0, c2 = 0;
+        for (let b = 0; b < B; b++) {
+          let remK = K, remN = N, hit1 = 0;
+          for (let i = 0; i < d.n1; i++) {
+            if (Math.random() < remK / remN) { hit1++; remK--; }
+            remN--;
+          }
+          const t = hit1 / d.n1 - (K - hit1) / d.n2;
+          permDiffs.push(t);
+          if (t >= tObs - 1e-9) c1++;
+          if (Math.abs(t) >= Math.abs(tObs) - 1e-9) c2++;
+        }
+        const mean = permDiffs.reduce((s, v) => s + v, 0) / B;
+        document.getElementById("perm-tobs").textContent = (tObs >= 0 ? "+" : "") + X.formatVN(tObs * 100, 2) + "%";
+        document.getElementById("perm-mean").textContent = X.formatVN(mean, 4);
+        document.getElementById("perm-p1").textContent = c1 === 0 ? "< 0,0005" : X.formatVN(c1 / B, 4);
+        document.getElementById("perm-p2").textContent = c2 === 0 ? "< 0,0005" : X.formatVN(c2 / B, 4);
+        drawPerm(tObs);
+      }
+
+      function drawPerm(tObs) {
+        if (!permDiffs.length) return;
+        const cv = document.getElementById("canvas-perm");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 255);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 40, padR = 26, padT = 30, padB = 34;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const minV = Math.min(...permDiffs, tObs) - 0.04;
+        const maxV = Math.max(...permDiffs, tObs) + 0.04;
+        const bins = permKey === "gilbert" ? 24 : 11;
+        const counts = new Array(bins).fill(0);
+        const bw = (maxV - minV) / bins;
+        permDiffs.forEach(v => {
+          const idx = Math.max(0, Math.min(bins - 1, Math.floor((v - minV) / bw)));
+          counts[idx]++;
+        });
+        const maxC = Math.max(...counts) * 1.15;
+        const sx = v => padL + ((v - minV) / (maxV - minV)) * pW;
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        const barW = pW / bins;
+        counts.forEach((c, i) => {
+          const xv = minV + (i + 0.5) * bw;
+          const bh = (c / maxC) * pH;
+          ctx.fillStyle = Math.abs(xv) >= Math.abs(tObs) - bw / 2 ? acc2 + "cc" : acc + "77";
+          ctx.fillRect(padL + i * barW + 2, padT + pH - bh, Math.max(3, barW - 4), bh);
+        });
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#5a6270");
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        ctx.strokeStyle = acc2; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(sx(tObs), padT); ctx.lineTo(sx(tObs), padT + pH); ctx.stroke();
+        ctx.fillStyle = acc2; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("t_obs = " + X.formatVN(tObs, 3), Math.min(w - 60, Math.max(60, sx(tObs))), padT - 9);
+
+        ctx.fillStyle = mut; ctx.font = "10.5px sans-serif";
+        for (let i = 0; i <= 4; i++) {
+          const v = minV + (i / 4) * (maxV - minV);
+          ctx.fillText(X.formatVN(v, 2), sx(v), padT + pH + 16);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-z1");
+
+        document.getElementById("boot-run").addEventListener("click", () => runBootstrap(false));
+        document.getElementById("boot-bias-btn").addEventListener("click", () => runBootstrap(true));
+        ["boot-n", "boot-p", "boot-B"].forEach(id => document.getElementById(id).addEventListener("input", () => runBootstrap(false)));
+        runBootstrap(false);
+
+        document.querySelectorAll("#p1-tails .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#p1-tails .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            p1Tail = btn.dataset.tail;
+            drawPval();
+          });
+        });
+        ["p1-n", "p1-k", "p1-p0"].forEach(id => document.getElementById(id).addEventListener("input", drawPval));
+        drawPval();
+
+        ["cmp-phat", "cmp-p0", "cmp-n"].forEach(id => document.getElementById(id).addEventListener("input", drawBootVsNull));
+        drawBootVsNull();
+
+        document.querySelectorAll("#perm-presets .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#perm-presets .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            permKey = btn.dataset.preset;
+            runPerm();
+          });
+        });
+        document.getElementById("perm-run").addEventListener("click", runPerm);
+        runPerm();
+
+        X.onRedraw(() => {
+          if (bootState) drawBootstrap(bootState.lo, bootState.hi, bootState.pHat, bootState.pTrue);
+          drawPval();
+          drawBootVsNull();
+          if (permDiffs.length) drawPerm(permTObs);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

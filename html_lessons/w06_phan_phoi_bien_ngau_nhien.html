@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 06: Phân phối &amp; Biến Ngẫu nhiên Rời rạc — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W06">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 06 · Phân phối &amp; Biến Ngẫu nhiên Rời rạc</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 06</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. 4 Quy tắc đếm tổ hợp</a></li>
+        <li><a href="#s2">2. Biến ngẫu nhiên, PMF &amp; CDF</a></li>
+        <li><a href="#s3">3. Bernoulli &amp; Nhị thức Bin(n,p)</a></li>
+        <li><a href="#s4">4. Nhị thức vs Siêu bội</a></li>
+        <li><a href="#s5">5. Poisson(λ) &amp; Xấp xỉ Nhị thức</a></li>
+        <li><a href="#s6">6. Luyện tập PS06 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 06</span>
+          <span id="toc-progress-text">0 / 11 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 06 · Khối 2: Nền tảng Xác suất</span>
+        <h1>Phân phối &amp; Biến Ngẫu nhiên Rời rạc</h1>
+        <p class="hero-lead">
+          Từ 4 quy tắc đếm tổ hợp đến cách ánh xạ kết cục trừu tượng thành con số $X(\omega)$, đọc hiểu đồ thị PMF và CDF bậc thang, rồi làm chủ 3 mô hình rời rạc kinh điển: Nhị thức, Siêu bội và Poisson.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W6 + PS06 + MAT1052</span>
+          <span class="meta-chip">🧪 5 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 5 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>4 Quy tắc đếm tổ hợp</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Khi chọn $k$ phần tử từ $n$ phần tử phân biệt, chỉ thay đổi hai câu hỏi <em>“có hoàn lại không?”</em> và <em>“có tính thứ tự không?”</em> sẽ dẫn tới công thức đếm khác nhau như thế nào?
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/stat20_geni_quy_tac_dem.png" alt="Sơ đồ phân loại 4 quy tắc đếm tổ hợp">
+          <figcaption>Phân biệt quy tắc nhân, lũy thừa $n^k$, chỉnh hợp $A_n^k$ và tổ hợp $\binom{n}{k}$ theo tính hoàn lại và thứ tự. (Nguồn: <code>figures/stat20_geni_quy_tac_dem.png</code>)</figcaption>
+        </figure>
+
+        <p>Với mọi bài toán đếm xác suất cổ điển, hãy kiểm tra 2 trục độc lập: (1) <strong>Hoàn lại</strong> (có được lặp lại phần tử đã chọn hay không), và (2) <strong>Thứ tự</strong> (hoán vị các phần tử giống nhau có tạo thành kết quả mới hay không).</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Bộ chọn 4 quy tắc đếm tổ hợp</span>
+          </div>
+          <div class="lab-controls">
+            <div class="btn-group" id="cnt-rep">
+              <button class="btn btn-sm btn-active" data-rep="0">Không hoàn lại</button>
+              <button class="btn btn-sm" data-rep="1">Có hoàn lại</button>
+            </div>
+            <div class="btn-group" id="cnt-ord">
+              <button class="btn btn-sm" data-ord="1">Có thứ tự</button>
+              <button class="btn btn-sm btn-active" data-ord="0">Không thứ tự</button>
+            </div>
+            <label class="slider-group">
+              <span>$n = $ <strong id="cnt-n-val">5</strong></span>
+              <input type="range" id="cnt-n" min="2" max="10" value="5">
+            </label>
+            <label class="slider-group">
+              <span>$k = $ <strong id="cnt-k-val">3</strong></span>
+              <input type="range" id="cnt-k" min="1" max="5" value="3">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-counting" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Mô hình</div><div class="stat-value" id="cnt-name">Tổ hợp</div></div>
+            <div class="stat-box"><div class="stat-label">Công thức</div><div class="stat-value" id="cnt-formula" style="color:var(--accent);">C(n,k)</div></div>
+            <div class="stat-box"><div class="stat-label">Số cách chọn</div><div class="stat-value" id="cnt-result" style="color:var(--accent-3);">10</div></div>
+            <div class="stat-box"><div class="stat-label">Ví dụ thực tế</div><div class="stat-value" id="cnt-ex" style="font-size:0.86rem;">Chọn đội bóng</div></div>
+          </div>
+          <p class="lab-caption" id="cnt-desc">Mỗi bộ $k$ phần tử không phân biệt thứ tự chỉ được đếm đúng 1 lần.</p>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển</div>
+          <strong>Đừng bao giờ trộn quy ước giữa tử và mẫu!</strong> Nếu mẫu số dùng chỉnh hợp $A_n^k$ (có thứ tự) thì tử số cũng phải đếm có thứ tự; nếu mẫu số dùng tổ hợp $\binom{n}{k}$ (không thứ tự) thì tử số cũng phải đếm không thứ tự. Khi gặp <em>có hoàn lại và không thứ tự</em> (tổ hợp lặp $\binom{n+k-1}{k}$), các kết quả tập con thường <strong>không đồng khả năng</strong> khi rút ngẫu nhiên từng lượt.
+        </div>
+
+        <div class="quick-check" data-qid="w06-q1" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Cần xếp 3 bạn khác nhau từ nhóm 10 bạn vào 3 vị trí Lớp trưởng, Lớp phó và Thủ quỹ. Công thức đếm số cách phù hợp là:</div>
+          <div class="qc-options">
+            <button class="qc-opt">$10^3 = 1000$ (có hoàn lại, có thứ tự)</button>
+            <button class="qc-opt">$\binom{10}{3} = 120$ (không hoàn lại, không thứ tự)</button>
+            <button class="qc-opt">$A_{10}^3 = 10 \cdot 9 \cdot 8 = 720$ (không hoàn lại, có thứ tự)</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Mỗi bạn chỉ giữ 1 chức vụ (không hoàn lại) và đổi chỗ chức vụ tạo ra ban cán sự khác nhau (có thứ tự) nên dùng chỉnh hợp $A_{10}^3 = 720$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Biến ngẫu nhiên rời rạc, PMF &amp; CDF bậc thang</h2>
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/stat20_anh_xa_bien_ngau_nhien.png" alt="Ánh xạ từ không gian mẫu sang biến ngẫu nhiên X">
+          <figcaption>Biến ngẫu nhiên $X : \Omega \to \mathbb{R}$ là một hàm ánh xạ mỗi kết cục trừu tượng thành một con số thực để ta có thể tính toán và vẽ phân phối. (Nguồn: <code>figures/stat20_anh_xa_bien_ngau_nhien.png</code>)</figcaption>
+        </figure>
+
+        <div class="figure-grid-2">
+          <figure class="figure-card">
+            <img src="../figures/stat20_hop_nam_la.jpg" alt="Minh họa hộp các lá phiếu đánh số">
+            <figcaption>Mô hình hộp phiếu giúp trực quan hóa biến ngẫu nhiên rời rạc và xác suất mỗi giá trị. (Nguồn: <code>figures/stat20_hop_nam_la.jpg</code>)</figcaption>
+          </figure>
+          <div class="info-card" style="display:flex;flex-direction:column;justify-content:center;">
+            <h4 style="margin-top:0;">Hai hàm mô tả cốt lõi</h4>
+            <p style="margin-bottom:8px;"><strong>PMF (Hàm khối xác suất):</strong></p>
+            <p style="margin-top:0;">$$p_X(x) = P(X = x) \ge 0, \qquad \sum_x p_X(x) = 1$$</p>
+            <p style="margin-bottom:8px;"><strong>CDF (Hàm phân phối tích lũy):</strong></p>
+            <p style="margin-top:0;">$$F_X(t) = P(X \le t) = \sum_{x \le t} p_X(x)$$</p>
+          </div>
+        </div>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Vì sao $P(X &lt; a) = F(a - 1)$?</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1 (Liên tục phải):</strong> Theo định nghĩa $F_X(t) = P(X \le t)$, giá trị ngay tại điểm nhảy $t = a$ <em>bao gồm cả</em> $P(X = a)$. Trên đồ thị, đầu mút trái của bậc nằm tại $(a, F(a))$ được tô chấm đặc.
+            </div>
+            <div class="step-content">
+              <strong>Bước 2 (Loại bỏ điểm nhảy):</strong> Biến cố $\{X &lt; a\}$ không chứa $a$. Với biến ngẫu nhiên nhận giá trị nguyên, $\{X &lt; a\} \equiv \{X \le a - 1\}$.
+            </div>
+            <div class="step-content">
+              <strong>Bước 3 (Công thức khoảng tổng quát):</strong> Cho hai số nguyên $a \le b$:
+              $$P(a \le X \le b) = F_X(b) - F_X(a - 1)$$
+              Còn $P(a &lt; X &lt; b) = F_X(b - 1) - F_X(a)$.
+            </div>
+            <div class="step-content">
+              <strong>Bước 4 (Khôi phục PMF từ CDF):</strong> Độ cao bước nhảy tại đúng điểm $x$ bằng $p_X(x) = F_X(x) - F_X(x^-)$. Nơi nào đồ thị phẳng thì $p_X(x) = 0$.
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> PMF rời rạc &amp; CDF bậc thang</span>
+            <div class="btn-group" id="pmf-presets">
+              <button class="btn btn-sm btn-active" data-preset="card">Hộp {0,1,1,6}</button>
+              <button class="btn btn-sm" data-preset="sum2">Tổng 2 xúc xắc</button>
+              <button class="btn btn-sm" data-preset="max2">Max 2 xúc xắc</button>
+              <button class="btn btn-sm" data-preset="benford">Benford 1..9</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>$a = $ <strong id="pmf-a-val">1</strong></span>
+              <input type="range" id="pmf-a" min="0" max="6" value="1">
+            </label>
+            <label class="slider-group">
+              <span>$b = $ <strong id="pmf-b-val">1</strong></span>
+              <input type="range" id="pmf-b" min="0" max="6" value="1">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-pmf-cdf" width="760" height="290"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$P(a \le X \le b)$</div><div class="stat-value" id="pmf-stat-in" style="color:var(--accent);">—</div></div>
+            <div class="stat-box"><div class="stat-label">$F(b)$</div><div class="stat-value" id="pmf-stat-fb">—</div></div>
+            <div class="stat-box"><div class="stat-label">$F(a^-)$</div><div class="stat-value" id="pmf-stat-fam">—</div></div>
+            <div class="stat-box"><div class="stat-label">$P(X &gt; b)$</div><div class="stat-value" id="pmf-stat-gt" style="color:var(--accent-2);">—</div></div>
+          </div>
+          <p class="lab-caption">Bên trái là PMF (cột tô xanh là miền $[a,b]$); bên phải là CDF bậc thang liên tục phải (đoạn thẳng đứng đỏ minh họa độ cao bước nhảy tại $a$ và $b$).</p>
+        </div>
+
+        <div class="quick-check" data-qid="w06-q2" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Với biến ngẫu nhiên nguyên $X$ có CDF $F(x)$, công thức đúng của $P(2 &lt; X &lt; 5)$ là:</div>
+          <div class="qc-options">
+            <button class="qc-opt">$F(5) - F(2)$</button>
+            <button class="qc-opt">$F(4) - F(2)$</button>
+            <button class="qc-opt">$F(5) - F(1)$</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Với biến nguyên, $2 &lt; X &lt; 5$ chính là $\{X = 3, 4\}$, nên $P(2 &lt; X &lt; 5) = F(4) - F(2)$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Bernoulli($p$) &amp; Phân phối Nhị thức $\text{Bin}(n, p)$</h2>
+        </div>
+
+        <p>Một phép thử <strong>Bernoulli($p$)</strong> chỉ có 2 kết cục: thành công ($X=1$, xác suất $p$) và thất bại ($X=0$, xác suất $1-p$). Khi lặp lại $n$ phép thử Bernoulli <strong>độc lập</strong> cùng xác suất $p$, tổng số lần thành công tuân theo phân phối <strong>Nhị thức $\text{Bin}(n, p)$</strong>:</p>
+
+        <div class="anatomy-box" id="anat-binom">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác — PMF Nhị thức
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="lhs" data-label="P(X = k)" data-meaning="Xác suất thu được đúng k lần thành công trong n phép thử độc lập.">$P(X = k)$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="comb" data-color="purple" data-label="C(n, k)" data-meaning="Số cách chọn vị trí cho k lần thành công trong n lượt thử (không quan tâm thứ tự giữa các lần thành công).">$\binom{n}{k}$</span>
+            <span class="anat-op">·</span>
+            <span class="anat-term" data-key="pk" data-color="green" data-label="pᵏ" data-meaning="Xác suất để k vị trí đã chọn đều thành công.">$p^k$</span>
+            <span class="anat-op">·</span>
+            <span class="anat-term" data-key="qk" data-color="orange" data-label="(1−p)ⁿ⁻ᵏ" data-meaning="Xác suất để n − k vị trí còn lại đều thất bại.">$(1 - p)^{n-k}$</span>
+          </div>
+          <div class="anat-explain">Di chuột hoặc bấm vào từng cụm công thức để xem ý nghĩa.</div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Khám phá $\text{Bin}(n, p)$</span>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>$n = $ <strong id="bin-n-val">20</strong></span>
+              <input type="range" id="bin-n" min="2" max="50" value="20">
+            </label>
+            <label class="slider-group">
+              <span>$p = $ <strong id="bin-p-val">0,25</strong></span>
+              <input type="range" id="bin-p" min="0.05" max="0.95" step="0.05" value="0.25">
+            </label>
+            <label class="slider-group">
+              <span>$k = $ <strong id="bin-k-val">8</strong></span>
+              <input type="range" id="bin-k" min="0" max="20" value="8">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-binom" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$E(X)=np$</div><div class="stat-value" id="bin-stat-e">—</div></div>
+            <div class="stat-box"><div class="stat-label">$\mathrm{SD}(X)$</div><div class="stat-value" id="bin-stat-sd">—</div></div>
+            <div class="stat-box"><div class="stat-label">$P(X = k)$</div><div class="stat-value" id="bin-stat-eq" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">$P(X \le k)$ / $P(X \ge k)$</div><div class="stat-value" id="bin-stat-tail" style="font-size:0.88rem;">—</div></div>
+          </div>
+          <p class="lab-caption">Cột cam đánh dấu $X=k$; vùng xanh là đuôi $X \le k$. Khi $p=0{,}5$ phân phối đối xứng; khi $p$ nhỏ phân phối lệch phải.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w06-q3" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Điều kiện nào sau đây <strong>KHÔNG</strong> thuộc 4 điều kiện của mô hình Nhị thức $\text{Bin}(n, p)$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Rút không hoàn lại từ tổng thể nhỏ cỡ $N = 15$ với $n = 8$.</button>
+            <button class="qc-opt">Số phép thử $n$ cố định trước khi quan sát.</button>
+            <button class="qc-opt">Xác suất thành công $p$ không đổi ở mọi phép thử độc lập.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Rút không hoàn lại từ tổng thể nhỏ làm xác suất $p$ thay đổi sau mỗi lượt và các lượt phụ thuộc nhau — lúc này phải dùng phân phối Siêu bội.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>So sánh song song: Nhị thức vs Siêu bội $\text{Hypergeom}(N, K, n)$</h2>
+        </div>
+
+        <p>Khi rút mẫu cỡ $n$ <strong>không hoàn lại</strong> từ tổng thể hữu hạn $N$ phần tử (trong đó có $K$ phần tử mang đặc tính cần đếm), số phần tử đặc tính trong mẫu tuân theo phân phối <strong>Siêu bội</strong>:</p>
+
+        <div class="anatomy-box" id="anat-hyper">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác — PMF Siêu bội
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="lhs" data-label="P(X = k)" data-meaning="Xác suất chọn được đúng k phần tử đặc tính trong mẫu n phần tử rút không hoàn lại.">$P(X = k)$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="num1" data-color="green" data-label="C(K, k)" data-meaning="Số cách chọn k phần tử đặc tính từ nhóm K phần tử đặc tính.">$\binom{K}{k}$</span>
+            <span class="anat-term" data-key="num2" data-color="orange" data-label="C(N−K, n−k)" data-meaning="Số cách chọn n − k phần tử còn lại từ nhóm N − K không mang đặc tính.">$\binom{N-K}{n-k}$</span>
+            <span class="anat-op">/</span>
+            <span class="anat-term" data-key="den" data-color="purple" data-label="C(N, n)" data-meaning="Tổng số cách chọn n phần tử không hoàn lại từ toàn bộ tổng thể N.">$\binom{N}{n}$</span>
+          </div>
+          <div class="anat-explain">Kỳ vọng $E(X) = n\frac{K}{N}$ giống hệt Nhị thức, nhưng phương sai bị thu hẹp bởi hệ số FPC: $\mathrm{Var}(X) = np(1-p)\frac{N-n}{N-1}$.</div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Siêu bội hội tụ về Nhị thức khi $N$ tăng</span>
+            <button class="btn btn-sm" id="hyp-preset-ps06">Preset PS06 Bài 20 (N=40, K=6, n=5)</button>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>$N = $ <strong id="hyp-N-val">40</strong></span>
+              <input type="range" id="hyp-N" min="20" max="400" step="10" value="40">
+            </label>
+            <label class="slider-group">
+              <span>$p = K/N = $ <strong id="hyp-p-val">0,15</strong></span>
+              <input type="range" id="hyp-p" min="0.1" max="0.8" step="0.05" value="0.15">
+            </label>
+            <label class="slider-group">
+              <span>$n = $ <strong id="hyp-n-val">5</strong></span>
+              <input type="range" id="hyp-n" min="2" max="15" value="5">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-hyper-bin" width="760" height="270"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$K = \mathrm{round}(Np)$</div><div class="stat-value" id="hyp-stat-K">—</div></div>
+            <div class="stat-box"><div class="stat-label">Tỉ lệ mẫu $n/N$</div><div class="stat-value" id="hyp-stat-ratio">—</div></div>
+            <div class="stat-box"><div class="stat-label">$\mathrm{FPC} = \sqrt{\frac{N-n}{N-1}}$</div><div class="stat-value" id="hyp-stat-fpc">—</div></div>
+            <div class="stat-box"><div class="stat-label">Max $|P_H - P_B|$</div><div class="stat-value" id="hyp-stat-diff" style="color:var(--accent-2);">—</div></div>
+          </div>
+          <p class="lab-caption">Cột xanh đặc: Siêu bội $\text{Hypergeom}(N, K, n)$; viền cam nét đứt: Nhị thức $\text{Bin}(n, K/N)$. Hãy kéo $N$ lên trên $10n$ để thấy hai phân phối gần như trùng khít!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w06-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Khi nào ta có thể xấp xỉ tốt phân phối Siêu bội $\text{Hypergeom}(N, K, n)$ bằng Nhị thức $\text{Bin}(n, K/N)$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Khi $n &gt; 50\% N$ (rút gần hết tổng thể).</button>
+            <button class="qc-opt">Khi $n \le 10\% N$ (cỡ mẫu nhỏ so với tổng thể, hệ số FPC $\approx 1$).</button>
+            <button class="qc-opt">Chỉ khi $K = N/2$.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Quy tắc ngón tay cái $n \le 10\% N$ đảm bảo việc rút không hoàn lại hầu như không làm thay đổi tỉ lệ đặc tính $K/N$, và $\text{FPC} \approx 1$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Phân phối Poisson($\lambda = r\cdot t$) &amp; Xấp xỉ Nhị thức</h2>
+        </div>
+
+        <p><strong>Poisson($\lambda$)</strong> mô hình hóa số lần xảy ra của một sự kiện hiếm trong một khoảng thời gian/không gian cố định khi tốc độ trung bình $r$ ổn định và các khoảng rời nhau độc lập:</p>
+        <p style="text-align:center;">$$P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!}, \qquad k = 0, 1, 2, \dots, \qquad E(X) = \mathrm{Var}(X) = \lambda = r \cdot t$$</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm</span> Poisson($\lambda$) &amp; Hội tụ $\text{Bin}(n, \lambda/n) \to \text{Pois}(\lambda)$</span>
+          </div>
+          <div class="lab-controls">
+            <label class="slider-group">
+              <span>$\lambda = r\cdot t = $ <strong id="pois-lam-val">4,0</strong></span>
+              <input type="range" id="pois-lam" min="0.5" max="12" step="0.5" value="4">
+            </label>
+            <label class="slider-group">
+              <span>Cỡ mẫu Nhị thức $n = $ <strong id="pois-n-val">20</strong></span>
+              <input type="range" id="pois-n" min="10" max="200" step="10" value="20">
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-poisson" width="760" height="270"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$p = \lambda / n$</div><div class="stat-value" id="pois-stat-p">—</div></div>
+            <div class="stat-box"><div class="stat-label">$P(X = 0) = e^{-\lambda}$</div><div class="stat-value" id="pois-stat-p0">—</div></div>
+            <div class="stat-box"><div class="stat-label">$\mathrm{Var}_{\text{Bin}}$ vs $\lambda$</div><div class="stat-value" id="pois-stat-var" style="font-size:0.88rem;">—</div></div>
+            <div class="stat-box"><div class="stat-label">Max $|P_{\text{Pois}} - P_{\text{Bin}}|$</div><div class="stat-value" id="pois-stat-diff" style="color:var(--accent-2);">—</div></div>
+          </div>
+          <p class="lab-caption">Cột xanh: Poisson($\lambda$). Chấm tròn cam: Nhị thức $\text{Bin}(n, \lambda/n)$. Tăng $n$ lên 100–200 để thấy các chấm cam đáp trúng đỉnh cột xanh!</p>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển</div>
+          <strong>Luôn quy đổi $\lambda$ theo đúng đơn vị thời gian/không gian của câu hỏi!</strong> Nếu trung bình có 2 cuộc gọi mỗi <em>phút</em> ($r=2$/phút) nhưng đề hỏi trong <em>3 phút</em>, phải dùng $\lambda = 2 \times 3 = 6$ (không dùng $\lambda = 2$).
+        </div>
+
+        <div class="quick-check" data-qid="w06-q5" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Số yêu cầu tới máy chủ trung bình là 3 yêu cầu/phút theo phân phối Poisson. Xác suất trong <strong>2 phút</strong> tiếp theo <em>không có</em> yêu cầu nào là:</div>
+          <div class="qc-options">
+            <button class="qc-opt">$e^{-3} \approx 0{,}0498$</button>
+            <button class="qc-opt">$(1 - 3)^2$</button>
+            <button class="qc-opt">$e^{-6} \approx 0{,}00248$</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Trong 2 phút, tốc độ trung bình mới là $\lambda = 3 \times 2 = 6$, do đó $P(X = 0) = e^{-6} \approx 0{,}00248$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6: PS06 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Luyện tập Problem Set 06 (6 bài tự chấm)</h2>
+        </div>
+        <p class="lab-caption" style="margin-bottom:16px;">Hỗ trợ nhập số thập phân bằng dấu chấm (<code>0.4229</code>), dấu phẩy (<code>0,4229</code>) hoặc phân số (<code>3/5</code>).</p>
+
+        <!-- Problem 1: PS06 Bai 5 -->
+        <article class="problem-card" data-pid="w06-p1" data-answer="0.6" data-tol="0.002" data-is-prob="true" data-display-ans="3/5 (0,60)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS06 Bài 5 (Điều kiện PMF)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Biến ngẫu nhiên $Y \in \{1, 2, 3, 4, 5\}$ có PMF $P(Y = y) = k\cdot y$. Tính xác suất $P(2 \le Y \le 4)$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 3/5 hoặc 0.6">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Dùng điều kiện tổng xác suất bằng 1 để tìm hằng số $k$ trước.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\sum_{y=1}^5 ky = 15k = 1 \Rightarrow k = 1/15$; sau đó cộng $p(2)+p(3)+p(4)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$P(2 \le Y \le 4) = \frac{2+3+4}{15} = \frac{9}{15} = \mathbf{3/5 = 0{,}60}$.</div>
+        </article>
+
+        <!-- Problem 2: PS06 Bai 8 -->
+        <article class="problem-card" data-pid="w06-p2" data-answer="0.53" data-tol="0.002" data-is-prob="true" data-display-ans="0,53">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS06 Bài 8 (Đọc bước nhảy CDF)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Số sản phẩm lỗi $X \in \{0,1,\dots,6\}$ trong một thùng hàng có các giá trị CDF: $F(0)=0{,}19$, $F(1)=0{,}19$, $F(2)=0{,}39$, $F(3)=0{,}67$, $F(4)=0{,}92$, $F(5)=0{,}97$, $F(6)=1$. Tính $P(2 &lt; X &lt; 5)$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.53">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Biến $X$ nguyên nên bất đẳng thức chặt $2 &lt; X &lt; 5$ chỉ gồm $X=3$ và $X=4$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(2 &lt; X &lt; 5) = F(4) - F(2)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$P(2 &lt; X &lt; 5) = 0{,}92 - 0{,}39 = \mathbf{0{,}53}$.</div>
+        </article>
+
+        <!-- Problem 3: PS06 Bai 12 -->
+        <article class="problem-card" data-pid="w06-p3" data-answer="0.0609" data-tol="0.002" data-is-prob="true" data-display-ans="0,0609">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS06 Bài 12 (Nhị thức)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một bài thi trắc nghiệm có 20 câu, mỗi câu 4 lựa chọn và chỉ 1 đáp án đúng. Nếu thí sinh chọn hoàn toàn ngẫu nhiên, tính xác suất trả lời đúng <strong>đúng 8 câu</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.0609">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Số câu đúng $X \sim \text{Bin}(20;\, 0{,}25)$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(X=8) = \binom{20}{8}(0{,}25)^8(0{,}75)^{12}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\binom{20}{8} = 125\,970$, nhân $(0{,}25)^8(0{,}75)^{12}$ cho kết quả $\approx \mathbf{0{,}0609}$.</div>
+        </article>
+
+        <!-- Problem 4: PS06 Bai 17 -->
+        <article class="problem-card" data-pid="w06-p4" data-answer="0.0542" data-tol="0.002" data-is-prob="true" data-display-ans="0,0542 (840/15504)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS06 Bài 17 (Siêu bội)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Chọn ngẫu nhiên 5 người (không hoàn lại) từ một hội đồng gồm 8 giảng viên và 12 sinh viên. Tính xác suất chọn được <strong>đúng 1 sinh viên</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.0542 hoặc 840/15504">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Rút không hoàn lại nên dùng phân phối Siêu bội với $N=20, K=12, n=5$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(X=1) = \frac{\binom{12}{1}\binom{8}{4}}{\binom{20}{5}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{12 \times 70}{15\,504} = \frac{840}{15\,504} \approx \mathbf{0{,}0542}$.</div>
+        </article>
+
+        <!-- Problem 5: PS06 Bai 20b -->
+        <article class="problem-card" data-pid="w06-p5" data-answer="0.4229" data-tol="0.002" data-is-prob="true" data-display-ans="0,4229">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS06 Bài 20b (Siêu bội vs Nhị thức)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một lô 40 sản phẩm có 6 sản phẩm lỗi. Chọn ngẫu nhiên 5 sản phẩm <strong>không hoàn lại</strong>. Tính xác suất có đúng 1 sản phẩm lỗi (so sánh với $0{,}3915$ nếu có hoàn lại).</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.4229">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Mẫu $n=5$ chiếm $12{,}5\%$ tổng thể ($&gt;10\%$), nên cần dùng Siêu bội.</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(X=1) = \frac{\binom{6}{1}\binom{34}{4}}{\binom{40}{5}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{6 \times 46\,376}{658\,008} = \frac{278\,256}{658\,008} \approx \mathbf{0{,}4229}$.</div>
+        </article>
+
+        <!-- Problem 6: PS06 Bai 19 -->
+        <article class="problem-card" data-pid="w06-p6" data-answer="0.0839" data-tol="0.002" data-is-prob="true" data-display-ans="0,0839">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS06 Bài 19 (Poisson)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Số yêu cầu đến một máy chủ tuân theo phân phối Poisson với trung bình $\lambda = 6$ yêu cầu/phút. Tính xác suất có <strong>từ 10 yêu cầu trở lên</strong> ($X \ge 10$) trong 1 phút.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.0839">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Dùng biến cố phần bù: $P(X \ge 10) = 1 - P(X \le 9)$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$P(X \ge 10) = 1 - \sum_{k=0}^{9} \frac{e^{-6}6^k}{k!}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">Tổng $F(9) \approx 0{,}9161 \Rightarrow P(X \ge 10) = 1 - 0{,}9161 = \mathbf{0{,}0839}$.</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w05_xac_suat.html">← Trước: Tuần 05 — Nền tảng &amp; Tính toán Xác suất</a></div>
+        <div><a href="w07_ky_vong_clt.html">Tiếp theo: Tuần 07 — Kỳ vọng, Phương sai &amp; CLT →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      function fact(n) {
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+      }
+      function logFact(n) {
+        let s = 0;
+        for (let i = 2; i <= n; i++) s += Math.log(i);
+        return s;
+      }
+      function logComb(n, k) {
+        if (k < 0 || k > n) return -Infinity;
+        return logFact(n) - logFact(k) - logFact(n - k);
+      }
+      function comb(n, k) {
+        if (k < 0 || k > n) return 0;
+        return Math.round(Math.exp(logComb(n, k)));
+      }
+      function binomPMF(k, n, p) {
+        if (k < 0 || k > n) return 0;
+        if (p <= 0) return k === 0 ? 1 : 0;
+        if (p >= 1) return k === n ? 1 : 0;
+        return Math.exp(logComb(n, k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+      }
+      function hyperPMF(k, N, K, n) {
+        if (k < Math.max(0, n - (N - K)) || k > Math.min(n, K)) return 0;
+        return Math.exp(logComb(K, k) + logComb(N - K, n - k) - logComb(N, n));
+      }
+      function poisPMF(k, lam) {
+        if (k < 0) return 0;
+        if (lam <= 0) return k === 0 ? 1 : 0;
+        return Math.exp(-lam + k * Math.log(lam) - logFact(k));
+      }
+
+      /* ---------- LAB 1: 4 Counting Rules ---------- */
+      let cntRep = 0, cntOrd = 0;
+      function drawCounting() {
+        const n = parseInt(document.getElementById("cnt-n").value, 10);
+        const kEl = document.getElementById("cnt-k");
+        if (!cntRep && parseInt(kEl.value, 10) > n) kEl.value = n;
+        kEl.max = cntRep ? 5 : Math.min(n, 6);
+        const k = parseInt(kEl.value, 10);
+        document.getElementById("cnt-n-val").textContent = n;
+        document.getElementById("cnt-k-val").textContent = k;
+
+        let name, formula, val, ex, desc;
+        if (cntRep === 1 && cntOrd === 1) {
+          name = "Chỉnh hợp lặp (nᵏ)";
+          formula = n + "^" + k;
+          val = Math.pow(n, k);
+          ex = "Mã PIN " + k + " số";
+          desc = "Mỗi vị trí đều có đủ " + n + " lựa chọn độc lập nhau.";
+        } else if (cntRep === 0 && cntOrd === 1) {
+          name = "Chỉnh hợp A(n,k)";
+          formula = n + "!/(" + n + "−" + k + ")!";
+          val = Math.round(fact(n) / fact(n - k));
+          ex = "Xếp giải Nhất–Nhì";
+          desc = "Lượt 1 có " + n + " lựa chọn, lượt 2 còn " + Math.max(1, n - 1) + ", mỗi thứ tự là một kết quả riêng.";
+        } else if (cntRep === 0 && cntOrd === 0) {
+          name = "Tổ hợp C(n,k)";
+          formula = n + "!/(" + k + "!(" + n + "−" + k + ")!)";
+          val = comb(n, k);
+          ex = "Chọn ban " + k + " người";
+          desc = "Mỗi bộ " + k + " phần tử không phân biệt thứ tự chỉ được đếm đúng 1 lần.";
+        } else {
+          name = "Tổ hợp lặp";
+          formula = "C(" + (n + k - 1) + "," + k + ")";
+          val = comb(n + k - 1, k);
+          ex = "Chia " + k + " kẹo/" + n + " loại";
+          desc = "Lưu ý: Khi rút ngẫu nhiên từng lượt có hoàn lại, các kết quả không thứ tự thường không đồng khả năng!";
+        }
+        document.getElementById("cnt-name").textContent = name;
+        document.getElementById("cnt-formula").textContent = formula;
+        document.getElementById("cnt-result").textContent = val.toLocaleString("vi-VN");
+        document.getElementById("cnt-ex").textContent = ex;
+        document.getElementById("cnt-desc").textContent = desc;
+
+        const cv = document.getElementById("canvas-counting");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const bg = X.cssVar("--bg-canvas", "#ffffff");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const acc3 = X.cssVar("--accent-3", "#2d7a59");
+        const txt = X.cssVar("--text-primary", "#1d2228");
+        const mut = X.cssVar("--text-muted", "#767d87");
+
+        // Left: Pool of n items
+        ctx.fillStyle = mut;
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Tổng thể n = " + n + " phần tử", 145, 28);
+
+        const cols = 5, r = 18;
+        for (let i = 0; i < n; i++) {
+          const cx = 56 + (i % cols) * 44;
+          const cy = 74 + Math.floor(i / cols) * 46;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = i < k ? acc + "28" : X.cssVar("--bg-subtle", "#f2eee5");
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = i < k ? acc : X.cssVar("--border-strong", "#c8bfb0");
+          ctx.stroke();
+          ctx.fillStyle = txt;
+          ctx.font = "bold 13px sans-serif";
+          ctx.fillText(String.fromCharCode(65 + i), cx, cy + 5);
+        }
+
+        // Arrow
+        ctx.strokeStyle = mut;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(275, 118);
+        ctx.lineTo(340, 118);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(332, 112);
+        ctx.lineTo(342, 118);
+        ctx.lineTo(332, 124);
+        ctx.stroke();
+        ctx.fillStyle = mut;
+        ctx.font = "11px sans-serif";
+        ctx.fillText(cntRep ? "Có hoàn lại" : "Không hoàn lại", 308, 108);
+
+        // Right: Slots visualization
+        ctx.fillStyle = txt;
+        ctx.font = "bold 12.5px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(cntOrd ? "k = " + k + " vị trí CÓ thứ tự (khác vị trí → khác kết quả)" : "Tập con k = " + k + " phần tử KHÔNG thứ tự (gộp hoán vị)", 365, 28);
+
+        const slotW = Math.max(24, Math.min(68, (w - 400) / k - 8));
+        for (let j = 0; j < k; j++) {
+          const sx = 365 + j * (slotW + 10);
+          const sy = 56;
+          ctx.fillStyle = X.cssVar("--bg-subtle", "#f2eee5");
+          ctx.strokeStyle = cntOrd ? acc2 : acc3;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(sx, sy, slotW, 66, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = mut;
+          ctx.font = "10.5px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(cntOrd ? "Vị trí " + (j + 1) : "Phần tử", sx + slotW / 2, sy + 18);
+
+          const choices = cntRep ? n : n - j;
+          ctx.fillStyle = cntOrd ? acc2 : acc3;
+          ctx.font = "bold 17px sans-serif";
+          ctx.fillText(String(choices), sx + slotW / 2, sy + 44);
+          ctx.fillStyle = mut;
+          ctx.font = "10px sans-serif";
+          ctx.fillText("cách chọn", sx + slotW / 2, sy + 58);
+        }
+
+        // Summary equation bar at bottom right
+        ctx.textAlign = "left";
+        ctx.fillStyle = X.cssVar("--bg-subtle", "#f2eee5");
+        ctx.beginPath();
+        ctx.roundRect(365, 148, Math.max(40, w - 395), 70, 10);
+        ctx.fill();
+        ctx.fillStyle = txt;
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(name + " = " + val.toLocaleString("vi-VN") + " kết quả", 382, 176);
+        ctx.fillStyle = mut;
+        ctx.font = "11.5px sans-serif";
+        if (cntOrd) {
+          ctx.fillText("Không chia k! vì đổi chỗ tạo kết quả mới.", 382, 199);
+        } else if (!cntRep) {
+          ctx.fillText("Chia cho k! = " + fact(k) + " hoán vị trùng nhau của cùng 1 tập con.", 382, 199);
+        } else {
+          ctx.fillText("Dùng công thức sao-và-gạch C(n+k−1, k) = C(" + (n + k - 1) + ", " + k + ").", 382, 199);
+        }
+      }
+
+      /* ---------- LAB 2: PMF & Step CDF ---------- */
+      const pmfPresets = {
+        card: { xs: [0, 1, 6], ps: [0.25, 0.50, 0.25], a: 1, b: 1 },
+        sum2: {
+          xs: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+          ps: [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map(v => v / 36),
+          a: 5, b: 8
+        },
+        max2: {
+          xs: [1, 2, 3, 4, 5, 6],
+          ps: [1, 3, 5, 7, 9, 11].map(v => v / 36),
+          a: 2, b: 4
+        },
+        benford: {
+          xs: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+          ps: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(j => Math.log10((j + 1) / j)),
+          a: 1, b: 3
+        }
+      };
+      let curPreset = "card";
+
+      function syncPmfSliders() {
+        const d = pmfPresets[curPreset];
+        const aEl = document.getElementById("pmf-a");
+        const bEl = document.getElementById("pmf-b");
+        aEl.min = d.xs[0];
+        aEl.max = d.xs[d.xs.length - 1];
+        bEl.min = d.xs[0];
+        bEl.max = d.xs[d.xs.length - 1];
+        aEl.value = d.a;
+        bEl.value = d.b;
+      }
+
+      function drawPMFCDF() {
+        const d = pmfPresets[curPreset];
+        let a = parseInt(document.getElementById("pmf-a").value, 10);
+        let b = parseInt(document.getElementById("pmf-b").value, 10);
+        if (a > b) { const t = a; a = b; b = t; }
+        document.getElementById("pmf-a-val").textContent = a;
+        document.getElementById("pmf-b-val").textContent = b;
+
+        let pIn = 0, fB = 0, fAm = 0;
+        for (let i = 0; i < d.xs.length; i++) {
+          if (d.xs[i] >= a && d.xs[i] <= b) pIn += d.ps[i];
+          if (d.xs[i] <= b) fB += d.ps[i];
+          if (d.xs[i] < a) fAm += d.ps[i];
+        }
+        document.getElementById("pmf-stat-in").textContent = X.formatVN(pIn, 4);
+        document.getElementById("pmf-stat-fb").textContent = X.formatVN(fB, 4);
+        document.getElementById("pmf-stat-fam").textContent = X.formatVN(fAm, 4);
+        document.getElementById("pmf-stat-gt").textContent = X.formatVN(Math.max(0, 1 - fB), 4);
+
+        const cv = document.getElementById("canvas-pmf-cdf");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 290);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#ffffff");
+        ctx.fillRect(0, 0, w, h);
+
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const txt = X.cssVar("--text-primary", "#1d2228");
+        const mut = X.cssVar("--text-muted", "#767d87");
+        const axis = X.cssVar("--chart-axis", "#5a6270");
+        const grid = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+
+        const half = w / 2;
+        const padL = 44, padR = 20, padT = 36, padB = 38;
+        const plotH = h - padT - padB;
+        const xMin = d.xs[0] - 0.8, xMax = d.xs[d.xs.length - 1] + 0.8;
+        const pMax = Math.max(...d.ps) * 1.18;
+
+        // Left: PMF
+        const wL = half - padL - padR;
+        const sxL = x => padL + ((x - xMin) / (xMax - xMin)) * wL;
+        const syL = p => padT + plotH - (p / pMax) * plotH;
+
+        ctx.fillStyle = txt;
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("PMF: p(x) = P(X = x)", padL + wL / 2, 20);
+
+        ctx.strokeStyle = grid;
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 4; g++) {
+          const py = padT + (g / 4) * plotH;
+          ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + wL, py); ctx.stroke();
+        }
+        ctx.strokeStyle = axis;
+        ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(padL + wL, padT + plotH); ctx.stroke();
+
+        const barW = Math.min(28, (wL / (xMax - xMin)) * 0.62);
+        d.xs.forEach((x, i) => {
+          const inRange = x >= a && x <= b;
+          const bx = sxL(x) - barW / 2;
+          const by = syL(d.ps[i]);
+          ctx.fillStyle = inRange ? acc : acc + "40";
+          ctx.fillRect(bx, by, barW, padT + plotH - by);
+          ctx.fillStyle = mut;
+          ctx.font = "10.5px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(String(x), sxL(x), padT + plotH + 16);
+          if (d.xs.length <= 9 || inRange) {
+            ctx.fillStyle = inRange ? acc : mut;
+            ctx.font = "9.5px monospace";
+            ctx.fillText(X.formatVN(d.ps[i], 2), sxL(x), by - 5);
+          }
+        });
+
+        // Right: Step CDF
+        const offR = half + padL;
+        const wR = half - padL - padR;
+        const sxR = x => offR + ((x - xMin) / (xMax - xMin)) * wR;
+        const syR = c => padT + plotH - c * plotH;
+
+        ctx.fillStyle = txt;
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("CDF bậc thang: F(t) = P(X ≤ t)", offR + wR / 2, 20);
+
+        for (let g = 0; g <= 4; g++) {
+          const val = g / 4;
+          const py = syR(val);
+          ctx.strokeStyle = grid;
+          ctx.beginPath(); ctx.moveTo(offR, py); ctx.lineTo(offR + wR, py); ctx.stroke();
+          ctx.fillStyle = mut;
+          ctx.font = "10px monospace";
+          ctx.textAlign = "right";
+          ctx.fillText(X.formatVN(val, 2), offR - 6, py + 3);
+        }
+        ctx.strokeStyle = axis;
+        ctx.beginPath(); ctx.moveTo(offR, padT + plotH); ctx.lineTo(offR + wR, padT + plotH); ctx.stroke();
+
+        // Highlight [F(a-), F(b)] band
+        ctx.fillStyle = acc2 + "1c";
+        ctx.fillRect(offR, syR(fB), wR, syR(fAm) - syR(fB));
+
+        let cum = 0;
+        let prevX = xMin;
+        d.xs.forEach((x, i) => {
+          ctx.strokeStyle = acc;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(sxR(prevX), syR(cum));
+          ctx.lineTo(sxR(x), syR(cum));
+          ctx.stroke();
+
+          // Open circle at left jump base
+          ctx.beginPath();
+          ctx.arc(sxR(x), syR(cum), 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = acc;
+          ctx.stroke();
+
+          const nextCum = cum + d.ps[i];
+          // Dashed vertical jump
+          ctx.strokeStyle = (x >= a && x <= b) ? acc2 : mut + "66";
+          ctx.lineWidth = (x >= a && x <= b) ? 2 : 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(sxR(x), syR(cum));
+          ctx.lineTo(sxR(x), syR(nextCum));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Closed dot at right-continuous value
+          ctx.beginPath();
+          ctx.arc(sxR(x), syR(nextCum), 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = (x >= a && x <= b) ? acc2 : acc;
+          ctx.fill();
+
+          ctx.fillStyle = mut;
+          ctx.font = "10.5px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(String(x), sxR(x), padT + plotH + 16);
+
+          cum = nextCum;
+          prevX = x;
+        });
+        ctx.strokeStyle = acc;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(sxR(prevX), syR(1));
+        ctx.lineTo(sxR(xMax), syR(1));
+        ctx.stroke();
+      }
+
+      /* ---------- LAB 3: Binomial ---------- */
+      function drawBinom() {
+        const n = parseInt(document.getElementById("bin-n").value, 10);
+        const p = parseFloat(document.getElementById("bin-p").value);
+        const kEl = document.getElementById("bin-k");
+        kEl.max = n;
+        if (parseInt(kEl.value, 10) > n) kEl.value = n;
+        const k = parseInt(kEl.value, 10);
+
+        document.getElementById("bin-n-val").textContent = n;
+        document.getElementById("bin-p-val").textContent = X.formatVN(p, 2);
+        document.getElementById("bin-k-val").textContent = k;
+
+        const probs = [];
+        let cdf = 0, pGe = 0;
+        for (let i = 0; i <= n; i++) {
+          const pr = binomPMF(i, n, p);
+          probs.push(pr);
+          if (i <= k) cdf += pr;
+          if (i >= k) pGe += pr;
+        }
+        document.getElementById("bin-stat-e").textContent = X.formatVN(n * p, 2);
+        document.getElementById("bin-stat-sd").textContent = X.formatVN(Math.sqrt(n * p * (1 - p)), 2);
+        document.getElementById("bin-stat-eq").textContent = X.formatVN(probs[k], 4);
+        document.getElementById("bin-stat-tail").textContent = X.formatVN(cdf, 3) + " / " + X.formatVN(pGe, 3);
+
+        const cv = document.getElementById("canvas-binom");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+        const axis = X.cssVar("--chart-axis", "#5a6270");
+        const padL = 46, padR = 20, padT = 26, padB = 34;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const maxP = Math.max(...probs) * 1.15;
+        const barW = Math.max(3, (pW / (n + 1)) * 0.72);
+        const stepX = pW / (n + 1);
+
+        ctx.strokeStyle = axis;
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        const labelStep = n > 30 ? 5 : n > 16 ? 2 : 1;
+        for (let i = 0; i <= n; i++) {
+          const cx = padL + (i + 0.5) * stepX;
+          const bh = (probs[i] / maxP) * pH;
+          ctx.fillStyle = i === k ? acc2 : (i < k ? acc : acc + "38");
+          ctx.fillRect(cx - barW / 2, padT + pH - bh, barW, bh);
+          if (i % labelStep === 0 || i === k) {
+            ctx.fillStyle = i === k ? acc2 : mut;
+            ctx.font = i === k ? "bold 11px sans-serif" : "10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(String(i), cx, padT + pH + 16);
+          }
+        }
+        ctx.fillStyle = mut;
+        ctx.font = "10px monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(X.formatVN(maxP, 2), padL - 6, padT + 6);
+        ctx.fillText("0,00", padL - 6, padT + pH + 3);
+      }
+
+      /* ---------- LAB 4: Hypergeometric vs Binomial ---------- */
+      function drawHyperBin() {
+        const N = parseInt(document.getElementById("hyp-N").value, 10);
+        const pIn = parseFloat(document.getElementById("hyp-p").value);
+        const n = Math.min(parseInt(document.getElementById("hyp-n").value, 10), N - 1);
+        const K = Math.max(1, Math.min(N - 1, Math.round(N * pIn)));
+        const p = K / N;
+
+        document.getElementById("hyp-N-val").textContent = N;
+        document.getElementById("hyp-p-val").textContent = X.formatVN(p, 2);
+        document.getElementById("hyp-n-val").textContent = n;
+        document.getElementById("hyp-stat-K").textContent = K;
+        const ratio = n / N;
+        const rEl = document.getElementById("hyp-stat-ratio");
+        rEl.textContent = X.formatVN(ratio * 100, 1) + "%";
+        rEl.style.color = ratio <= 0.1 ? X.cssVar("--accent-3", "#2d7a59") : X.cssVar("--accent-2", "#c84b31");
+        document.getElementById("hyp-stat-fpc").textContent = X.formatVN(Math.sqrt((N - n) / (N - 1)), 3);
+
+        const hProbs = [], bProbs = [];
+        let maxDiff = 0;
+        for (let k = 0; k <= n; k++) {
+          const hp = hyperPMF(k, N, K, n);
+          const bp = binomPMF(k, n, p);
+          hProbs.push(hp);
+          bProbs.push(bp);
+          maxDiff = Math.max(maxDiff, Math.abs(hp - bp));
+        }
+        document.getElementById("hyp-stat-diff").textContent = X.formatVN(maxDiff, 4);
+
+        const cv = document.getElementById("canvas-hyper-bin");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 270);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+        const axis = X.cssVar("--chart-axis", "#5a6270");
+        const padL = 46, padR = 24, padT = 34, padB = 36;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const maxP = Math.max(...hProbs, ...bProbs) * 1.18;
+        const stepX = pW / (n + 1);
+        const barW = Math.min(34, stepX * 0.62);
+
+        ctx.strokeStyle = axis;
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        // Legend
+        ctx.fillStyle = acc + "cc"; ctx.fillRect(padL, 10, 14, 10);
+        ctx.fillStyle = mut; ctx.font = "11px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Siêu bội Hypergeom(" + N + ", " + K + ", " + n + ")", padL + 20, 19);
+        ctx.strokeStyle = acc2; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+        ctx.strokeRect(padL + 230, 10, 14, 10); ctx.setLineDash([]);
+        ctx.fillText("Nhị thức Bin(" + n + ", " + X.formatVN(p, 2) + ")", padL + 250, 19);
+
+        for (let k = 0; k <= n; k++) {
+          const cx = padL + (k + 0.5) * stepX;
+          const hh = (hProbs[k] / maxP) * pH;
+          const bh = (bProbs[k] / maxP) * pH;
+          ctx.fillStyle = acc + "b0";
+          ctx.fillRect(cx - barW / 2, padT + pH - hh, barW, hh);
+
+          ctx.strokeStyle = acc2;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(cx - barW / 2 - 2, padT + pH - bh, barW + 4, bh);
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = mut;
+          ctx.font = "10.5px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(String(k), cx, padT + pH + 16);
+        }
+      }
+
+      /* ---------- LAB 5: Poisson vs Binomial ---------- */
+      function drawPoisson() {
+        const lam = parseFloat(document.getElementById("pois-lam").value);
+        const n = parseInt(document.getElementById("pois-n").value, 10);
+        const p = Math.min(0.95, lam / n);
+
+        document.getElementById("pois-lam-val").textContent = X.formatVN(lam, 1);
+        document.getElementById("pois-n-val").textContent = n;
+        document.getElementById("pois-stat-p").textContent = X.formatVN(p, 3);
+        document.getElementById("pois-stat-p0").textContent = X.formatVN(Math.exp(-lam), 4);
+        document.getElementById("pois-stat-var").textContent = X.formatVN(n * p * (1 - p), 2) + " vs " + X.formatVN(lam, 2);
+
+        const kMax = Math.min(n, Math.max(12, Math.ceil(lam + 4 * Math.sqrt(lam))));
+        const pArr = [], bArr = [];
+        let maxDiff = 0;
+        for (let k = 0; k <= kMax; k++) {
+          const pp = poisPMF(k, lam);
+          const bp = binomPMF(k, n, p);
+          pArr.push(pp);
+          bArr.push(bp);
+          maxDiff = Math.max(maxDiff, Math.abs(pp - bp));
+        }
+        document.getElementById("pois-stat-diff").textContent = X.formatVN(maxDiff, 4);
+
+        const cv = document.getElementById("canvas-poisson");
+        const { ctx, w, h } = X.setupCanvas(cv, 760, 270);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = X.cssVar("--bg-canvas", "#fff");
+        ctx.fillRect(0, 0, w, h);
+
+        const acc = X.cssVar("--accent", "#1d5b79");
+        const acc2 = X.cssVar("--accent-2", "#c84b31");
+        const mut = X.cssVar("--text-muted", "#767d87");
+        const axis = X.cssVar("--chart-axis", "#5a6270");
+        const padL = 46, padR = 24, padT = 34, padB = 34;
+        const pW = w - padL - padR, pH = h - padT - padB;
+        const maxP = Math.max(...pArr, ...bArr) * 1.18;
+        const stepX = pW / (kMax + 1);
+        const barW = Math.min(24, stepX * 0.65);
+
+        ctx.strokeStyle = axis;
+        ctx.beginPath(); ctx.moveTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+        ctx.fillStyle = acc + "88"; ctx.fillRect(padL, 10, 14, 10);
+        ctx.fillStyle = mut; ctx.font = "11px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Poisson(λ = " + X.formatVN(lam, 1) + ")", padL + 20, 19);
+        ctx.beginPath(); ctx.arc(padL + 165, 15, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = acc2; ctx.fill();
+        ctx.fillStyle = mut; ctx.fillText("Nhị thức Bin(" + n + ", " + X.formatVN(p, 3) + ")", padL + 175, 19);
+
+        const labelStep = kMax > 18 ? 2 : 1;
+        for (let k = 0; k <= kMax; k++) {
+          const cx = padL + (k + 0.5) * stepX;
+          const ph = (pArr[k] / maxP) * pH;
+          const bh = (bArr[k] / maxP) * pH;
+          ctx.fillStyle = acc + "7a";
+          ctx.fillRect(cx - barW / 2, padT + pH - ph, barW, ph);
+
+          ctx.beginPath();
+          ctx.arc(cx, padT + pH - bh, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = acc2;
+          ctx.fill();
+
+          if (k % labelStep === 0) {
+            ctx.fillStyle = mut;
+            ctx.font = "10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(String(k), cx, padT + pH + 16);
+          }
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-binom");
+        X.initAnatomy("anat-hyper");
+
+        // Lab 1
+        document.querySelectorAll("#cnt-rep .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#cnt-rep .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            cntRep = parseInt(btn.dataset.rep, 10);
+            drawCounting();
+          });
+        });
+        document.querySelectorAll("#cnt-ord .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#cnt-ord .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            cntOrd = parseInt(btn.dataset.ord, 10);
+            drawCounting();
+          });
+        });
+        ["cnt-n", "cnt-k"].forEach(id => document.getElementById(id).addEventListener("input", drawCounting));
+        drawCounting();
+
+        // Lab 2
+        document.querySelectorAll("#pmf-presets .btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#pmf-presets .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            curPreset = btn.dataset.preset;
+            syncPmfSliders();
+            drawPMFCDF();
+          });
+        });
+        ["pmf-a", "pmf-b"].forEach(id => document.getElementById(id).addEventListener("input", drawPMFCDF));
+        syncPmfSliders();
+        drawPMFCDF();
+
+        // Lab 3
+        ["bin-n", "bin-p", "bin-k"].forEach(id => document.getElementById(id).addEventListener("input", drawBinom));
+        drawBinom();
+
+        // Lab 4
+        document.getElementById("hyp-preset-ps06").addEventListener("click", () => {
+          document.getElementById("hyp-N").value = 40;
+          document.getElementById("hyp-p").value = 0.15;
+          document.getElementById("hyp-n").value = 5;
+          drawHyperBin();
+        });
+        ["hyp-N", "hyp-p", "hyp-n"].forEach(id => document.getElementById(id).addEventListener("input", drawHyperBin));
+        drawHyperBin();
+
+        // Lab 5
+        ["pois-lam", "pois-n"].forEach(id => document.getElementById(id).addEventListener("input", drawPoisson));
+        drawPoisson();
+
+        X.onRedraw(() => { drawCounting(); drawPMFCDF(); drawBinom(); drawHyperBin(); drawPoisson(); });
+      });
+    })();
+  </script>
+</body>
+</html>

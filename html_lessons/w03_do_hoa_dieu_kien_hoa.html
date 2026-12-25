@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 03: Ngữ pháp Đồ họa &amp; Điều kiện hóa — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W03">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 03 · Ngữ pháp Đồ họa &amp; Điều kiện hóa</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 03</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Ngữ pháp Đồ họa</a></li>
+        <li><a href="#s2">2. Bảng liên hợp &amp; Cột chồng 100%</a></li>
+        <li><a href="#s3">3. Thang đo Logarit</a></li>
+        <li><a href="#s4">4. Điều kiện hóa &amp; Simpson</a></li>
+        <li><a href="#s5">5. Luyện tập PS03 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 03</span>
+          <span id="toc-progress-text">0 / 11 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 03 · Khối 1: Khám phá Dữ liệu, Đồ họa &amp; Hồi quy Mô tả</span>
+        <h1>Ngữ pháp Đồ họa &amp; Điều kiện hóa</h1>
+        <p class="hero-lead">
+          Một biểu đồ tốt không phải là “một hình đẹp ngẫu nhiên”, mà là một câu lập luận có cấu trúc: dữ liệu → ánh xạ thuộc tính → hình học → phân tầng điều kiện hóa. Và chính phép phân tầng đó giúp ta bóc trần <strong>Nghịch lý Simpson</strong>.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W3 + PS03 + STAT 20</span>
+          <span class="meta-chip">🧪 4 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 5 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Ngữ pháp Đồ họa (Grammar of Graphics)</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Tại sao biểu đồ phân tán, biểu đồ cột và biểu đồ đường trông khác hẳn nhau, nhưng thực chất đều được lắp ghép từ đúng <strong>một bộ ngữ pháp lớp</strong> duy nhất?
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0;">
+          <figure class="figure-card" style="margin:0;">
+            <img src="../figures/stat20_ngu_phap_do_hoa.png" alt="Các lớp Ngữ pháp Đồ họa">
+            <figcaption>Kiến trúc lớp Ngữ pháp Đồ họa: Dữ liệu → Ánh xạ → Hình học → Facet. (<code>stat20_ngu_phap_do_hoa.png</code>)</figcaption>
+          </figure>
+          <figure class="figure-card" style="margin:0;">
+            <img src="../figures/stat20_anh_xa_thuoc_tinh.png" alt="Ánh xạ thuộc tính thẩm mỹ">
+            <figcaption>Ánh xạ cột dữ liệu sang thuộc tính thị giác (<code>x, y, color, size, shape</code>). (<code>stat20_anh_xa_thuoc_tinh.png</code>)</figcaption>
+          </figure>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 1</span> Trình dựng lớp Ngữ pháp Đồ họa</span>
+          </div>
+          <div class="lab-controls">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.88rem;font-weight:600;">
+              <input type="checkbox" id="w3-gg-color"> Ánh xạ <code>color = loài</code>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.88rem;font-weight:600;">
+              <input type="checkbox" id="w3-gg-size"> Ánh xạ <code>size = khối lượng</code>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.88rem;font-weight:600;">
+              <input type="checkbox" id="w3-gg-facet"> Phân tầng <code>facet_wrap(loài)</code>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.88rem;font-weight:600;">
+              <input type="checkbox" id="w3-gg-line" checked> Đường xu hướng tuyến tính
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w3-gg" width="760" height="270"></canvas>
+          </div>
+          <p class="lab-caption" id="w3-gg-desc">Đang xem biểu đồ gộp (chỉ có <code>x, y</code>): xu hướng trông như <strong>dốc xuống</strong>! Hãy bật <code>color = loài</code> hoặc <code>facet_wrap(loài)</code> để phát hiện xu hướng bên trong từng loài thực chất đều <strong>dốc lên</strong>.</p>
+        </div>
+
+        <div class="quick-check" data-qid="w03-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Trong Ngữ pháp Đồ họa, sự khác biệt giữa <em>ánh xạ (mapping)</em> và <em>thiết lập cố định (setting)</em> màu sắc là gì?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Không khác nhau, cả hai đều tô mọi điểm cùng một màu.</button>
+            <button class="qc-opt">Ánh xạ gắn màu sắc với giá trị của một cột biến trong dữ liệu; còn thiết lập chỉ gán một màu cố định cho toàn bộ lớp hình học.</button>
+            <button class="qc-opt">Ánh xạ chỉ dùng được cho biến số liên tục.</button>
+          </div>
+          <div class="qc-feedback">Đúng! Ánh xạ biến dữ liệu thành thông tin thị giác (có chú giải legend), còn thiết lập chỉ thay đổi thẩm mỹ chung.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Bảng liên hợp &amp; Biểu đồ cột chồng 100%</h2>
+        </div>
+
+        <p>Khi so sánh hai nhóm có kích cỡ rất lệch nhau (như <code>county</code> trong PS03 Bài 6 có 1.974 hạt non-metro so với 1.165 hạt metro, hay Lending Club có 8.505 hồ sơ Individual so với 1.495 Joint), <strong>số đếm thô</strong> luôn phóng đại nhóm đông hơn. Cột chồng 100% chuẩn hóa từng nhóm về đúng 100% để so sánh <em>phân phối có điều kiện</em> công bằng:</p>
+
+        <figure class="figure-card">
+          <img src="../figures/stat20_nhom_roi_tom_tat.png" alt="Quy trình nhóm rồi tóm tắt">
+          <figcaption>Pipeline điều kiện hóa: lọc/nhóm dữ liệu rồi tóm tắt từng nhóm riêng biệt để thấy cấu trúc ẩn. (<code>stat20_nhom_roi_tom_tat.png</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 2</span> Số đếm thô vs Cột chồng 100% (Lending Club)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="w3-bar-raw">Số đếm thô (bị lệch quy mô)</button>
+              <button class="btn btn-sm" id="w3-bar-pct">Cột chồng 100% (có điều kiện)</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w3-bar" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Joint · Mortgage / Rent / Own</div><div class="stat-value">63,6% / 24,2% / 12,2%</div></div>
+            <div class="stat-box"><div class="stat-label">Individual · Mortgage / Rent / Own</div><div class="stat-value">45,1% / 41,1% / 13,8%</div></div>
+            <div class="stat-box"><div class="stat-label">Biên toàn bộ (N = 10.000)</div><div class="stat-value">47,9% / 38,6% / 13,5%</div></div>
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển: Nhầm số đếm thô hoặc đảo ngược hướng điều kiện!</div>
+          Ở Lending Club, cột <code>Individual</code> có nhiều hồ sơ Mortgage hơn hẳn về số lượng (3.839 vs 950), nhưng đó chỉ vì quy mô nhóm gấp gần 6 lần! Về tỉ lệ có điều kiện, người nộp <code>Joint</code> mới có tỉ lệ Mortgage cao hơn rõ rệt (<strong>63,6% vs 45,1%</strong>). Tương tự, đừng nhầm <em>P</em>(Joint | Rent) = 362/3.858 (9,38%) với <em>P</em>(Rent | Joint) = 362/1.495 (24,21%) — mẫu số khác nhau hoàn toàn!
+        </div>
+
+        <div class="quick-check" data-qid="w03-q2" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Ở PS03 Bài 6 (<code>county</code>), nhóm non-metro có 1.974 hạt còn nhóm metro có 1.165 hạt. Nên dùng gì để so sánh công bằng hình dạng phân phối tỉ lệ nghèo giữa hai nhóm?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Histogram mật độ (chuẩn hóa diện tích mỗi nhóm về 1) với cùng độ rộng khoảng chia (bin width).</button>
+            <button class="qc-opt">Histogram số đếm với bin width khác nhau để cột cao bằng nhau.</button>
+            <button class="qc-opt">Biểu đồ tròn tổng gộp cả 3.139 hạt.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Chuẩn hóa mật độ loại bỏ chênh lệch cỡ nhóm, và giữ cùng bin width đảm bảo mức độ làm mịn ngang nhau.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Trực quan hóa Thang Logarit</h2>
+        </div>
+
+        <p>Với các đại lượng tăng trưởng theo cấp số nhân (thu nhập, dân số, doanh thu, thời gian chạy thuật toán), trục tuyến tính nén chặt phần lớn dữ liệu vào góc trái. Phép biến đổi $\ln x$ (hoặc $\log_{10} x$) biến <strong>bước nhân</strong> thành <strong>bước cộng đều đặn</strong>: $\ln(a \cdot b) = \ln a + \ln b$.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 3</span> Thang tuyến tính vs Thang Log ($\log_{10}$)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="w3-log-lin">Trục Tuyến tính ($x$)</button>
+              <button class="btn btn-sm" id="w3-log-log">Trục Log ($\log_{10} x$)</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group" style="flex:1;min-width:220px;">
+              <label for="w3-log-ratio">Hệ số nhân mỗi bước $k$:</label>
+              <input type="range" id="w3-log-ratio" min="2" max="10" step="1" value="4" style="width:160px;">
+              <span class="control-val" id="w3-log-ratio-val">×4</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w3-log" width="760" height="220"></canvas>
+          </div>
+          <p class="lab-caption">Quan sát 5 mốc $1,\; k,\; k^2,\; k^3,\; k^4$: ở thang tuyến tính các mốc đầu bị ép sát nhau; ở thang Log khoảng cách giữa hai mốc kế tiếp <strong>bằng nhau tuyệt đối</strong> ($\Delta = \log_{10} k$).</p>
+        </div>
+
+        <div class="quick-check" data-qid="w03-q3" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Trên trục $\ln x$, khoảng cách từ $x = 10$ đến $x = 100$ như thế nào so với khoảng cách từ $x = 100$ đến $x = 1.000$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Nhỏ hơn 10 lần.</button>
+            <button class="qc-opt">Lớn hơn 10 lần.</button>
+            <button class="qc-opt">Bằng hệt nhau vì cả hai đều là bước nhân ×10 ($\ln 10$).</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Thang log biến phép nhân thành phép cộng nên mọi bước tăng theo cùng tỉ lệ % đều có cùng độ dài thị giác.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Điều kiện hóa &amp; Phòng thí nghiệm Nghịch lý Simpson</h2>
+        </div>
+
+        <p>Tỉ lệ gộp toàn cục luôn là <strong>trung bình có trọng số</strong> của các tỉ lệ con theo từng tầng (stratified rates):</p>
+
+        <div class="anatomy-box" id="anat-simp">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác — Tỉ lệ gộp có trọng số
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="pg" data-color="purple" data-label="p_gộp" data-meaning="Tỉ lệ thành công gộp chung khi bỏ qua biến phân tầng — dễ bị đảo chiều nếu hai nhóm nhận tỉ trọng tầng khác nhau!"><i>p</i><sub>gộp</sub></span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="w" data-color="blue" data-label="Trọng số w = n₁/(n₁+n₂)" data-meaning="Tỉ trọng quan sát rơi vào Tầng 1 (ví dụ: tỷ lệ ca Dễ). Khi w đổi, p_gộp dịch chuyển giữa p₁ và p₂.">$w$</span>
+            <span class="anat-term" data-key="p1" data-color="green" data-label="p₁" data-meaning="Tỉ lệ thành công ở Tầng 1 (ví dụ: tác vụ Dễ — A = 90%, B = 80%).">$p_1$</span>
+            <span class="anat-op">+</span>
+            <span class="anat-term" data-key="w2" data-color="blue" data-label="1 − w" data-meaning="Tỉ trọng quan sát rơi vào Tầng 2 (ví dụ: tỷ lệ ca Khó).">$(1-w)$</span>
+            <span class="anat-term" data-key="p2" data-color="red" data-label="p₂" data-meaning="Tỉ lệ thành công ở Tầng 2 (ví dụ: tác vụ Khó — A = 20%, B = 10%).">$p_2$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 4</span> Nghịch lý Simpson — Kéo trọng số để đảo chiều người thắng</span>
+            <button class="btn btn-sm" id="w3-simp-reset">Khôi phục PS01 Bài 2</button>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="w3-wa">Hệ thống A · % ca Khó:</label>
+              <input type="range" id="w3-wa" min="0" max="100" step="1" value="91" style="width:130px;">
+              <span class="control-val" id="w3-wa-val">91%</span>
+            </div>
+            <div class="control-group">
+              <label for="w3-wb">Hệ thống B · % ca Khó:</label>
+              <input type="range" id="w3-wb" min="0" max="100" step="1" value="9" style="width:130px;">
+              <span class="control-val" id="w3-wb-val">9%</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-w3-simp" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">A gộp (Dễ 90% · Khó 20%)</div><div class="stat-value" id="w3-simp-pa">26,3%</div></div>
+            <div class="stat-box"><div class="stat-label">B gộp (Dễ 80% · Khó 10%)</div><div class="stat-value" id="w3-simp-pb">73,7%</div></div>
+            <div class="stat-box"><div class="stat-label">Trạng thái Nghịch lý</div><div class="stat-value" id="w3-simp-state" style="color:var(--accent-2);">Bị đảo ngược!</div></div>
+          </div>
+          <p class="lab-caption">Dù <strong>A thắng B ở cả hai tầng</strong> (90% &gt; 80% và 20% &gt; 10%), chỉ cần kéo tỉ trọng ca Khó của A lên cao hơn B, thanh <strong>gộp</strong> của B lập tức vượt lên dẫn đầu!</p>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy tư duy kinh điển: Tin mù quáng vào tỉ lệ gộp khi chưa kiểm tra biến phân tầng!</div>
+          <strong>Nghịch lý Simpson</strong> không phải lỗi số học — nó là hệ quả tất yếu của việc cộng gộp các nhóm có trọng số tầng lệch nhau. Trước khi kết luận “B tốt hơn A” hay so sánh hai tỉ lệ biên theo thời gian, hãy luôn hỏi: <em>“Cơ cấu thành phần (độ khó, loài, vùng, độ tuổi…) ở hai nhóm có giống nhau không?”</em>
+        </div>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Trọng số loài ở PS03 Bài 5</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Tỉ lệ từng loài vượt 4.000 g:</strong> Adelie $p_A = \frac{35}{151} \approx 23{,}18\%$; Chinstrap $p_C = \frac{15}{68} \approx 22{,}06\%$; Gentoo $p_G = \frac{122}{123} \approx 99{,}19\%$.
+            </div>
+            <div class="step-content">
+              <strong>Mẫu gốc (151, 68, 123 trên 342 chim):</strong> <i>p</i><sub>gộp</sub> $= \frac{172}{342} \approx \mathbf{50{,}29\%}$ — một con số trộn lẫn giữa hai loài nhẹ (~22%) và một loài rất nặng (~99%)!
+            </div>
+            <div class="step-content">
+              <strong>Nếu cơ cấu mẫu là (10%, 10%, 80% Gentoo):</strong> $0{,}10(0{,}2318) + 0{,}10(0{,}2206) + 0{,}80(0{,}9919) \approx \mathbf{83{,}87\%}$.
+            </div>
+            <div class="step-content">
+              <strong>Nếu cơ cấu mẫu là (45%, 45%, 10% Gentoo):</strong> $0{,}45(0{,}2318) + 0{,}45(0{,}2206) + 0{,}10(0{,}9919) \approx \mathbf{30{,}28\%}$.
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w03-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Điều kiện nào đủ để Nghịch lý Simpson xảy ra khi so sánh hệ thống A và B qua hai mức độ khó (Dễ/Khó)?</div>
+          <div class="qc-options">
+            <button class="qc-opt">A phải có cỡ mẫu gấp đúng 10 lần B.</button>
+            <button class="qc-opt">Hai mức độ khó có tỉ lệ nền khác nhau rõ rệt VÀ hai hệ thống có phân bổ tỉ trọng Dễ/Khó rất khác nhau.</button>
+            <button class="qc-opt">Chỉ xảy ra khi dùng biểu đồ cột thay vì biểu đồ tròn.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Sự chênh lệch cả về độ khó nền lẫn cơ cấu phân bổ việc tạo ra sự đảo chiều khi cộng gộp.</div>
+        </div>
+
+        <div class="quick-check" data-qid="w03-q5" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Trong bài toán PS03 Bài 5, khi quy luật sinh học của từng loài <em>giữ nguyên hoàn toàn</em>, nếu ta lấy mẫu chứa nhiều chim Gentoo hơn thì tỉ lệ biên “chim nặng hơn 4.000 g” thay đổi thế nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Tăng mạnh về gần 99,2% vì tỉ lệ biên là trung bình trọng số theo cơ cấu mẫu.</button>
+            <button class="qc-opt">Luôn giữ nguyên ở mức 50,29%.</button>
+            <button class="qc-opt">Giảm xuống gần 22%.</button>
+          </div>
+          <div class="qc-feedback">Chuẩn xác! Tỉ lệ biên không bất biến khi cơ cấu thành phần nhóm trong mẫu thay đổi.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5: PS03 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Luyện tập Problem Set 03 (6 bài tự chấm)</h2>
+        </div>
+
+        <article class="problem-card" data-pid="w03-p1" data-answer="18.825" data-tol="0.02" data-display-ans="18,825 mm">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS03 Bài 1 (Chạy tay pipeline)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Sau khi lọc trên <code>penguins_mini</code>, nhóm <code>Chinstrap</code> còn lại 4 cá thể với chiều dài sâu mỏ (mm): <code>17,9; 19,5; 19,2; 18,7</code>. Tính <strong>trung bình độ sâu mỏ</strong> của nhóm Chinstrap sau pipeline.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 18.825">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Lấy tổng độ sâu mỏ của đúng 4 cá thể Chinstrap chia cho 4.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\frac{17{,}9 + 19{,}5 + 19{,}2 + 18{,}7}{4}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{75{,}3}{4} = \mathbf{18{,}825\text{ mm}}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w03-p2" data-answer="54.97" data-tol="0.15" data-display-ans="54,97 %/kg">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS03 Bài 2 (Mật độ penguins)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trên $n = 342$ chim cánh cụt, khoảng khối lượng $[3{,}5;\; 4{,}0)\text{ kg}$ chứa 94 cá thể. Tính <strong>mật độ (đơn vị %/kg)</strong> của khoảng này.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 54.97">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tính phần trăm cá thể trong khoảng trước, rồi chia cho độ rộng w = 0,5 kg.</div>
+          <div class="hint-panel tier-2" data-tier="2">mật độ $= \frac{(94/342)\times 100}{0{,}5}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{27{,}485}{0{,}5} \approx \mathbf{54{,}97\text{ \%/kg}}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w03-p3" data-answer="9.34" data-tol="0.1" data-display-ans="9,34 %/giờ">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS03 Bài 4 (Mật độ msleep)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trên $n = 83$ loài động vật có vú, khoảng giờ ngủ $[8;\; 12)$ có 31 loài. Tính <strong>mật độ (đơn vị %/giờ)</strong> của cột này.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 9.34">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tính phần trăm 31/83 rồi chia cho độ rộng khoảng w = 4 giờ.</div>
+          <div class="hint-panel tier-2" data-tier="2">mật độ $= \frac{31}{83 \times 4} \times 100$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{37{,}35}{4} \approx \mathbf{9{,}34}$ %/giờ (cao gấp đôi khoảng $[12; 20]$ rộng 8h dù cùng 31 loài!).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w03-p4" data-answer="0.5029" data-tol="0.003" data-is-prob="true" data-display-ans="172/342 (≈ 50,29%)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS03 Bài 5 (Tỉ lệ biên gốc)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Số cá thể có khối lượng &gt; 4.000 g: Adelie 35/151, Chinstrap 15/68, Gentoo 122/123. Tính <strong>tỉ lệ biên gộp</strong> trên toàn bộ 342 chim.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 172/342 hoặc 50.29%">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Cộng tử số của 3 loài chia cho tổng cỡ mẫu 342.</div>
+          <div class="hint-panel tier-2" data-tier="2"><i>p</i><sub>gộp</sub> $= \frac{35 + 15 + 122}{151 + 68 + 123}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{172}{342} \approx \mathbf{0{,}5029}$ (50,29%).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w03-p5" data-answer="0.8387" data-tol="0.005" data-is-prob="true" data-display-ans="83,87% (0,8387)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS03 Bài 5 (Đổi cơ cấu mẫu 1)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Giữ nguyên tỉ lệ từng loài ($p_A = 0{,}2318$, $p_C = 0{,}2206$, $p_G = 0{,}9919$). Nếu mẫu mới gồm <strong>10% Adelie, 10% Chinstrap, 80% Gentoo</strong>, tỉ lệ gộp bằng bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.8387 hoặc 83.87%">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Nhân mỗi tỉ lệ riêng của loài với trọng số mới của loài đó rồi cộng lại.</div>
+          <div class="hint-panel tier-2" data-tier="2">$0{,}10(0{,}2318) + 0{,}10(0{,}2206) + 0{,}80(0{,}9919)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$0{,}02318 + 0{,}02206 + 0{,}79352 \approx \mathbf{0{,}8387}$ (83,87%).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w03-p6" data-answer="0.3028" data-tol="0.005" data-is-prob="true" data-display-ans="30,28% (0,3028)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS03 Bài 5 (Đổi cơ cấu mẫu 2)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Ngược lại, nếu mẫu mới gồm <strong>45% Adelie, 45% Chinstrap, 10% Gentoo</strong>, tỉ lệ biên vượt 4.000 g giảm xuống còn bao nhiêu?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.3028 hoặc 30.28%">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Tương tự bài 5, thay bộ trọng số thành (0,45; 0,45; 0,10).</div>
+          <div class="hint-panel tier-2" data-tier="2">$0{,}45(0{,}2318) + 0{,}45(0{,}2206) + 0{,}10(0{,}9919)$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$0{,}10431 + 0{,}09927 + 0{,}09919 \approx \mathbf{0{,}3028}$ (30,28%).</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w02_tom_tat_du_lieu.html">← Trước: Tuần 02 — Tóm tắt dữ liệu</a></div>
+        <div><a href="w04_tuong_quan_hoi_quy.html">Tiếp theo: Tuần 04 — Tương quan &amp; Hồi quy Tuyến tính →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: Grammar of Graphics Layer Builder ---------- */
+      const ggPts = [
+        // Adelie (short bill, deep bill, positive slope within)
+        { x: 36, y: 17.2, s: 0, m: 3.3 }, { x: 37.5, y: 18.0, s: 0, m: 3.5 },
+        { x: 38.8, y: 18.4, s: 0, m: 3.7 }, { x: 40.0, y: 19.2, s: 0, m: 3.9 },
+        { x: 41.2, y: 19.7, s: 0, m: 4.1 },
+        // Chinstrap (medium-long bill, deep bill, positive slope within)
+        { x: 44.5, y: 17.0, s: 1, m: 3.4 }, { x: 46.2, y: 18.1, s: 1, m: 3.6 },
+        { x: 48.0, y: 18.8, s: 1, m: 3.8 }, { x: 49.5, y: 19.5, s: 1, m: 4.0 },
+        { x: 51.0, y: 20.1, s: 1, m: 4.2 },
+        // Gentoo (long bill, shallow bill, positive slope within)
+        { x: 44.0, y: 13.8, s: 2, m: 4.4 }, { x: 46.5, y: 14.5, s: 2, m: 4.8 },
+        { x: 48.5, y: 15.1, s: 2, m: 5.1 }, { x: 50.5, y: 15.8, s: 2, m: 5.5 },
+        { x: 52.8, y: 16.5, s: 2, m: 5.9 }
+      ];
+      function linFit(arr) {
+        const n = arr.length;
+        const mx = arr.reduce((a, p) => a + p.x, 0) / n;
+        const my = arr.reduce((a, p) => a + p.y, 0) / n;
+        let num = 0, den = 0;
+        arr.forEach(p => { num += (p.x - mx) * (p.y - my); den += (p.x - mx) * (p.x - mx); });
+        const b1 = den ? num / den : 0;
+        return { b0: my - b1 * mx, b1 };
+      }
+      function drawGG() {
+        const useColor = document.getElementById("w3-gg-color").checked;
+        const useSize = document.getElementById("w3-gg-size").checked;
+        const useFacet = document.getElementById("w3-gg-facet").checked;
+        const useLine = document.getElementById("w3-gg-line").checked;
+        const spCols = [X.cssVar("--accent", "#1d5b79"), X.cssVar("--accent-2", "#c84b31"), X.cssVar("--accent-3", "#2d7a59")];
+        const spNames = ["Adelie", "Chinstrap", "Gentoo"];
+
+        const c = document.getElementById("canvas-w3-gg");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 270);
+        ctx.clearRect(0, 0, w, h);
+        const txtC = X.cssVar("--text-primary", "#222");
+        const gridC = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+
+        function drawPanel(pts, px, py, pw, ph, title) {
+          ctx.strokeStyle = gridC; ctx.strokeRect(px, py, pw, ph);
+          const xMin = 34, xMax = 55, yMin = 13, yMax = 21;
+          const xTo = v => px + ((v - xMin) / (xMax - xMin)) * pw;
+          const yTo = v => py + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+          if (useLine) {
+            if (!useFacet && useColor) {
+              [0, 1, 2].forEach(s => {
+                const sub = pts.filter(p => p.s === s);
+                const f = linFit(sub);
+                const x1 = Math.min(...sub.map(p => p.x)), x2 = Math.max(...sub.map(p => p.x));
+                ctx.strokeStyle = spCols[s]; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(xTo(x1), yTo(f.b0 + f.b1 * x1)); ctx.lineTo(xTo(x2), yTo(f.b0 + f.b1 * x2)); ctx.stroke();
+              });
+            } else {
+              const f = linFit(pts);
+              const x1 = Math.min(...pts.map(p => p.x)), x2 = Math.max(...pts.map(p => p.x));
+              ctx.strokeStyle = useFacet ? spCols[pts[0].s] : X.cssVar("--text-secondary", "#555");
+              ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.moveTo(xTo(x1), yTo(f.b0 + f.b1 * x1)); ctx.lineTo(xTo(x2), yTo(f.b0 + f.b1 * x2)); ctx.stroke();
+            }
+          }
+          pts.forEach(p => {
+            ctx.fillStyle = useColor || useFacet ? spCols[p.s] : X.cssVar("--text-muted", "#777");
+            const r = useSize ? (p.m - 2.3) * 2.4 : 5;
+            ctx.globalAlpha = 0.85;
+            ctx.beginPath(); ctx.arc(xTo(p.x), yTo(p.y), r, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          });
+          ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(title, px + 6, py - 8);
+        }
+
+        if (useFacet) {
+          const gap = 16, fw = (w - 60 - gap * 2) / 3;
+          [0, 1, 2].forEach(s => {
+            drawPanel(ggPts.filter(p => p.s === s), 30 + s * (fw + gap), 32, fw, h - 62, spNames[s]);
+          });
+        } else {
+          drawPanel(ggPts, 46, 32, w - 76, h - 66, "Gộp cả 3 loài (bill_length vs bill_depth)");
+        }
+        const desc = document.getElementById("w3-gg-desc");
+        desc.innerHTML = (useColor || useFacet)
+          ? "Khi điều kiện hóa theo <strong>loài</strong>, ta thấy rõ cả 3 đường xu hướng đều <strong>dốc lên (+)</strong> — hoàn toàn ngược với đường gộp ban đầu!"
+          : "Đang xem biểu đồ gộp (chỉ có <code>x, y</code>): đường xu hướng <strong>dốc xuống (−)</strong> vì che mất biến phân cụm <code>species</code>.";
+      }
+
+      /* ---------- LAB 2: Stacked Bar (Raw vs 100%) ---------- */
+      let barMode = "raw";
+      function drawBarLab() {
+        const c = document.getElementById("canvas-w3-bar");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 58, r: 140, t: 28, b: 40 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const groups = [
+          { name: "Joint (n=1.495)", vals: [950, 362, 183] },
+          { name: "Individual (n=8.505)", vals: [3839, 3496, 1170] }
+        ];
+        const segNames = ["Mortgage", "Rent", "Own"];
+        const segCols = [X.cssVar("--accent", "#1d5b79"), X.cssVar("--accent-2", "#c84b31"), X.cssVar("--accent-3", "#2d7a59")];
+        const maxV = barMode === "raw" ? 9000 : 100;
+        const txtC = X.cssVar("--text-primary", "#222");
+
+        ctx.strokeStyle = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+        for (let i = 0; i <= 4; i++) {
+          const yv = (maxV / 4) * i;
+          const py = pad.t + ph * (1 - yv / maxV);
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+          ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText(Math.round(yv) + (barMode === "pct" ? "%" : ""), pad.l - 8, py + 4);
+        }
+
+        const bw = Math.min(130, pw * 0.28);
+        groups.forEach((g, gi) => {
+          const tot = g.vals.reduce((a, b) => a + b, 0);
+          const x = pad.l + pw * (gi === 0 ? 0.28 : 0.72) - bw / 2;
+          let yBot = pad.t + ph;
+          g.vals.forEach((v, si) => {
+            const val = barMode === "raw" ? v : (v / tot) * 100;
+            const sh = (val / maxV) * ph;
+            ctx.fillStyle = segCols[si];
+            ctx.fillRect(x, yBot - sh, bw, sh);
+            if (sh > 20) {
+              ctx.fillStyle = "#fff"; ctx.font = "bold 11px monospace"; ctx.textAlign = "center";
+              ctx.fillText(barMode === "raw" ? v : X.formatVN(val, 1) + "%", x + bw / 2, yBot - sh / 2 + 4);
+            }
+            yBot -= sh;
+          });
+          ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(g.name, x + bw / 2, pad.t + ph + 20);
+        });
+
+        // Legend
+        segNames.forEach((nm, i) => {
+          const lx = pad.l + pw + 22, ly = pad.t + 18 + i * 26;
+          ctx.fillStyle = segCols[i]; ctx.fillRect(lx, ly - 10, 14, 14);
+          ctx.fillStyle = txtC; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(nm, lx + 22, ly + 2);
+        });
+      }
+
+      /* ---------- LAB 3: Log Scale Visualizer ---------- */
+      let logMode = "lin";
+      function drawLogLab() {
+        const k = parseInt(document.getElementById("w3-log-ratio").value, 10);
+        document.getElementById("w3-log-ratio-val").textContent = "×" + k;
+        const pts = [1, k, k * k, k * k * k, k * k * k * k];
+        const c = document.getElementById("canvas-w3-log");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 220);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 42, r: 42, t: 36, b: 44 };
+        const pw = w - pad.l - pad.r, cy = 112;
+        const xMin = logMode === "lin" ? 0 : 0;
+        const xMax = logMode === "lin" ? pts[4] : Math.log10(pts[4]);
+        const xTo = v => pad.l + (((logMode === "lin" ? v : Math.log10(v)) - xMin) / Math.max(1e-6, xMax - xMin)) * pw;
+        const cA = X.cssVar("--accent", "#1d5b79");
+        const txtC = X.cssVar("--text-primary", "#222");
+
+        ctx.strokeStyle = X.cssVar("--chart-axis", "#666"); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(pad.l, cy); ctx.lineTo(pad.l + pw, cy); ctx.stroke();
+
+        pts.forEach((v, i) => {
+          const px = xTo(v);
+          ctx.fillStyle = cA; ctx.beginPath(); ctx.arc(px, cy, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = txtC; ctx.font = "bold 11.5px monospace"; ctx.textAlign = "center";
+          ctx.fillText(v.toLocaleString("vi-VN"), px, cy - 16);
+          if (i > 0) {
+            const pPrev = xTo(pts[i - 1]);
+            ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31"); ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(pPrev, cy + 20); ctx.lineTo(px, cy + 20); ctx.stroke();
+            ctx.fillStyle = X.cssVar("--accent-2", "#c84b31"); ctx.font = "11px sans-serif";
+            if (px - pPrev > 34) ctx.fillText(logMode === "lin" ? "×" + k : "+log(" + k + ")", (pPrev + px) / 2, cy + 36);
+          }
+        });
+        ctx.fillStyle = txtC; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText(logMode === "lin" ? "Thang tuyến tính: các mốc đầu bị nén chặt bên trái" : "Thang Log₁₀: mọi bước nhân ×" + k + " trở thành khoảng cách cộng bằng nhau!", pad.l, 22);
+      }
+
+      /* ---------- LAB 4: Simpson's Paradox ---------- */
+      function drawSimpson() {
+        const wHardA = parseInt(document.getElementById("w3-wa").value, 10) / 100;
+        const wHardB = parseInt(document.getElementById("w3-wb").value, 10) / 100;
+        document.getElementById("w3-wa-val").textContent = Math.round(wHardA * 100) + "%";
+        document.getElementById("w3-wb-val").textContent = Math.round(wHardB * 100) + "%";
+        const pAe = 0.90, pAh = 0.20, pBe = 0.80, pBh = 0.10;
+        const pA = (1 - wHardA) * pAe + wHardA * pAh;
+        const pB = (1 - wHardB) * pBe + wHardB * pBh;
+        document.getElementById("w3-simp-pa").textContent = X.formatVN(pA * 100, 1) + "%";
+        document.getElementById("w3-simp-pb").textContent = X.formatVN(pB * 100, 1) + "%";
+        const stEl = document.getElementById("w3-simp-state");
+        if (pB > pA) {
+          stEl.textContent = "⚠ Đảo ngược (B thắng gộp!)";
+          stEl.style.color = X.cssVar("--accent-2", "#c84b31");
+        } else {
+          stEl.textContent = "Nhất quán (A thắng)";
+          stEl.style.color = X.cssVar("--accent-3", "#2d7a59");
+        }
+
+        const c = document.getElementById("canvas-w3-simp");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 52, r: 26, t: 30, b: 42 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const cats = [
+          { lbl: "Tầng Dễ", a: pAe, b: pBe },
+          { lbl: "Tầng Khó", a: pAh, b: pBh },
+          { lbl: "Gộp chung (w)", a: pA, b: pB }
+        ];
+        const cA = X.cssVar("--accent", "#1d5b79"), cB = X.cssVar("--accent-2", "#c84b31");
+        const txtC = X.cssVar("--text-primary", "#222");
+
+        ctx.strokeStyle = X.cssVar("--chart-grid", "rgba(0,0,0,0.08)");
+        [0, 0.25, 0.5, 0.75, 1].forEach(yv => {
+          const py = pad.t + ph * (1 - yv);
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+          ctx.fillStyle = X.cssVar("--chart-axis", "#666"); ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText(Math.round(yv * 100) + "%", pad.l - 8, py + 4);
+        });
+
+        const groupW = pw / 3;
+        const bw = Math.min(54, groupW * 0.28);
+        cats.forEach((cat, i) => {
+          const cx = pad.l + i * groupW + groupW / 2;
+          const hA = cat.a * ph, hB = cat.b * ph;
+          ctx.fillStyle = cA; ctx.fillRect(cx - bw - 4, pad.t + ph - hA, bw, hA);
+          ctx.fillStyle = cB; ctx.fillRect(cx + 4, pad.t + ph - hB, bw, hB);
+          ctx.fillStyle = txtC; ctx.font = "bold 11px monospace"; ctx.textAlign = "center";
+          ctx.fillText(Math.round(cat.a * 100) + "%", cx - bw / 2 - 4, pad.t + ph - hA - 6);
+          ctx.fillText(Math.round(cat.b * 100) + "%", cx + bw / 2 + 4, pad.t + ph - hB - 6);
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText(cat.lbl, cx, pad.t + ph + 22);
+        });
+
+        ctx.fillStyle = cA; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("■ Hệ thống A", pad.l, 16);
+        ctx.fillStyle = cB; ctx.fillText("■ Hệ thống B", pad.l + 110, 16);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-simp");
+
+        ["w3-gg-color", "w3-gg-size", "w3-gg-facet", "w3-gg-line"].forEach(id =>
+          document.getElementById(id).addEventListener("change", drawGG));
+        drawGG();
+
+        document.getElementById("w3-bar-raw").addEventListener("click", function () {
+          barMode = "raw"; this.classList.add("btn-active");
+          document.getElementById("w3-bar-pct").classList.remove("btn-active");
+          drawBarLab();
+        });
+        document.getElementById("w3-bar-pct").addEventListener("click", function () {
+          barMode = "pct"; this.classList.add("btn-active");
+          document.getElementById("w3-bar-raw").classList.remove("btn-active");
+          drawBarLab();
+        });
+        drawBarLab();
+
+        document.getElementById("w3-log-lin").addEventListener("click", function () {
+          logMode = "lin"; this.classList.add("btn-active");
+          document.getElementById("w3-log-log").classList.remove("btn-active");
+          drawLogLab();
+        });
+        document.getElementById("w3-log-log").addEventListener("click", function () {
+          logMode = "log"; this.classList.add("btn-active");
+          document.getElementById("w3-log-lin").classList.remove("btn-active");
+          drawLogLab();
+        });
+        document.getElementById("w3-log-ratio").addEventListener("input", drawLogLab);
+        drawLogLab();
+
+        ["w3-wa", "w3-wb"].forEach(id => document.getElementById(id).addEventListener("input", drawSimpson));
+        document.getElementById("w3-simp-reset").addEventListener("click", () => {
+          document.getElementById("w3-wa").value = 91;
+          document.getElementById("w3-wb").value = 9;
+          drawSimpson();
+        });
+        drawSimpson();
+
+        X.onRedraw(() => { drawGG(); drawBarLab(); drawLogLab(); drawSimpson(); });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 15: Quá khớp, Cross-Validation &amp; Hồi quy Logistic — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W15">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 15 · Quá khớp &amp; Hồi quy Logistic</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 15</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Quá khớp &amp; Bias–Variance</a></li>
+        <li><a href="#s2">2. Train / k-fold CV / Test</a></li>
+        <li><a href="#s3">3. Hồi quy Logistic &amp; Odds</a></li>
+        <li><a href="#s4">4. Ngưỡng $t$, $F_1$ &amp; Chi phí</a></li>
+        <li><a href="#s5">5. Biểu đồ Calibration</a></li>
+        <li><a href="#s6">6. Luyện tập PS15 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 15</span>
+          <span id="toc-progress-text">0 / 12 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 15 · Khối 5: Dự đoán &amp; Phân loại</span>
+        <h1>Quá khớp, Cross-Validation &amp; Hồi quy Logistic</h1>
+        <p class="hero-lead">
+          Một mô hình càng phức tạp càng khớp khít tập huấn luyện, nhưng lại thảm bại khi gặp dữ liệu mới! Trực quan hóa đường cong chữ U của <strong>Bias–Variance</strong>, quy trình <strong>k-fold CV</strong> không rò rỉ dữ liệu, hàm <strong>Sigmoid &amp; Odds</strong>, ma trận nhầm lẫn trên dữ liệu lệch lớp và biểu đồ <strong>Calibration</strong>.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W15 + PS15 + MAT1052</span>
+          <span class="meta-chip">🧪 5 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 6 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Quá khớp (Overfitting) &amp; Đánh đổi Bias–Variance</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Tại sao đa thức bậc 12 có sai số trên tập huấn luyện gần bằng <strong>0,02</strong> nhưng lại có sai số kiểm tra vọt lên <strong>9,70</strong> — tệ hơn cả một đường thẳng đơn giản?
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W15_book_58.png" alt="Minh họa quá khớp và hồi quy logistic trong giáo trình">
+          <figcaption>Minh họa đường cong chữ U của sai số ngoài mẫu khi tăng độ phức tạp mô hình và phân loại bằng xác suất logistic. (Nguồn: <code>figures/W15_book_58.png</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 1</span> Đa thức bậc $d = 1 \dots 12$: Train vs Validation RMSE</span>
+            <button class="btn btn-sm" id="ov-reseed">🎲 Sinh nhiễu mới</button>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="ov-deg">Bậc đa thức $d$:</label>
+              <input type="range" id="ov-deg" min="1" max="12" step="1" value="4">
+              <span class="control-val" id="ov-deg-val">4</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-ov" width="760" height="260"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Train RMSE</div><div class="stat-value" id="ov-train" style="color:var(--accent);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Validation RMSE</div><div class="stat-value" id="ov-val" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Chênh lệch (Gap)</div><div class="stat-value" id="ov-gap">—</div></div>
+            <div class="stat-box"><div class="stat-label">Chẩn đoán</div><div class="stat-value" id="ov-state" style="font-size:0.86rem;">—</div></div>
+          </div>
+          <p class="lab-caption">Kéo từ $d=1$ (thiếu khớp — Bias cao) qua vùng tối ưu $d=3\text{–}4$ (đáy chữ U) tới $d=10\text{–}12$ (quá khớp — Variance cực lớn, đường cong uốn éo bám sát từng điểm nhiễu!).</p>
+        </div>
+
+        <div class="quick-check" data-qid="w15-q1" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Khi tăng bậc đa thức từ $d=1$ lên $d=12$, hành vi đặc trưng của Train RMSE và Validation RMSE lần lượt là gì?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Cả hai cùng tăng đều.</button>
+            <button class="qc-opt">Train RMSE giảm dần về 0, còn Validation RMSE giảm rồi vọt tăng tạo hình chữ U.</button>
+            <button class="qc-opt">Validation RMSE luôn nhỏ hơn Train RMSE.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Đáy của chữ U trên tập Validation là điểm cân bằng vàng giữa Bias và Variance.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Quy trình Train / k-fold CV / Test cuối &amp; Rò rỉ Dữ liệu</h2>
+        </div>
+
+        <p>Muốn ước lượng trung thực hiệu năng trên dữ liệu tương lai, ta chia dữ liệu thành 3 vai trò tách biệt: <strong>Train</strong> (học tham số), <strong>Validation / k-fold CV</strong> (chọn bậc, chọn biến, chọn ngưỡng $t$) và <strong>Test cuối</strong> (niêm phong, chỉ mở đúng 1 lần sau cùng).</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 2</span> Mô phỏng 5-fold Cross-Validation</span>
+            <button class="btn btn-sm btn-primary" id="cv-next">Chuyển Fold tiếp theo →</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-cv" width="760" height="200"></canvas>
+          </div>
+          <p class="lab-caption" id="cv-desc">Đang chạy <strong>Fold 1 / 5</strong>: 4 phần màu xanh dùng để huấn luyện, 1 phần màu đỏ dùng để chấm điểm ngoài mẫu. Lặp đủ 5 lần rồi lấy trung bình $\text{RMSE}_{\text{CV}}$.</p>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Bẫy Rò rỉ Dữ liệu (Data Leakage)</div>
+          Nếu bạn chuẩn hóa z-score (tính trung bình/độ lệch chuẩn), chọn biến, hoặc chọn ngưỡng $t$ trên <strong>toàn bộ dữ liệu trước khi chia Train/Test</strong>, thông tin của tập Test đã bị lọt vào quá trình học — làm điểm số báo cáo cao giả tạo!
+        </div>
+
+        <div class="quick-check" data-qid="w15-q2" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Tập dữ liệu <strong>Test cuối</strong> nên được dùng để làm gì?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Thử liên tục nhiều siêu tham số rồi chọn cấu hình có điểm Test cao nhất.</button>
+            <button class="qc-opt">Ghép thêm vào tập Train để giảm phương sai.</button>
+            <button class="qc-opt">Chỉ mở đúng 1 lần sau khi đã chốt xong mô hình và ngưỡng phân loại bằng Validation/CV.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Nếu bạn chỉnh mô hình dựa trên Test thì Test đã biến thành Validation, không còn đại diện khách quan nữa.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Hồi quy Logistic, Hàm Sigmoid &amp; Diễn giải Odds</h2>
+        </div>
+
+        <div class="anatomy-box" id="anat-logit">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác (di chuột hoặc bấm vào từng cụm)
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="p" data-color="purple" data-label="p̂ (Xác suất dự đoán)" data-meaning="Hàm Sigmoid luôn ép mọi giá trị đầu vào thực η vào khoảng (0, 1) để biểu diễn xác suất hợp lệ.">$\hat{p} = \frac{1}{1 + e^{-\eta}}$</span>
+            <span class="anat-op">,&nbsp;</span>
+            <span class="anat-term" data-key="eta" data-color="blue" data-label="η (Log-odds)" data-meaning="Tổ hợp tuyến tính $\eta = b_0 + b_1 x = \ln(\text{odds})$. Khi $\eta = 0$, ta có $\text{odds} = 1$ và $\hat{p} = 0{,}5$.">$\eta = b_0 + b_1 x$</span>
+            <span class="anat-op">,&nbsp;</span>
+            <span class="anat-term" data-key="odds" data-color="green" data-label="Tỷ số chênh (Odds)" data-meaning="$\text{odds} = \frac{\hat{p}}{1-\hat{p}} = e^{\eta}$. Mỗi khi $x$ tăng 1 đơn vị, odds được <strong>nhân</strong> thêm đúng $e^{b_1}$ lần!">$\text{odds} = e^{\eta}$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Từ xác suất đến Hàm Sigmoid &amp; Odds $e^{b_1}$</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1 — Biến đổi log-odds (logit):</strong> Xác suất $p \in (0,1)$ bị chặn hai đầu nên không thể gán thẳng bằng đường thẳng $b_0 + b_1 x \in (-\infty, +\infty)$. Ta chuyển sang <em>tỷ số chênh</em> $\text{odds} = \frac{p}{1-p} \in (0, +\infty)$ rồi lấy logarit tự nhiên:
+              $$\ln\!\left(\frac{p}{1-p}\right) = b_0 + b_1 x = \eta.$$
+            </div>
+            <div class="step-content">
+              <strong>Bước 2 — Giải ngược ra hàm Sigmoid:</strong> Lấy mũ $e^{(\cdot)}$ hai vế để được $\frac{p}{1-p} = e^{\eta}$, suy ra $p = (1-p)e^{\eta} \Rightarrow p(1 + e^{\eta}) = e^{\eta}$:
+              $$\hat{p} = \frac{e^{\eta}}{1 + e^{\eta}} = \frac{1}{1 + e^{-\eta}}.$$
+              Đường cong hình chữ S này luôn nằm chặt trong $(0, 1)$ và đạt đúng $\hat{p} = 0{,}5$ khi $\eta = 0$.
+            </div>
+            <div class="step-content">
+              <strong>Bước 3 — Vì sao tăng $x$ lên 1 đơn vị thì Odds <em>nhân</em> $e^{b_1}$?</strong>
+              $$\frac{\text{odds}(x+1)}{\text{odds}(x)} = \frac{e^{b_0 + b_1(x+1)}}{e^{b_0 + b_1 x}} = e^{b_1}.$$
+              Nếu tăng $x$ thêm $k$ đơn vị (như PS15 Bài 9: $b_1 = 0{,}25, k = 2$), odds được nhân lên $e^{k \cdot b_1} = e^{0{,}50} \approx \mathbf{1{,}6487}$ lần.
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 3</span> Đường cong Sigmoid &amp; Hệ số nhân Odds $e^{b_1}$</span>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="lg-b0">$b_0$:</label>
+              <input type="range" id="lg-b0" min="-8" max="2" step="0.2" value="-4.0">
+              <span class="control-val" id="lg-b0-val">-4,0</span>
+            </div>
+            <div class="control-group">
+              <label for="lg-b1">$b_1$:</label>
+              <input type="range" id="lg-b1" min="-0.6" max="0.8" step="0.02" value="0.08">
+              <span class="control-val" id="lg-b1-val">+0,08</span>
+            </div>
+            <div class="control-group">
+              <label for="lg-x">$x$:</label>
+              <input type="range" id="lg-x" min="0" max="100" step="1" value="60">
+              <span class="control-val" id="lg-x-val">60</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-logit" width="760" height="240"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Log-odds $\eta$</div><div class="stat-value" id="lg-eta">—</div></div>
+            <div class="stat-box"><div class="stat-label">Odds $e^\eta$</div><div class="stat-value" id="lg-odds">—</div></div>
+            <div class="stat-box"><div class="stat-label">Xác suất $\hat{p}(x)$</div><div class="stat-value" id="lg-p" style="color:var(--accent-3);">—</div></div>
+            <div class="stat-box"><div class="stat-label">$\Delta x = +1 \implies$ Odds $\times$</div><div class="stat-value" id="lg-or" style="color:var(--accent);">—</div></div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w15-q3" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Trong mô hình logistic có hệ số góc $b_1 = 0{,}25$ (PS15 Bài 9), khi biến $x$ tăng thêm <strong>2 đơn vị</strong> (giữ các biến khác cố định), odds sẽ thay đổi thế nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Nhân lên $e^{2 \times 0{,}25} = e^{0{,}50} \approx 1{,}6487$ lần (tăng theo cấp số nhân).</button>
+            <button class="qc-opt">Cộng thêm $0{,}50$ vào xác suất $\hat{p}$.</button>
+            <button class="qc-opt">Nhân đôi $e^{0{,}25}$.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Tác động của logistic là tác động <em>nhân</em> lên odds: tăng $k$ đơn vị nhân odds với $e^{k \cdot b_1}$.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Ngưỡng $t$, Ma trận Nhầm lẫn, $F_1$ &amp; Tối ưu Chi phí</h2>
+        </div>
+
+        <p>Trên dữ liệu mất cân bằng lớp (chỉ $5\%$ giao dịch gian lận), một mô hình “đoán toàn bộ là hợp lệ” vẫn đạt <strong>Accuracy = 95%</strong> nhưng <strong>Recall = 0%</strong> (bỏ lọt 100% gian lận!). Hãy kéo ngưỡng cắt $t \in [0, 1]$ bên dưới để phá vỡ nghịch lý Accuracy và tìm ngưỡng tối thiểu hóa chi phí $C = c_{\text{FN}}\cdot\text{FN} + c_{\text{FP}}\cdot\text{FP}$.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 4</span> Kéo ngưỡng $t$ trên 200 giao dịch (10 gian lận = 5%)</span>
+            <button class="btn btn-sm btn-primary" id="th-opt">🎯 Nhảy tới ngưỡng tối ưu chi phí</button>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="th-t">Ngưỡng cắt $t$:</label>
+              <input type="range" id="th-t" min="0.05" max="0.95" step="0.01" value="0.50">
+              <span class="control-val" id="th-t-val">0,50</span>
+            </div>
+            <div class="control-group">
+              <label for="th-cfn">Chi phí $c_{\text{FN}}$:</label>
+              <input type="range" id="th-cfn" min="1" max="30" step="1" value="10">
+              <span class="control-val" id="th-cfn-val">10</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-th" width="760" height="240"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Accuracy</div><div class="stat-value" id="th-acc">—</div></div>
+            <div class="stat-box"><div class="stat-label">Precision</div><div class="stat-value" id="th-prec">—</div></div>
+            <div class="stat-box"><div class="stat-label">Recall</div><div class="stat-value" id="th-rec" style="color:var(--accent-3);">—</div></div>
+            <div class="stat-box"><div class="stat-label">$F_1$ / Tổng chi phí</div><div class="stat-value" id="th-f1cost" style="font-size:0.9rem;">—</div></div>
+          </div>
+          <p class="lab-caption" id="th-cm-text">TP=—, FP=—, FN=—, TN=— (với $c_{\text{FP}} = 1$).</p>
+        </div>
+
+        <div class="quick-check" data-qid="w15-q4" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Trong phát hiện gian lận ngân hàng (PS15 Bài 12), vì bỏ sót giao dịch gian lận (FN) đắt hơn nhiều so với cảnh báo nhầm (FP), ta nên ưu tiên chỉ số nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Accuracy cao nhất.</button>
+            <button class="qc-opt">Recall cao (thường bằng cách hạ ngưỡng cắt $t$ xuống dưới $0{,}5$).</button>
+            <button class="qc-opt">Tăng ngưỡng cắt $t$ lên $0{,}95$.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Hạ ngưỡng $t$ giúp bắt được nhiều ca dương thật hơn (giảm FN, tăng Recall) dù chấp nhận thêm một ít FP.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Biểu đồ Hiệu chuẩn Xác suất (Calibration Plot)</h2>
+        </div>
+
+        <p>Một mô hình phân loại tốt không chỉ xếp hạng đúng mà còn cần <strong>xác suất trung thực</strong>: trong nhóm các ca được mô hình dự đoán $\hat{p} \approx 70\%$, thực tế có đúng khoảng $70\%$ thuộc lớp 1 hay không? Đường lý tưởng chính là đường chéo $y = x$.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 5</span> So sánh 3 kiểu Calibration ($y=x$)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-active" id="cal-good">Hiệu chuẩn tốt</button>
+              <button class="btn btn-sm" id="cal-over">Quá tự tin (S-curve)</button>
+              <button class="btn btn-sm" id="cal-bias">Chệch dự đoán thấp</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-cal" width="760" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w15-q5" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Trên dữ liệu có 30 ca gian lận và 970 ca bình thường (PS15 Bài 11), mô hình ngây thơ đoán 100% là bình thường. Kết quả nào sau đây đúng?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Accuracy = 97% và Recall = 97%.</button>
+            <button class="qc-opt">Accuracy = 3% và Precision = 100%.</button>
+            <button class="qc-opt">Accuracy = 97% giả tạo nhưng Recall = 0% (hoàn toàn vô dụng!).</button>
+          </div>
+          <div class="qc-feedback">Đúng! Đó chính là <strong>nghịch lý Accuracy</strong> trên dữ liệu mất cân bằng lớp.</div>
+        </div>
+
+        <div class="quick-check" data-qid="w15-q6" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 6</div>
+          <div class="qc-q">Mô hình M có $(\text{Prec}=0{,}90, \text{Rec}=0{,}50)$ và mô hình N có $(\text{Prec}=0{,}70, \text{Rec}=0{,}75)$ (PS15 Bài 14). Mô hình nào có điểm $F_1$ cao hơn?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Mô hình N ($F_1 \approx 0{,}7241 &gt; 0{,}6429$) vì trung bình điều hòa phạt sự mất cân xứng giữa Prec và Rec.</button>
+            <button class="qc-opt">Mô hình M vì có Precision rất cao.</button>
+            <button class="qc-opt">Hai mô hình có $F_1$ bằng nhau.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! $F_1 = \frac{2PR}{P+R}$ luôn kéo mạnh về phía con số nhỏ hơn giữa Precision và Recall.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 6 ===================== -->
+      <section class="lesson-section" id="s6">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2>Luyện tập Problem Set 15 (Tự chấm &amp; Gợi ý 3 tầng)</h2>
+        </div>
+
+        <article class="problem-card" data-pid="w15-p1" data-answer="0.3742" data-tol="0.003" data-display-ans="0,3742">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS15 Bài 2b (RMSE kiểm tra)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trên 5 điểm kiểm tra, các phần dư $e_i = y_i - \hat{y}_i$ lần lượt là $\{+0{,}4, -0{,}4, -0{,}3, +0{,}5, -0{,}2\}$. Tính <strong>RMSE</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.3742">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Bình phương từng phần dư, cộng lại rồi chia cho $n=5$ để lấy MSE, sau đó khai căn.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{MSE} = \frac{0{,}70}{5} = 0{,}14$; $\text{RMSE} = \sqrt{\text{MSE}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\text{RMSE} = \sqrt{0{,}14} \approx \mathbf{0{,}3742}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w15-p2" data-answer="0.55" data-tol="0.005" data-display-ans="0,55">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS15 Bài 3a (5-fold CV)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Một mô hình chạy kiểm định chéo 5-fold thu được RMSE từng fold là $[0{,}52;\; 0{,}61;\; 0{,}48;\; 0{,}55;\; 0{,}59]$. Tính $\text{RMSE}_{\text{CV}}$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.55">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Lấy trung bình cộng của 5 giá trị RMSE.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{RMSE}_{\text{CV}} = \frac{1}{5}\sum_{k=1}^{5}\text{RMSE}_k$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{0{,}52 + 0{,}61 + 0{,}48 + 0{,}55 + 0{,}59}{5} = \frac{2{,}75}{5} = \mathbf{0{,}55}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w15-p3" data-answer="0.69" data-tol="0.005" data-is-prob="true" data-display-ans="0,6900">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS15 Bài 5c (Hàm Sigmoid)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Cho mô hình logistic có $\text{log-odds} = -4{,}0 + 0{,}08x$. Tính xác suất dự đoán $\hat{p}$ tại $x = 60$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.69">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Trước hết tính $\eta = -4 + 0{,}08(60) = 0{,}80$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\hat{p} = \frac{1}{1 + e^{-0{,}80}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{1}{1 + 0{,}4493} \approx \mathbf{0{,}6900}$ ($69\%$).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w15-p4" data-answer="1.6487" data-tol="0.005" data-display-ans="1,6487">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS15 Bài 6a (Hệ số nhân Odds)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Hệ số hồi quy logistic của biến <code>nhiet_do</code> là $b = 0{,}50$. Khi nhiệt độ tăng 1 đơn vị (giữ các biến khác cố định), odds được nhân lên bao nhiêu lần ($e^{0{,}50}$)?</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 1.6487">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Áp dụng hàm mũ tự nhiên $e^b$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{Odds Ratio} = e^{0{,}50} = \sqrt{e}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$e^{0{,}50} \approx \mathbf{1{,}6487}$ (odds tăng $+64{,}87\%$).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w15-p5" data-answer="0.8421" data-tol="0.003" data-display-ans="0,8421 (16/19)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS15 Bài 10c (Điểm $F_1$)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Ma trận nhầm lẫn ($n=100$) có $\text{TP}=40, \text{TN}=45, \text{FP}=5, \text{FN}=10$. Tính điểm điều hòa <strong>$F_1$</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.8421 hoặc 16/19">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Hoặc dùng công thức rút gọn: $F_1 = \frac{2\text{TP}}{2\text{TP} + \text{FP} + \text{FN}}$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$P = 40/45 = 8/9$, $R = 40/50 = 0{,}80$; $F_1 = \frac{2PR}{P+R}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{2(40)}{80 + 5 + 10} = \frac{80}{95} = \frac{16}{19} \approx \mathbf{0{,}8421}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w15-p6" data-answer="0.7241" data-tol="0.003" data-display-ans="0,7241 (21/29)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS15 Bài 14a (So sánh $F_1$)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Mô hình N có $\text{Precision} = 0{,}70$ và $\text{Recall} = 0{,}75$. Tính điểm $F_1$ của mô hình N.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.7241 hoặc 21/29">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Trung bình điều hòa luôn nằm giữa $0{,}70$ và $0{,}75$, hơi nghiêng về $0{,}70$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$F_1 = 2 \cdot \frac{0{,}70 \times 0{,}75}{0{,}70 + 0{,}75}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{1{,}05}{1{,}45} = \frac{21}{29} \approx \mathbf{0{,}7241}$.</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w14_danh_gia_du_doan.html">← Trước: Tuần 14 — Đánh giá &amp; Cải thiện Dự đoán</a></div>
+        <div><a href="formula_guide.html">Tổng kết: Cây chọn công thức 14 tuần →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: Overfitting Polynomial (Simple Ridge Fit) ---------- */
+      let ovTrain = [], ovVal = [];
+      const trueFn = x => Math.sin(x * Math.PI * 1.15) + 0.15 * x;
+      function genOVData() {
+        ovTrain = []; ovVal = [];
+        for (let i = 0; i < 15; i++) {
+          const x = -1 + (i / 14) * 2;
+          ovTrain.push({ x, y: trueFn(x) + X.randNormal() * 0.25 });
+        }
+        for (let i = 0; i < 14; i++) {
+          const x = -0.95 + (i / 13) * 1.9;
+          ovVal.push({ x, y: trueFn(x) + X.randNormal() * 0.25 });
+        }
+        drawOV();
+      }
+      function solvePoly(pts, deg) {
+        const m = deg + 1;
+        const A = Array.from({ length: m }, () => new Array(m).fill(0));
+        const b = new Array(m).fill(0);
+        pts.forEach(p => {
+          const xs = [1];
+          for (let j = 1; j < m; j++) xs.push(xs[j - 1] * p.x);
+          for (let i = 0; i < m; i++) {
+            b[i] += xs[i] * p.y;
+            for (let j = 0; j < m; j++) A[i][j] += xs[i] * xs[j];
+          }
+        });
+        for (let i = 0; i < m; i++) A[i][i] += 1e-9;
+        // Gaussian elimination
+        for (let i = 0; i < m; i++) {
+          let piv = i;
+          for (let r = i + 1; r < m; r++) if (Math.abs(A[r][i]) > Math.abs(A[piv][i])) piv = r;
+          [A[i], A[piv]] = [A[piv], A[i]]; [b[i], b[piv]] = [b[piv], b[i]];
+          const div = A[i][i] || 1e-9;
+          for (let r = i + 1; r < m; r++) {
+            const f = A[r][i] / div;
+            for (let c = i; c < m; c++) A[r][c] -= f * A[i][c];
+            b[r] -= f * b[i];
+          }
+        }
+        const coef = new Array(m).fill(0);
+        for (let i = m - 1; i >= 0; i--) {
+          let s = b[i];
+          for (let j = i + 1; j < m; j++) s -= A[i][j] * coef[j];
+          coef[i] = s / (A[i][i] || 1e-9);
+        }
+        return coef;
+      }
+      function evalPoly(coef, x) {
+        let s = 0, xp = 1;
+        for (let i = 0; i < coef.length; i++) { s += coef[i] * xp; xp *= x; }
+        return s;
+      }
+      function rmse(pts, coef) {
+        let s = 0;
+        pts.forEach(p => { const e = p.y - evalPoly(coef, p.x); s += e * e; });
+        return Math.sqrt(s / pts.length);
+      }
+      function drawOV() {
+        const deg = parseInt(document.getElementById("ov-deg").value, 10);
+        document.getElementById("ov-deg-val").textContent = String(deg);
+        const coef = solvePoly(ovTrain, deg);
+        const trE = rmse(ovTrain, coef), vaE = rmse(ovVal, coef);
+        document.getElementById("ov-train").textContent = X.formatVN(trE, 3);
+        document.getElementById("ov-val").textContent = X.formatVN(vaE, 3);
+        document.getElementById("ov-gap").textContent = X.formatVN(vaE - trE, 3);
+        const st = document.getElementById("ov-state");
+        if (deg <= 2) { st.textContent = "Thiếu khớp (Bias cao)"; st.style.color = "#b7791f"; }
+        else if (deg <= 5) { st.textContent = "Cân bằng tốt (đáy chữ U)"; st.style.color = X.cssVar("--accent-3", "#2d7a59"); }
+        else { st.textContent = "Quá khớp! (Variance cao)"; st.style.color = X.cssVar("--accent-2", "#c84b31"); }
+
+        const c = document.getElementById("canvas-ov");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 260);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 44, r: 24, t: 22, b: 30 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = x => pad.l + pw * ((x + 1.05) / 2.1);
+        const yOf = y => pad.t + ph * (1 - (Math.max(-2.2, Math.min(2.2, y)) + 2.2) / 4.4);
+
+        // True curve dashed
+        ctx.strokeStyle = X.cssVar("--accent-3", "#2d7a59"); ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const x = -1 + (i / 100) * 2;
+          if (i === 0) ctx.moveTo(xOf(x), yOf(trueFn(x))); else ctx.lineTo(xOf(x), yOf(trueFn(x)));
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Fitted curve
+        ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31"); ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const x = -1 + (i / 140) * 2;
+          if (i === 0) ctx.moveTo(xOf(x), yOf(evalPoly(coef, x))); else ctx.lineTo(xOf(x), yOf(evalPoly(coef, x)));
+        }
+        ctx.stroke();
+
+        // Points
+        ctx.fillStyle = X.cssVar("--accent", "#1d5b79");
+        ovTrain.forEach(p => { ctx.beginPath(); ctx.arc(xOf(p.x), yOf(p.y), 4.2, 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = "#b7791f";
+        ovVal.forEach(p => { ctx.beginPath(); ctx.arc(xOf(p.x), yOf(p.y), 3.2, 0, Math.PI * 2); ctx.fill(); });
+      }
+
+      /* ---------- LAB 2: 5-fold CV Animator ---------- */
+      let cvFold = 0;
+      function drawCV() {
+        const c = document.getElementById("canvas-cv");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 200);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 80, r: 24, t: 20, b: 22 };
+        const pw = w - pad.l - pad.r, rh = 24, gap = 8;
+        const fw = pw / 5;
+        for (let f = 0; f < 5; f++) {
+          const y = pad.t + f * (rh + gap);
+          ctx.fillStyle = f === cvFold ? X.cssVar("--text-primary", "#222") : X.cssVar("--text-muted", "#888");
+          ctx.font = (f === cvFold ? "bold " : "") + "12px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText("Lần " + (f + 1), pad.l - 12, y + rh / 2 + 4);
+          for (let k = 0; k < 5; k++) {
+            const isVal = (k === f);
+            ctx.fillStyle = isVal
+              ? (f === cvFold ? "rgba(200,75,49,0.88)" : "rgba(200,75,49,0.32)")
+              : (f === cvFold ? "rgba(29,91,121,0.82)" : "rgba(29,91,121,0.22)");
+            ctx.fillRect(pad.l + k * fw + 2, y, fw - 4, rh);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+            if (f === cvFold) ctx.fillText(isVal ? "VAL" : "Train", pad.l + k * fw + fw / 2, y + rh / 2 + 4);
+          }
+        }
+        document.getElementById("cv-desc").innerHTML =
+          "Đang chạy <strong>Fold " + (cvFold + 1) + " / 5</strong>: 4 phần màu xanh dùng để huấn luyện, 1 phần màu đỏ dùng để chấm điểm ngoài mẫu. Lặp đủ 5 lần rồi lấy trung bình $\\text{RMSE}_{\\text{CV}}$.";
+        X.renderMath(document.getElementById("cv-desc"));
+      }
+
+      /* ---------- LAB 3: Logistic Sigmoid & Odds ---------- */
+      function drawLogit() {
+        const b0 = parseFloat(document.getElementById("lg-b0").value);
+        const b1 = parseFloat(document.getElementById("lg-b1").value);
+        const xv = parseFloat(document.getElementById("lg-x").value);
+        document.getElementById("lg-b0-val").textContent = X.formatVN(b0, 1);
+        document.getElementById("lg-b1-val").textContent = (b1 >= 0 ? "+" : "") + X.formatVN(b1, 2);
+        document.getElementById("lg-x-val").textContent = String(xv);
+
+        const eta = b0 + b1 * xv;
+        const odds = Math.exp(Math.max(-20, Math.min(20, eta)));
+        const p = 1 / (1 + Math.exp(-eta));
+        document.getElementById("lg-eta").textContent = (eta >= 0 ? "+" : "") + X.formatVN(eta, 2);
+        document.getElementById("lg-odds").textContent = X.formatVN(odds, 3);
+        document.getElementById("lg-p").textContent = X.formatVN(p, 4);
+        document.getElementById("lg-or").textContent = X.formatVN(Math.exp(b1), 4);
+
+        const c = document.getElementById("canvas-logit");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 240);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 48, r: 24, t: 20, b: 34 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = x => pad.l + pw * (x / 100);
+        const yOf = pv => pad.t + ph * (1 - pv);
+
+        [0, 0.5, 1].forEach(pv => {
+          ctx.strokeStyle = pv === 0.5 ? "rgba(150,150,150,0.6)" : X.cssVar("--border", "#e5e7eb");
+          if (pv === 0.5) ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(pv)); ctx.lineTo(pad.l + pw, yOf(pv)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "right";
+          ctx.fillText(X.formatVN(pv, 1), pad.l - 8, yOf(pv) + 4);
+        });
+
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const pv = 1 / (1 + Math.exp(-(b0 + b1 * i)));
+          if (i === 0) ctx.moveTo(xOf(i), yOf(pv)); else ctx.lineTo(xOf(i), yOf(pv));
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.beginPath(); ctx.arc(xOf(xv), yOf(p), 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 12px monospace"; ctx.textAlign = "left";
+        ctx.fillText("p̂(" + xv + ") = " + X.formatVN(p, 3), Math.min(xOf(xv) + 10, w - 135), Math.max(yOf(p) - 8, pad.t + 14));
+      }
+
+      /* ---------- LAB 4: Threshold, Confusion Matrix & Cost ---------- */
+      // 200 synthetic items: 190 neg, 10 pos (5% imbalanced)
+      const thData = [];
+      (function () {
+        for (let i = 0; i < 190; i++) {
+          const s = Math.max(0.01, Math.min(0.95, 0.20 + Math.abs(Math.sin(i * 1.73)) * 0.42 + (i % 7 === 0 ? 0.12 : 0)));
+          thData.push({ y: 0, p: Math.min(0.92, s * 0.65) });
+        }
+        [0.18, 0.28, 0.36, 0.44, 0.52, 0.61, 0.70, 0.78, 0.85, 0.91].forEach(p => thData.push({ y: 1, p }));
+      })();
+      function metricsAt(t, cfn) {
+        let tp = 0, fp = 0, fn = 0, tn = 0;
+        thData.forEach(d => {
+          const pred = d.p >= t ? 1 : 0;
+          if (d.y === 1 && pred === 1) tp++;
+          else if (d.y === 0 && pred === 1) fp++;
+          else if (d.y === 1 && pred === 0) fn++;
+          else tn++;
+        });
+        const acc = (tp + tn) / thData.length;
+        const prec = (tp + fp) > 0 ? tp / (tp + fp) : 0;
+        const rec = (tp + fn) > 0 ? tp / (tp + fn) : 0;
+        const f1 = (prec + rec) > 0 ? (2 * prec * rec) / (prec + rec) : 0;
+        const cost = cfn * fn + 1 * fp;
+        return { tp, fp, fn, tn, acc, prec, rec, f1, cost };
+      }
+      function drawTH() {
+        const t = parseFloat(document.getElementById("th-t").value);
+        const cfn = parseInt(document.getElementById("th-cfn").value, 10);
+        document.getElementById("th-t-val").textContent = X.formatVN(t, 2);
+        document.getElementById("th-cfn-val").textContent = String(cfn);
+        const m = metricsAt(t, cfn);
+        document.getElementById("th-acc").textContent = X.formatVN(m.acc * 100, 1) + "%";
+        document.getElementById("th-prec").textContent = X.formatVN(m.prec * 100, 1) + "%";
+        document.getElementById("th-rec").textContent = X.formatVN(m.rec * 100, 1) + "%";
+        document.getElementById("th-f1cost").textContent = X.formatVN(m.f1, 2) + " / " + m.cost;
+        document.getElementById("th-cm-text").textContent = "TP=" + m.tp + ", FP=" + m.fp + ", FN=" + m.fn + ", TN=" + m.tn + " (với chi phí c_FP = 1).";
+
+        const c = document.getElementById("canvas-th");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 240);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 50, r: 24, t: 22, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = tv => pad.l + pw * ((tv - 0.05) / 0.90);
+        const maxCost = cfn * 10 + 190;
+        const yCost = v => pad.t + ph * (1 - v / maxCost);
+        const yProb = v => pad.t + ph * (1 - v);
+
+        // Plot Recall & F1 curves
+        ctx.strokeStyle = X.cssVar("--accent-3", "#2d7a59"); ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const tv = 0.05 + i * 0.01;
+          const mv = metricsAt(tv, cfn);
+          if (i === 0) ctx.moveTo(xOf(tv), yProb(mv.rec)); else ctx.lineTo(xOf(tv), yProb(mv.rec));
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const tv = 0.05 + i * 0.01;
+          const mv = metricsAt(tv, cfn);
+          if (i === 0) ctx.moveTo(xOf(tv), yProb(mv.prec)); else ctx.lineTo(xOf(tv), yProb(mv.prec));
+        }
+        ctx.stroke();
+
+        // Plot cost normalized
+        ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31"); ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const tv = 0.05 + i * 0.01;
+          const mv = metricsAt(tv, cfn);
+          if (i === 0) ctx.moveTo(xOf(tv), yCost(mv.cost)); else ctx.lineTo(xOf(tv), yCost(mv.cost));
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Current threshold bar
+        ctx.strokeStyle = X.cssVar("--text-primary", "#222"); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(xOf(t), pad.t); ctx.lineTo(xOf(t), pad.t + ph); ctx.stroke();
+        ctx.fillStyle = X.cssVar("--text-primary", "#222"); ctx.font = "bold 10.5px monospace";
+        ctx.textAlign = t > 0.8 ? "right" : "left";
+        ctx.fillText("t=" + X.formatVN(t, 2), xOf(t) + (t > 0.8 ? -5 : 5), pad.t + ph - 6);
+
+        ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left";
+        ctx.fillStyle = X.cssVar("--accent-3", "#2d7a59"); ctx.fillText("— Recall", pad.l + 8, pad.t + 14);
+        ctx.fillStyle = X.cssVar("--accent", "#1d5b79"); ctx.fillText("— Precision", pad.l + 84, pad.t + 14);
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31"); ctx.fillText("··· Chi phí", pad.l + 172, pad.t + 14);
+        ctx.textAlign = "center"; ctx.fillStyle = X.cssVar("--text-secondary", "#555");
+        ctx.fillText("Ngưỡng cắt t (0,05 → 0,95)", pad.l + pw / 2, h - 10);
+      }
+
+      /* ---------- LAB 5: Calibration Plot ---------- */
+      let calMode = "good";
+      function drawCal() {
+        const c = document.getElementById("canvas-cal");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 220);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 64, r: 40, t: 22, b: 36 };
+        const size = Math.min(w - pad.l - pad.r, h - pad.t - pad.b);
+        const ox = (w - size) / 2, oy = pad.t;
+        const xOf = v => ox + size * v;
+        const yOf = v => oy + size * (1 - v);
+
+        ctx.strokeStyle = X.cssVar("--border", "#ddd"); ctx.strokeRect(ox, oy, size, size);
+        // Diagonal ideal line
+        ctx.strokeStyle = X.cssVar("--accent-3", "#2d7a59"); ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(xOf(0), yOf(0)); ctx.lineTo(xOf(1), yOf(1)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        const xs = [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 0.95];
+        const ys = calMode === "good"
+          ? [0.12, 0.23, 0.42, 0.53, 0.72, 0.84, 0.93]
+          : calMode === "over"
+            ? [0.24, 0.34, 0.44, 0.51, 0.57, 0.68, 0.76]
+            : [0.28, 0.42, 0.56, 0.70, 0.82, 0.93, 0.98];
+
+        ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31"); ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        xs.forEach((x, i) => { if (i === 0) ctx.moveTo(xOf(x), yOf(ys[i])); else ctx.lineTo(xOf(x), yOf(ys[i])); });
+        ctx.stroke();
+        xs.forEach((x, i) => {
+          ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+          ctx.beginPath(); ctx.arc(xOf(x), yOf(ys[i]), 5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = X.cssVar("--text-secondary", "#555"); ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Xác suất dự đoán trung bình p̂", ox + size / 2, h - 10);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-logit");
+
+        document.getElementById("ov-deg").addEventListener("input", drawOV);
+        document.getElementById("ov-reseed").addEventListener("click", genOVData);
+        genOVData();
+
+        document.getElementById("cv-next").addEventListener("click", () => { cvFold = (cvFold + 1) % 5; drawCV(); });
+        drawCV();
+
+        ["lg-b0", "lg-b1", "lg-x"].forEach(id => document.getElementById(id).addEventListener("input", drawLogit));
+        drawLogit();
+
+        ["th-t", "th-cfn"].forEach(id => document.getElementById(id).addEventListener("input", drawTH));
+        document.getElementById("th-opt").addEventListener("click", () => {
+          const cfn = parseInt(document.getElementById("th-cfn").value, 10);
+          let bestT = 0.5, bestC = Infinity;
+          for (let tv = 0.05; tv <= 0.95; tv += 0.01) {
+            const c = metricsAt(tv, cfn).cost;
+            if (c < bestC) { bestC = c; bestT = tv; }
+          }
+          document.getElementById("th-t").value = bestT.toFixed(2);
+          drawTH();
+        });
+        drawTH();
+
+        const cBtns = [["cal-good","good"],["cal-over","over"],["cal-bias","bias"]];
+        cBtns.forEach(([id, m]) => {
+          document.getElementById(id).addEventListener("click", function () {
+            calMode = m;
+            cBtns.forEach(([bid]) => document.getElementById(bid).classList.toggle("btn-active", bid === id));
+            drawCal();
+          });
+        });
+        drawCal();
+
+        X.onRedraw(() => { drawOV(); drawCV(); drawLogit(); drawTH(); drawCal(); });
+      });
+    })();
+  </script>
+</body>
+</html>

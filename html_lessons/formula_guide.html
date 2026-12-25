@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sổ tay &amp; 3 Cây Quyết định Công thức — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Sổ tay &amp; 3 Cây Quyết định Công thức</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Cổng 14 tuần</a>
+      <a class="btn btn-sm" href="w05_xac_suat.html">W05</a>
+      <a class="btn btn-sm" href="w07_ky_vong_clt.html">W07</a>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <main class="layout-full">
+    <section class="hero" style="margin-bottom:24px;">
+      <span class="eyebrow">Số hóa từ MAT1052_TongHopCongThuc.pdf</span>
+      <h1>Sổ tay &amp; 3 Cây Quyết định Công thức</h1>
+      <p class="hero-lead">
+        Bấm chọn đặc điểm bài toán từng bước để dẫn thẳng tới <strong>công thức đúng</strong>, điều kiện áp dụng, cảnh báo bẫy và bài giảng tương ứng — hoặc tra cứu tức thì toàn bộ 10 nhóm công thức từ W01 đến W15 bên dưới.
+      </p>
+    </section>
+
+    <section class="lesson-section" style="margin-bottom:36px;">
+      <div class="section-header">
+        <span class="section-num">PHẦN 1</span>
+        <h2>3 Cây Quyết định Tương tác</h2>
+      </div>
+
+      <div class="tree-tabs" id="tree-tabs">
+        <button class="btn btn-active" data-tree="tree1">Cây 1 · Tóm tắt &amp; Phân phối (W01–W07)</button>
+        <button class="btn" data-tree="tree2">Cây 2 · Khoảng tin cậy &amp; Kiểm định (W09–W11)</button>
+        <button class="btn" data-tree="tree3">Cây 3 · Nhân quả, Dự đoán &amp; Phân loại (W12–W15)</button>
+      </div>
+
+      <div class="wizard-card" id="wizard-card"></div>
+    </section>
+
+    <section class="lesson-section">
+      <div class="section-header">
+        <span class="section-num">PHẦN 2</span>
+        <h2>Kho Tra cứu &amp; Lọc Nhanh (W01–W15)</h2>
+      </div>
+
+      <div class="lab-controls" style="justify-content:space-between;gap:12px;">
+        <input type="search" id="formula-search" class="search-input" style="flex:1 1 300px;min-width:min(100%, 260px);max-width:520px;" placeholder="Tìm tên, điều kiện, bẫy (vd: Bayes, CLT, VIF, W05)...">
+        <div class="control-group">
+          <label for="group-filter">Nhóm:</label>
+          <select id="group-filter">
+            <option value="all">Tất cả 10 nhóm</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="week-filter">Tuần:</label>
+          <select id="week-filter">
+            <option value="all">Mọi tuần</option>
+          </select>
+        </div>
+        <span id="formula-count" style="font-size:0.84rem;color:var(--text-muted);font-weight:600;"></span>
+      </div>
+
+      <div class="formula-grid" id="formula-grid"></div>
+    </section>
+
+    <footer class="site-footer">
+      <div>Nguồn chuẩn: <code>pdf_tong_hop/MAT1052_TongHopCongThuc.pdf</code> · Không cần Internet.</div>
+      <div><a href="index.html">← Quay về Cổng lộ trình 14 tuần</a></div>
+    </footer>
+  </main>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const data = window.MAT1052_DATA;
+      const esc = window.XSTK.escapeHtml;
+      let activeTreeKey = "tree1";
+      let history = [];
+
+      function renderWizard() {
+        const tree = data.decisionTrees[activeTreeKey];
+        const card = document.getElementById("wizard-card");
+        const curKey = history.length ? history[history.length - 1].node : tree.start;
+        const node = tree.nodes[curKey];
+
+        const crumbsHtml =
+          '<div class="wizard-breadcrumb">' +
+            '<strong>' + esc(tree.title) + '</strong>' +
+            history.map(h => '<span>→</span><span class="wizard-crumb-chip">' + esc(h.label) + '</span>').join("") +
+          '</div>';
+
+        const navHtml =
+          '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">' +
+            (history.length ? '<button class="btn btn-sm" id="wiz-back">← Quay lại bước trước</button>' : '') +
+            (history.length ? '<button class="btn btn-sm btn-ghost" id="wiz-reset">↺ Chọn lại từ đầu</button>' : '') +
+          '</div>';
+
+        if (node.result) {
+          const firstWeekMatch = String(node.week || "").match(/W\d{2}/);
+          const resolvedWeek = firstWeekMatch ? firstWeekMatch[0] : "";
+          const resolvedLink = node.link || (data.weekLinks && data.weekLinks[resolvedWeek]) || "";
+          const linkHtml = resolvedLink
+            ? '<a class="btn btn-primary btn-sm" href="' + esc(resolvedLink) + '">Mở bài giảng ' + esc(resolvedWeek || node.week) + ' →</a>'
+            : '<span class="status-pill planned">Bài giảng ' + esc(node.week) + ' dự kiến triển khai</span>';
+          card.innerHTML =
+            crumbsHtml +
+            '<div class="wizard-result">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+                '<span class="week-tag" style="background:var(--bg-surface);color:var(--accent-3);">ĐÍCH ĐẾN · ' + esc(node.week) + '</span>' +
+                linkHtml +
+              '</div>' +
+              '<h3 style="margin:0 0 8px;font-size:1.2rem;">' + esc(node.name) + '</h3>' +
+              '<div class="formula-math-box" style="background:var(--bg-surface);">$$' + esc(node.latex) + '$$</div>' +
+              '<p style="margin:8px 0;font-size:0.92rem;"><strong>Điều kiện &amp; áp dụng:</strong> ' + esc(node.condition) + '</p>' +
+              '<div class="formula-trap"><strong>⚠ Cảnh báo bẫy:</strong> ' + esc(node.trap) + '</div>' +
+            '</div>' +
+            navHtml;
+        } else {
+          const optsHtml = node.options.map((opt, idx) =>
+            '<button class="wizard-opt" data-opt="' + idx + '">' +
+              '<strong>' + esc(opt.label) + '</strong>' +
+              '<span>' + esc(opt.desc) + '</span>' +
+            '</button>'
+          ).join("");
+          card.innerHTML =
+            crumbsHtml +
+            '<p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:8px;">' + esc(tree.subtitle) + '</p>' +
+            '<h3 class="wizard-question">' + esc(node.q) + '</h3>' +
+            '<div class="wizard-options">' + optsHtml + '</div>' +
+            navHtml;
+
+          card.querySelectorAll(".wizard-opt").forEach(btn => {
+            btn.addEventListener("click", function () {
+              const opt = node.options[parseInt(btn.dataset.opt, 10)];
+              history.push({ label: opt.label, node: opt.next });
+              renderWizard();
+            });
+          });
+        }
+
+        const backBtn = document.getElementById("wiz-back");
+        const resetBtn = document.getElementById("wiz-reset");
+        if (backBtn) backBtn.addEventListener("click", () => { history.pop(); renderWizard(); });
+        if (resetBtn) resetBtn.addEventListener("click", () => { history = []; renderWizard(); });
+        window.XSTK.renderMath(card);
+      }
+
+      function initTreeTabs() {
+        document.querySelectorAll("#tree-tabs .btn").forEach(btn => {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll("#tree-tabs .btn").forEach(b => b.classList.remove("btn-active"));
+            btn.classList.add("btn-active");
+            activeTreeKey = btn.dataset.tree;
+            history = [];
+            renderWizard();
+          });
+        });
+        renderWizard();
+      }
+
+      function initFormulaGrid() {
+        const groupSel = document.getElementById("group-filter");
+        const weekSel = document.getElementById("week-filter");
+        const searchEl = document.getElementById("formula-search");
+        const grid = document.getElementById("formula-grid");
+        const countEl = document.getElementById("formula-count");
+
+        const groups = Array.from(new Set(data.formulas.map(f => f.groupName)));
+        groups.forEach(g => {
+          const o = document.createElement("option");
+          o.value = g; o.textContent = g;
+          groupSel.appendChild(o);
+        });
+
+        const weeks = Array.from(new Set(data.formulas.map(f => f.week))).sort();
+        weeks.forEach(w => {
+          const o = document.createElement("option");
+          o.value = w; o.textContent = w;
+          weekSel.appendChild(o);
+        });
+
+        function render() {
+          const q = searchEl.value.trim().toLowerCase();
+          const g = groupSel.value;
+          const w = weekSel.value;
+
+          const items = data.formulas.filter(f => {
+            if (g !== "all" && f.groupName !== g) return false;
+            if (w !== "all" && f.week !== w) return false;
+            if (q && !(f.name + " " + f.meaning + " " + f.condition + " " + f.trap + " " + f.week + " " + f.groupName).toLowerCase().includes(q)) {
+              return false;
+            }
+            return true;
+          });
+
+          countEl.textContent = "Hiển thị " + items.length + " / " + data.formulas.length + " công thức";
+          if (!items.length) {
+            grid.innerHTML = '<p style="color:var(--text-muted);">Không có công thức phù hợp bộ lọc.</p>';
+            return;
+          }
+
+          grid.innerHTML = items.map(f =>
+            '<article class="formula-card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+                '<h4>' + esc(f.name) + '</h4>' +
+                '<span class="week-tag">' + esc(f.week) + '</span>' +
+              '</div>' +
+              '<div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">' + esc(f.groupName) + '</div>' +
+              '<div class="formula-math-box">$$' + esc(f.latex) + '$$</div>' +
+              '<div class="formula-meta">' +
+                '<div><strong>Ý nghĩa:</strong> ' + esc(f.meaning) + '</div>' +
+                '<div style="margin-top:3px;"><strong>Áp dụng:</strong> ' + esc(f.condition) + '</div>' +
+              '</div>' +
+              '<div class="formula-trap"><strong>⚠ Bẫy:</strong> ' + esc(f.trap) + '</div>' +
+              (f.link ? '<div style="margin-top:10px;"><a class="btn btn-sm" href="' + esc(f.link) + '">Học tương tác tại ' + esc(f.week) + ' →</a></div>' : '') +
+            '</article>'
+          ).join("");
+          window.XSTK.renderMath(grid);
+        }
+
+        searchEl.addEventListener("input", render);
+        groupSel.addEventListener("change", render);
+        weekSel.addEventListener("change", render);
+        render();
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        initTreeTabs();
+        initFormulaGrid();
+      });
+    })();
+  </script>
+</body>
+</html>

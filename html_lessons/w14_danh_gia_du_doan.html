@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuần 14: Đánh giá &amp; Cải thiện Dự đoán Hồi quy — UET.MAT1052</title>
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-week="W14">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-sm mobile-toc-btn" id="mobile-toc-btn">☰ Mục lục</button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">ℙ</span>
+        <span>UET.MAT1052</span>
+      </a>
+      <span class="topbar-crumb">/ Tuần 14 · Đánh giá &amp; Cải thiện Dự đoán</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-sm" href="index.html">← Lộ trình</a>
+      <a class="btn btn-sm" href="formula_guide.html">🌳 Cây công thức</a>
+      <button class="btn btn-sm" data-open-drawer>📐 Công thức</button>
+      <button class="btn btn-sm" id="theme-toggle-btn">🌙 Tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" id="page-toc">
+      <div class="toc-title">Nội dung Tuần 14</div>
+      <ul class="toc-list">
+        <li><a href="#s1">1. Gradient Descent &amp; MSE</a></li>
+        <li><a href="#s2">2. Đòn bẩy &amp; Cook's D</a></li>
+        <li><a href="#s3">3. Đa cộng tuyến &amp; VIF</a></li>
+        <li><a href="#s4">4. Biến giả, Tương tác &amp; $R^2_{\text{adj}}$</a></li>
+        <li><a href="#s5">5. Luyện tập PS14 (6 bài)</a></li>
+      </ul>
+      <div class="toc-progress-box">
+        <div class="toc-progress-label">
+          <span>Tiến độ Tuần 14</span>
+          <span id="toc-progress-text">0 / 12 (0%)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="toc-progress-fill"></div></div>
+      </div>
+    </aside>
+
+    <main class="article">
+      <header class="hero">
+        <span class="eyebrow">Tuần 14 · Khối 5: Dự đoán &amp; Phân loại</span>
+        <h1>Đánh giá &amp; Cải thiện Dự đoán Hồi quy</h1>
+        <p class="hero-lead">
+          Khớp được đường hồi quy mới chỉ là điểm khởi đầu. Hiểu cách <strong>Gradient Descent</strong> dò đáy lòng chảo MSE, kéo thả điểm ngoại lai để thấy sức mạnh <strong>Đòn bẩy (Leverage)</strong> và <strong>Cook's D</strong>, chứng kiến <strong>VIF</strong> bùng nổ khi đa cộng tuyến, và dùng $R^2_{\text{adj}}$ để chọn mô hình gọn gàng.
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">📚 Bám sát: W14 + PS14 + MAT1052</span>
+          <span class="meta-chip">🧪 4 Phòng thí nghiệm tương tác</span>
+          <span class="meta-chip">✓ 6 Kiểm tra trực giác + 6 Bài tập tự chấm</span>
+        </div>
+      </header>
+
+      <!-- ===================== SECTION 1 ===================== -->
+      <section class="lesson-section" id="s1">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <h2>Gradient Descent trên Lòng chảo MSE</h2>
+        </div>
+
+        <div class="lead-question">
+          <strong>Câu hỏi mở đầu:</strong> Khi không giải công thức đóng cho hệ số $b$, máy tính tìm đáy của hàm mất mát $\text{MSE}(b) = (b - b^*)^2 + 1$ bằng cách nào — và chuyện gì xảy ra nếu ta đặt bước nhảy $\alpha$ quá lớn?
+        </div>
+
+        <figure class="figure-card">
+          <img src="../figures/W14_book_48.png" alt="Minh họa đánh giá mô hình hồi quy và chẩn đoán phần dư">
+          <figcaption>Minh họa đánh giá chất lượng khớp mô hình hồi quy, phân tích phần dư và các điểm ảnh hưởng lớn. (Nguồn: <code>figures/W14_book_48.png</code>)</figcaption>
+        </figure>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 1</span> Gradient Descent: $b_{t+1} = b_t - \alpha \nabla L(b_t)$</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" id="gd-step">Bước +1</button>
+              <button class="btn btn-sm" id="gd-run">Chạy 15 bước</button>
+              <button class="btn btn-sm" id="gd-reset">↺ Đặt lại</button>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="gd-alpha">Tốc độ học $\alpha$:</label>
+              <input type="range" id="gd-alpha" min="0.05" max="1.15" step="0.05" value="0.20">
+              <span class="control-val" id="gd-alpha-val">0,20</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-gd" width="760" height="250"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Số bước $t$</div><div class="stat-value" id="gd-t">0</div></div>
+            <div class="stat-box"><div class="stat-label">Vị trí $b_t$ (đáy $b^*=3$)</div><div class="stat-value" id="gd-b">-2,00</div></div>
+            <div class="stat-box"><div class="stat-label">Hàm mất mát MSE</div><div class="stat-value" id="gd-loss">26,00</div></div>
+            <div class="stat-box"><div class="stat-label">Trạng thái</div><div class="stat-value" id="gd-state" style="font-size:0.86rem;">Sẵn sàng</div></div>
+          </div>
+          <p class="lab-caption">Thử kéo $\alpha = 0{,}20$ (hội tụ mượt), $\alpha = 0{,}85$ (dao động tắt dần qua lại đáy), rồi $\alpha = 1{,}05$ (bùng nổ phân kỳ ra ngoài!).</p>
+        </div>
+
+        <div class="quick-check" data-qid="w14-q1" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 1</div>
+          <div class="qc-q">Với hàm parabol $L(b) = (b - 3)^2 + 1$ (đạo hàm $2(b-3)$), chuyện gì xảy ra nếu ta đặt tốc độ học $\alpha = 1{,}05 &gt; 1$?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Hội tụ nhanh nhất về $b^* = 3$.</button>
+            <button class="qc-opt">Đứng yên tại điểm xuất phát.</button>
+            <button class="qc-opt">Nhảy vượt qua đáy và xa dần vô cùng (phân kỳ).</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Sai số nhân lên với hệ số $|1 - 2\alpha| = 1{,}10 &gt; 1$ sau mỗi bước nên dao động ngày càng phình to.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 2 ===================== -->
+      <section class="lesson-section" id="s2">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <h2>Chẩn đoán Phần dư: Kéo thả Điểm Đòn bẩy &amp; Cook's D</h2>
+        </div>
+
+        <p>Một điểm dữ liệu có thể kéo nghiêng cả đường hồi quy chỉ vì nó nằm xa tâm theo trục $x$ (<strong>đòn bẩy cao</strong> $h_{ii}$). Nhưng một điểm vừa có $h_{ii}$ cao vừa nằm lệch xa đường hồi quy (phần dư $e_i$ lớn) sẽ có <strong>Cook's $D$</strong> khổng lồ và thực sự <em>phá hỏng</em> mô hình.</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 2</span> Kéo thả điểm màu đỏ để xem đường hồi quy nghiêng!</span>
+            <button class="btn btn-sm" id="lev-reset">↺ Đặt lại điểm đỏ</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-lev" width="760" height="280" style="cursor:grab;touch-action:none;"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Đòn bẩy $h_{ii}$ (điểm đỏ)</div><div class="stat-value" id="lev-h">—</div></div>
+            <div class="stat-box"><div class="stat-label">Phần dư $e_i$</div><div class="stat-value" id="lev-e">—</div></div>
+            <div class="stat-box"><div class="stat-label">Cook's $D$ (ngưỡng $&gt;1$)</div><div class="stat-value" id="lev-d" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Độ dốc $b_1$ (không/có điểm đỏ)</div><div class="stat-value" id="lev-slope">—</div></div>
+          </div>
+          <p class="lab-caption">Kéo điểm đỏ <strong>theo phương ngang</strong> (xa tâm) để tăng Leverage $h_{ii}$; kéo <strong>lệch lên/xuống</strong> khỏi đường nét đứt (OLS gốc) để làm Cook's $D$ bùng nổ!</p>
+        </div>
+
+        <div class="quick-check" data-qid="w14-q2" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 2</div>
+          <div class="qc-q">Khi nào một quan sát có <strong>đòn bẩy cao ($h_{ii}$ lớn)</strong> nhưng vẫn có <strong>Cook's $D$ nhỏ</strong>?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Khi nó nằm đúng tại giá trị trung bình $(\bar{x}, \bar{y})$.</button>
+            <button class="qc-opt">Khi nó nằm xa $\bar{x}$ nhưng vẫn nằm sát ngay trên đường hồi quy của các điểm còn lại (phần dư $e_i \approx 0$).</button>
+            <button class="qc-opt">Điều đó không bao giờ xảy ra.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Ảnh hưởng lớn (Cook's $D$ lớn) đòi hỏi cả hai: vừa có đòn bẩy cao, vừa có phần dư lớn.</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3 ===================== -->
+      <section class="lesson-section" id="s3">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <h2>Đa cộng tuyến &amp; Nhân tử Phóng đại Phương sai (VIF)</h2>
+        </div>
+
+        <div class="anatomy-box" id="anat-vif">
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:8px;">
+            Giải phẫu công thức tương tác (di chuột hoặc bấm vào từng cụm)
+          </div>
+          <div class="anatomy-formula">
+            <span class="anat-term" data-key="vif" data-color="purple" data-label="VIF_j" data-meaning="Nhân tử phóng đại phương sai của ước lượng hệ số $b_j$. Ngưỡng > 5 cảnh báo đa cộng tuyến đáng kể; > 10 là nghiêm trọng.">$\text{VIF}_j$</span>
+            <span class="anat-op">=</span>
+            <span class="anat-term" data-key="frac" data-color="blue" data-label="1 / (1 − R_j²)" data-meaning="Khi $R_j^2$ (mức độ giải thích biến $x_j$ bởi các biến giải thích còn lại) tiến tới 1, mẫu số tiến về 0 khiến VIF bùng nổ lên vô cùng!">$\frac{1}{1 - R_j^2}$</span>
+            <span class="anat-op">,&nbsp;</span>
+            <span class="anat-term" data-key="se" data-color="red" data-label="Hệ quả lên SE(b_j)" data-meaning="Sai số chuẩn của hệ số góc $b_j$ bị thổi phồng đúng $\sqrt{\text{VIF}_j}$ lần, khiến kiểm định $t$ mất lực và dấu hệ số dễ đảo bất thường.">$\text{SE}(b_j) \propto \sqrt{\text{VIF}_j}$</span>
+          </div>
+          <div class="anat-explain"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 3</span> Kéo tương quan $r_{12}$ từ $0 \to 0{,}99$ xem VIF bùng nổ</span>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="vif-r">Tương quan $r_{12}$ giữa $x_1$ và $x_2$:</label>
+              <input type="range" id="vif-r" min="0" max="0.99" step="0.01" value="0.70">
+              <span class="control-val" id="vif-r-val">0,70</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-vif" width="760" height="230"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">$R_1^2 = r_{12}^2$</div><div class="stat-value" id="vif-r2">0,49</div></div>
+            <div class="stat-box"><div class="stat-label">$\text{VIF}_1$</div><div class="stat-value" id="vif-val" style="color:var(--accent-2);">1,96</div></div>
+            <div class="stat-box"><div class="stat-label">Hệ số phóng đại $\text{SE}(b_1)$</div><div class="stat-value" id="vif-se">1,40×</div></div>
+            <div class="stat-box"><div class="stat-label">Chẩn đoán</div><div class="stat-value" id="vif-status" style="font-size:0.86rem;">An toàn</div></div>
+          </div>
+        </div>
+
+        <div class="trap-box">
+          <div class="trap-title">⚠ Hiểu lầm kinh điển về đa cộng tuyến</div>
+          Đa cộng tuyến <strong>KHÔNG</strong> làm chệch giá trị dự đoán $\hat{y}$ trong miền dữ liệu huấn luyện! Điều nó phá hủy là <strong>độ tin cậy khi diễn giải từng hệ số $b_j$ riêng lẻ</strong> (làm $\text{SE}(b_j)$ phình to và $p$-value trở nên không ổn định).
+        </div>
+
+        <div class="quick-check" data-qid="w14-q3" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 3</div>
+          <div class="qc-q">Nếu hồi quy $x_3$ theo các biến giải thích còn lại thu được $R_3^2 = 0{,}90$, thì $\text{VIF}_3$ bằng bao nhiêu và $\text{SE}(b_3)$ phình lên mấy lần?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$\text{VIF}_3 = 10{,}0$ và $\text{SE}$ nhân lên $\sqrt{10} \approx 3{,}16$ lần.</button>
+            <button class="qc-opt">$\text{VIF}_3 = 1{,}11$ và $\text{SE}$ nhân lên $1{,}05$ lần.</button>
+            <button class="qc-opt">$\text{VIF}_3 = 90$ và $\text{SE}$ nhân lên $90$ lần.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! $\text{VIF}_3 = \frac{1}{1 - 0{,}90} = 10{,}0$ (vượt ngưỡng cảnh báo nghiêm trọng 5).</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4 ===================== -->
+      <section class="lesson-section" id="s4">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2>Biến giả, Số hạng Tương tác ($x\cdot D$) &amp; Chọn mô hình với $R^2_{\text{adj}}$</h2>
+        </div>
+
+        <p>Biến giả cộng tính $\hat{y} = b_0 + b_1 x + b_2 D$ tạo ra hai đường thẳng <strong>song song</strong> (chỉ lệch hệ số chặn $b_2$). Khi thêm số hạng tương tác $b_3(x \cdot D)$, hai nhóm được phép có <strong>hai độ dốc khác nhau</strong> ($b_1$ vs $b_1 + b_3$).</p>
+
+        <div class="lab-card">
+          <div class="lab-header">
+            <span class="lab-title"><span class="lab-badge">Phòng thí nghiệm 4</span> Tương tác ($x\cdot D$) khác độ dốc vs Cộng tính song song</span>
+          </div>
+          <div class="lab-controls">
+            <div class="control-group">
+              <label for="int-b2">Chênh hệ số chặn $b_2$:</label>
+              <input type="range" id="int-b2" min="-20" max="20" step="2" value="6">
+              <span class="control-val" id="int-b2-val">+6</span>
+            </div>
+            <div class="control-group">
+              <label for="int-b3">Tương tác lệch dốc $b_3$:</label>
+              <input type="range" id="int-b3" min="-3" max="3" step="0.5" value="1.5">
+              <span class="control-val" id="int-b3-val">+1,5</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-int" width="760" height="240"></canvas>
+          </div>
+          <div class="lab-stats">
+            <div class="stat-box"><div class="stat-label">Đường $D=0$</div><div class="stat-value" style="font-size:0.86rem;">$20 + 4{,}0x$</div></div>
+            <div class="stat-box"><div class="stat-label">Đường $D=1$</div><div class="stat-value" style="font-size:0.86rem;" id="int-eq1">—</div></div>
+            <div class="stat-box"><div class="stat-label">Dự đoán tại $x=10, D=1$</div><div class="stat-value" id="int-pred10" style="color:var(--accent-2);">—</div></div>
+            <div class="stat-box"><div class="stat-label">Dạng hình học</div><div class="stat-value" id="int-shape" style="font-size:0.86rem;">Khác độ dốc</div></div>
+          </div>
+        </div>
+
+        <div class="stepper" data-stepper>
+          <div class="stepper-controls">
+            <strong style="font-size:0.9rem;">Dẫn xuất từng bước — Vì sao phải dùng $R^2_{\text{adj}}$ thay vì $R^2$ thô?</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span data-step-counter style="font-size:0.8rem;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" data-step-prev>← Trước</button>
+              <button class="btn btn-sm" data-step-next>Tiếp →</button>
+            </div>
+          </div>
+          <div class="stepper-dots" style="margin-bottom:10px;"></div>
+          <div class="stepper-body">
+            <div class="step-content">
+              <strong>Bước 1 — Điểm mù của $R^2$ thô:</strong> $R^2 = 1 - \frac{\text{RSS}}{\text{TSS}}$. Mỗi lần thêm một biến mới (kể cả biến rác hoàn toàn ngẫu nhiên), RSS không bao giờ tăng nên $R^2$ <em>luôn tăng hoặc giữ nguyên</em>!
+            </div>
+            <div class="step-content">
+              <strong>Bước 2 — Phạt theo số biến $p$:</strong> $R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - p - 1}$. Khi thêm biến vô ích, mẫu số $(n - p - 1)$ giảm mạnh hơn phần giảm bé xíu của RSS, làm $R^2_{\text{adj}}$ <em>tụt xuống</em>!
+            </div>
+            <div class="step-content">
+              <strong>Bước 3 — Kiểm chứng bằng PS14 Bài 12:</strong> Thêm $x_3$ giúp $R^2$ nhích $0{,}700 \to 0{,}702$, nhưng $R^2_{\text{adj}}$ tụt $0{,}6838 \to 0{,}6772 \implies$ <strong>KHÔNG nên thêm $x_3$</strong>!
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-check" data-qid="w14-q4" data-answer="2">
+          <div class="qc-label">Kiểm tra trực giác 4</div>
+          <div class="qc-q">Giữa các mô hình có số lượng biến giải thích $p$ khác nhau trên cùng tập dữ liệu, chỉ số nào KHÔNG nên dùng để chọn mô hình?</div>
+          <div class="qc-options">
+            <button class="qc-opt">$R^2$ hiệu chỉnh ($R^2_{\text{adj}}$).</button>
+            <button class="qc-opt">Sai số ngoài mẫu (Validation RMSE).</button>
+            <button class="qc-opt">$R^2$ thô trên tập huấn luyện.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! $R^2$ thô luôn ưu ái mô hình nhiều biến hơn bất kể biến mới có hữu ích thực sự hay không.</div>
+        </div>
+
+        <div class="quick-check" data-qid="w14-q5" data-answer="1">
+          <div class="qc-label">Kiểm tra trực giác 5</div>
+          <div class="qc-q">Cùng hệ số tương quan $r = 0{,}40$ (PS14 Bài 4), khi tăng cỡ mẫu $n$ từ $12$ lên $52$, thống kê kiểm định $T = \frac{r\sqrt{n-2}}{\sqrt{1-r^2}}$ thay đổi thế nào?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Giảm dần về 0.</button>
+            <button class="qc-opt">Tăng mạnh từ $1{,}380$ lên $3{,}086$ (từ không bác bỏ sang bác bỏ $H_0$).</button>
+            <button class="qc-opt">Giữ nguyên không đổi vì $r$ không đổi.</button>
+          </div>
+          <div class="qc-feedback">Chính xác! Cỡ mẫu lớn giúp cùng một mức tương quan yếu trở nên có ý nghĩa thống kê rất rõ rệt.</div>
+        </div>
+
+        <div class="quick-check" data-qid="w14-q6" data-answer="0">
+          <div class="qc-label">Kiểm tra trực giác 6</div>
+          <div class="qc-q">Khi chạy mô hình <code>weight ~ v + C(cover)</code> (PS14 Bài 16), hệ số của bìa mềm là $-210{,}0$. Ý nghĩa chính xác là gì?</div>
+          <div class="qc-options">
+            <button class="qc-opt">Ở cùng một thể tích $v$, sách bìa mềm nhẹ hơn sách bìa cứng trung bình khoảng $210{,}0$ g.</button>
+            <button class="qc-opt">Mọi cuốn sách bìa mềm đều nhẹ hơn mọi cuốn bìa cứng $210{,}0$ g.</button>
+            <button class="qc-opt">Thể tích tăng $1\text{ cm}^3$ làm sách nhẹ đi $210{,}0$ g.</button>
+          </div>
+          <div class="qc-feedback">Đúng rồi! Đó là chênh lệch có điều kiện “giữ nguyên thể tích $v$” giữa nhóm $D=1$ (bìa mềm) và nhóm tham chiếu $D=0$ (bìa cứng).</div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5 ===================== -->
+      <section class="lesson-section" id="s5">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <h2>Luyện tập Problem Set 14 (Tự chấm &amp; Gợi ý 3 tầng)</h2>
+        </div>
+
+        <article class="problem-card" data-pid="w14-p1" data-answer="3.358" data-tol="0.01" data-display-ans="3,358">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 1 · PS14 Bài 1a (Kiểm định $r$)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Với $n = 28$ quan sát và hệ số tương quan mẫu $r = 0{,}55$, tính thống kê kiểm định $T$ cho giả thuyết $H_0: \rho = 0$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 3.358">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Bậc tự do là $df = n - 2 = 26$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$T = \frac{r\sqrt{n-2}}{\sqrt{1 - r^2}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$T = \frac{0{,}55\sqrt{26}}{\sqrt{1 - 0{,}3025}} = \frac{2{,}8045}{0{,}8352} \approx \mathbf{3{,}358}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w14-p2" data-answer="1.4142" data-tol="0.005" data-display-ans="1,4142 (√2)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 2 · PS14 Bài 5b (RSE)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Mô hình hồi quy đơn ($p=1$) có $n = 32$ và $\text{RSS} = 60$. Tính sai số chuẩn phần dư <strong>RSE</strong>.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 1.4142">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Với hồi quy đơn, bậc tự do phần dư là $n - 2 = 30$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{RSE} = \sqrt{\frac{\text{RSS}}{n - 2}}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\text{RSE} = \sqrt{\frac{60}{30}} = \sqrt{2} \approx \mathbf{1{,}4142}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w14-p3" data-answer="6.25" data-tol="0.01" data-display-ans="6,25 (25/4)">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 3 · PS14 Bài 8a (VIF)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Nếu hồi quy biến $x_1$ theo các biến giải thích còn lại cho $R_1^2 = 0{,}84$, tính $\text{VIF}_1$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 6.25 hoặc 25/4">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Lấy nghịch đảo của phần biến thiên riêng $1 - R_1^2$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{VIF}_1 = \frac{1}{1 - R_1^2}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\frac{1}{1 - 0{,}84} = \frac{1}{0{,}16} = \mathbf{6{,}25} &gt; 5$ (cảnh báo đa cộng tuyến!).</div>
+        </article>
+
+        <article class="problem-card" data-pid="w14-p4" data-answer="10" data-tol="0.01" data-display-ans="10,0">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 4 · PS14 Bài 9a (VIF nghiêm trọng)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Trong mô hình 3 biến, biến $x_3$ có $R_3^2 = 0{,}90$. Tính $\text{VIF}_3$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 10">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Phần không giải thích được của $x_3$ chỉ còn $10\%$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\text{VIF}_3 = \frac{1}{1 - 0{,}90}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$\text{VIF}_3 = \frac{1}{0{,}10} = \mathbf{10{,}0}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w14-p5" data-answer="0.7714" data-tol="0.002" data-display-ans="0,7714">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 5 · PS14 Bài 10b ($R^2$ hiệu chỉnh)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Cho $n = 25, p = 3, \text{RSS} = 120, \text{TSS} = 600$ (suy ra $R^2 = 0{,}80$). Tính hệ số xác định hiệu chỉnh $R^2_{\text{adj}}$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 0.7714">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Bậc tự do phần dư là $n - p - 1 = 21$; bậc tự do tổng là $n - 1 = 24$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$R^2_{\text{adj}} = 1 - \frac{\text{RSS}/(n-p-1)}{\text{TSS}/(n-1)}$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$1 - \frac{120/21}{600/24} = 1 - \frac{5{,}7143}{25} = \mathbf{0{,}7714}$.</div>
+        </article>
+
+        <article class="problem-card" data-pid="w14-p6" data-answer="81" data-tol="0.01" data-display-ans="81">
+          <div class="problem-head">
+            <span class="problem-tag">Bài 6 · PS14 Bài 14b (Tương tác)</span>
+            <span class="problem-status"></span>
+          </div>
+          <p>Cho mô hình có tương tác $\hat{y} = 20 + 4{,}0x + 6{,}0D + 1{,}5(x \cdot D)$. Tính giá trị dự đoán $\hat{y}$ tại $x = 10$ và $D = 1$.</p>
+          <div class="problem-input-row">
+            <input class="ans-input" type="text" placeholder="vd: 81">
+            <button class="btn btn-primary btn-sm" data-check-ans>Kiểm tra</button>
+          </div>
+          <div class="ans-feedback"></div>
+          <div class="hints-row">
+            <button class="btn btn-sm" data-hint-tier="1">Gợi ý 1: Tư duy</button>
+            <button class="btn btn-sm" data-hint-tier="2">Gợi ý 2: Công thức</button>
+            <button class="btn btn-sm" data-hint-tier="3">Gợi ý 3: Lời giải</button>
+          </div>
+          <div class="hint-panel" data-tier="1">Khi $D = 1$, hệ số chặn cộng thêm $6$ và độ dốc cộng thêm $1{,}5$.</div>
+          <div class="hint-panel tier-2" data-tier="2">$\hat{y} = 26 + 5{,}5x$ tại $x = 10$.</div>
+          <div class="hint-panel tier-3" data-tier="3">$20 + 4(10) + 6(1) + 1{,}5(10) = \mathbf{81}$.</div>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <div><a href="w13_thiet_ke_thi_nghiem.html">← Trước: Tuần 13 — Thiết kế Thí nghiệm &amp; Quan sát</a></div>
+        <div><a href="w15_qua_khop_logistic.html">Tiếp theo: Tuần 15 — Quá khớp &amp; Hồi quy Logistic →</a></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="assets/katex/katex.min.js"></script>
+  <script src="assets/katex/contrib/auto-render.min.js"></script>
+  <script src="assets/formulas-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const X = window.XSTK;
+
+      /* ---------- LAB 1: Gradient Descent on MSE Bowl ---------- */
+      let gdHist = [-2.0];
+      const bStar = 3.0;
+      const lossFn = b => (b - bStar) * (b - bStar) + 1;
+      const gradFn = b => 2 * (b - bStar);
+
+      function stepGD() {
+        const alpha = parseFloat(document.getElementById("gd-alpha").value);
+        const cur = gdHist[gdHist.length - 1];
+        if (!Number.isFinite(cur) || Math.abs(cur) > 50) return;
+        const nxt = cur - alpha * gradFn(cur);
+        gdHist.push(nxt);
+        drawGD();
+      }
+      function drawGD() {
+        const alpha = parseFloat(document.getElementById("gd-alpha").value);
+        document.getElementById("gd-alpha-val").textContent = X.formatVN(alpha, 2);
+        const cur = gdHist[gdHist.length - 1];
+        const t = gdHist.length - 1;
+        document.getElementById("gd-t").textContent = String(t);
+        document.getElementById("gd-b").textContent = X.formatVN(cur, 2);
+        document.getElementById("gd-loss").textContent = X.formatVN(lossFn(cur), 2);
+        const st = document.getElementById("gd-state");
+        if (Math.abs(cur - bStar) < 0.05) { st.textContent = "Đã hội tụ đáy!"; st.style.color = X.cssVar("--accent-3", "#2d7a59"); }
+        else if (Math.abs(cur) > 12 || alpha > 1.0) { st.textContent = "Phân kỳ / Vọt ra!"; st.style.color = X.cssVar("--accent-2", "#c84b31"); }
+        else if (alpha > 0.5) { st.textContent = "Dao động quanh đáy"; st.style.color = "#b7791f"; }
+        else { st.textContent = "Đang tiến mượt về đáy"; st.style.color = X.cssVar("--accent", "#1d5b79"); }
+
+        const c = document.getElementById("canvas-gd");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 250);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 52, r: 24, t: 24, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const minB = -4, maxB = 10, maxL = 52;
+        const xOf = b => pad.l + pw * ((b - minB) / (maxB - minB));
+        const yOf = l => pad.t + ph * (1 - Math.min(l, maxL) / maxL);
+
+        // Curve
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const b = minB + (i / 140) * (maxB - minB);
+          const l = lossFn(b);
+          if (i === 0) ctx.moveTo(xOf(b), yOf(l)); else ctx.lineTo(xOf(b), yOf(l));
+        }
+        ctx.stroke();
+
+        // Optimum marker
+        ctx.fillStyle = X.cssVar("--accent-3", "#2d7a59");
+        ctx.beginPath(); ctx.arc(xOf(bStar), yOf(1), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "11px monospace"; ctx.textAlign = "center";
+        ctx.fillText("b* = 3", xOf(bStar), yOf(1) + 16);
+
+        // Trajectory
+        ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31"); ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        gdHist.forEach((b, i) => {
+          const x = Math.max(pad.l, Math.min(pad.l + pw, xOf(b)));
+          const y = yOf(lossFn(b));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        gdHist.forEach((b, i) => {
+          const x = Math.max(pad.l, Math.min(pad.l + pw, xOf(b)));
+          const y = yOf(lossFn(b));
+          ctx.fillStyle = i === gdHist.length - 1 ? X.cssVar("--accent-2", "#c84b31") : "rgba(200,75,49,0.55)";
+          ctx.beginPath(); ctx.arc(x, y, i === gdHist.length - 1 ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      /* ---------- LAB 2: Draggable Leverage & Cook's D ---------- */
+      const basePts = [
+        { x: 1.5, y: 2.8 }, { x: 2.0, y: 3.3 }, { x: 2.4, y: 3.6 }, { x: 2.9, y: 4.1 },
+        { x: 3.3, y: 4.4 }, { x: 3.8, y: 4.8 }, { x: 4.2, y: 5.3 }, { x: 4.7, y: 5.7 }, { x: 5.2, y: 6.1 }
+      ];
+      let dragPt = { x: 8.2, y: 8.6 };
+      let isDragging = false;
+
+      function fitOLS(pts) {
+        const n = pts.length;
+        const mx = pts.reduce((s, p) => s + p.x, 0) / n;
+        const my = pts.reduce((s, p) => s + p.y, 0) / n;
+        let sxx = 0, sxy = 0;
+        pts.forEach(p => { sxx += (p.x - mx) * (p.x - mx); sxy += (p.x - mx) * (p.y - my); });
+        const b1 = sxx > 0 ? sxy / sxx : 0;
+        const b0 = my - b1 * mx;
+        let rss = 0;
+        pts.forEach(p => { const e = p.y - (b0 + b1 * p.x); rss += e * e; });
+        const mse = n > 2 ? rss / (n - 2) : 1;
+        return { b0, b1, mx, sxx, mse, n };
+      }
+      function drawLev() {
+        const c = document.getElementById("canvas-lev");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 280);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 48, r: 24, t: 22, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = x => pad.l + pw * (x / 10);
+        const yOf = y => pad.t + ph * (1 - y / 12);
+
+        const fBase = fitOLS(basePts);
+        const allPts = basePts.concat([dragPt]);
+        const fAll = fitOLS(allPts);
+
+        const hii = 1 / fAll.n + ((dragPt.x - fAll.mx) * (dragPt.x - fAll.mx)) / Math.max(1e-6, fAll.sxx);
+        const ei = dragPt.y - (fAll.b0 + fAll.b1 * dragPt.x);
+        const cooksD = (ei * ei / (2 * Math.max(1e-6, fAll.mse))) * (hii / Math.pow(Math.max(1e-3, 1 - hii), 2));
+
+        document.getElementById("lev-h").textContent = X.formatVN(hii, 3);
+        document.getElementById("lev-e").textContent = (ei >= 0 ? "+" : "") + X.formatVN(ei, 2);
+        document.getElementById("lev-d").textContent = X.formatVN(cooksD, 2);
+        document.getElementById("lev-slope").textContent = X.formatVN(fBase.b1, 2) + " / " + X.formatVN(fAll.b1, 2);
+
+        // Grid
+        ctx.strokeStyle = X.cssVar("--border", "#e5e7eb"); ctx.lineWidth = 1;
+        for (let g = 0; g <= 10; g += 2) {
+          ctx.beginPath(); ctx.moveTo(xOf(g), pad.t); ctx.lineTo(xOf(g), pad.t + ph); ctx.stroke();
+        }
+        for (let g = 0; g <= 12; g += 3) {
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(g)); ctx.lineTo(pad.l + pw, yOf(g)); ctx.stroke();
+        }
+
+        // Base OLS dashed
+        ctx.strokeStyle = X.cssVar("--text-muted", "#888"); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(xOf(0), yOf(fBase.b0)); ctx.lineTo(xOf(10), yOf(fBase.b0 + fBase.b1 * 10)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // New OLS solid
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(xOf(0), yOf(fAll.b0)); ctx.lineTo(xOf(10), yOf(fAll.b0 + fAll.b1 * 10)); ctx.stroke();
+
+        // Residual vertical line for drag point
+        const yHat = fAll.b0 + fAll.b1 * dragPt.x;
+        ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31"); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(xOf(dragPt.x), yOf(dragPt.y)); ctx.lineTo(xOf(dragPt.x), yOf(yHat)); ctx.stroke();
+
+        // Base points
+        ctx.fillStyle = X.cssVar("--accent", "#1d5b79");
+        basePts.forEach(p => { ctx.beginPath(); ctx.arc(xOf(p.x), yOf(p.y), 4.5, 0, Math.PI * 2); ctx.fill(); });
+
+        // Draggable point
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.beginPath(); ctx.arc(xOf(dragPt.x), yOf(dragPt.y), 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      }
+
+      /* ---------- LAB 3: Multicollinearity & VIF ---------- */
+      function drawVIF() {
+        const r = parseFloat(document.getElementById("vif-r").value);
+        const r2 = r * r;
+        const vif = 1 / (1 - r2);
+        const seMult = Math.sqrt(vif);
+        document.getElementById("vif-r-val").textContent = X.formatVN(r, 2);
+        document.getElementById("vif-r2").textContent = X.formatVN(r2, 3);
+        document.getElementById("vif-val").textContent = X.formatVN(vif, 2);
+        document.getElementById("vif-se").textContent = X.formatVN(seMult, 2) + "×";
+        const st = document.getElementById("vif-status");
+        if (vif > 10) { st.textContent = "Nghiêm trọng!"; st.style.color = X.cssVar("--accent-2", "#c84b31"); }
+        else if (vif > 5) { st.textContent = "Cảnh báo (> 5)"; st.style.color = "#b7791f"; }
+        else { st.textContent = "An toàn"; st.style.color = X.cssVar("--accent-3", "#2d7a59"); }
+
+        const c = document.getElementById("canvas-vif");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 230);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 52, r: 24, t: 24, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const maxV = 25;
+        const xOf = rv => pad.l + pw * rv;
+        const yOf = v => pad.t + ph * (1 - Math.min(v, maxV) / maxV);
+
+        // Threshold lines 5 & 10
+        [5, 10].forEach(th => {
+          ctx.strokeStyle = th === 5 ? "rgba(183,121,31,0.5)" : "rgba(200,75,49,0.5)";
+          ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(th)); ctx.lineTo(pad.l + pw, yOf(th)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "10.5px monospace"; ctx.textAlign = "left";
+          ctx.fillText("VIF=" + th, pad.l + 6, yOf(th) - 4);
+        });
+
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 198; i++) {
+          const rv = i / 200;
+          const v = 1 / (1 - rv * rv);
+          if (i === 0) ctx.moveTo(xOf(rv), yOf(v)); else ctx.lineTo(xOf(rv), yOf(v));
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.beginPath(); ctx.arc(xOf(r), yOf(vif), 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = "center"; ctx.fillStyle = X.cssVar("--text-secondary", "#555");
+        ctx.fillText("Tương quan |r₁₂| giữa hai biến giải thích (0 → 0,99)", pad.l + pw / 2, h - 10);
+      }
+
+      /* ---------- LAB 4: Dummy & Interaction ---------- */
+      function drawInt() {
+        const b2 = parseFloat(document.getElementById("int-b2").value);
+        const b3 = parseFloat(document.getElementById("int-b3").value);
+        document.getElementById("int-b2-val").textContent = (b2 >= 0 ? "+" : "") + X.formatVN(b2, 0);
+        document.getElementById("int-b3-val").textContent = (b3 >= 0 ? "+" : "") + X.formatVN(b3, 1);
+        const i1 = 20 + b2, s1 = 4 + b3;
+        document.getElementById("int-eq1").textContent = X.formatVN(i1, 0) + (s1 >= 0 ? " + " : " − ") + X.formatVN(Math.abs(s1), 1) + "x";
+        document.getElementById("int-pred10").textContent = X.formatVN(i1 + s1 * 10, 1);
+        document.getElementById("int-shape").textContent = Math.abs(b3) < 0.01 ? "Song song (cộng tính)" : "Khác độ dốc (tương tác)";
+
+        const c = document.getElementById("canvas-int");
+        const { ctx, w, h } = X.setupCanvas(c, 760, 240);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { l: 50, r: 28, t: 24, b: 36 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const xOf = x => pad.l + pw * (x / 12);
+        const yOf = y => pad.t + ph * (1 - (y - 0) / 115);
+
+        ctx.strokeStyle = X.cssVar("--border", "#e5e7eb"); ctx.lineWidth = 1;
+        [0, 30, 60, 90].forEach(yv => {
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(yv)); ctx.lineTo(pad.l + pw, yOf(yv)); ctx.stroke();
+          ctx.fillStyle = X.cssVar("--text-muted", "#666"); ctx.font = "11px monospace"; ctx.textAlign = "right";
+          ctx.fillText(String(yv), pad.l - 8, yOf(yv) + 4);
+        });
+
+        // D=0
+        ctx.strokeStyle = X.cssVar("--accent", "#1d5b79"); ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(xOf(0), yOf(20)); ctx.lineTo(xOf(12), yOf(20 + 4 * 12)); ctx.stroke();
+        // D=1
+        ctx.strokeStyle = X.cssVar("--accent-2", "#c84b31"); ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(xOf(0), yOf(i1)); ctx.lineTo(xOf(12), yOf(i1 + s1 * 12)); ctx.stroke();
+
+        ctx.fillStyle = X.cssVar("--accent", "#1d5b79"); ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("— Nhóm D = 0", pad.l + 10, pad.t + 16);
+        ctx.fillStyle = X.cssVar("--accent-2", "#c84b31");
+        ctx.fillText("— Nhóm D = 1", pad.l + 120, pad.t + 16);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        X.initAnatomy("anat-vif");
+
+        document.getElementById("gd-step").addEventListener("click", stepGD);
+        document.getElementById("gd-run").addEventListener("click", () => { for (let i = 0; i < 15; i++) stepGD(); });
+        document.getElementById("gd-reset").addEventListener("click", () => { gdHist = [-2.0]; drawGD(); });
+        document.getElementById("gd-alpha").addEventListener("input", () => { gdHist = [-2.0]; drawGD(); });
+        drawGD();
+
+        // Dragging handlers for Lab 2
+        const levC = document.getElementById("canvas-lev");
+        function setDragFromEvent(e) {
+          const rect = levC.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          const px = clientX - rect.left, py = clientY - rect.top;
+          const pad = { l: 48, r: 24, t: 22, b: 36 };
+          const pw = rect.width - pad.l - pad.r, ph = rect.height - pad.t - pad.b;
+          dragPt.x = Math.max(0.2, Math.min(9.8, ((px - pad.l) / pw) * 10));
+          dragPt.y = Math.max(0.3, Math.min(11.7, (1 - (py - pad.t) / ph) * 12));
+          drawLev();
+        }
+        levC.addEventListener("mousedown", e => { isDragging = true; levC.style.cursor = "grabbing"; setDragFromEvent(e); });
+        window.addEventListener("mousemove", e => { if (isDragging) setDragFromEvent(e); });
+        window.addEventListener("mouseup", () => { isDragging = false; levC.style.cursor = "grab"; });
+        levC.addEventListener("touchstart", e => { isDragging = true; setDragFromEvent(e); }, { passive: true });
+        levC.addEventListener("touchmove", e => { if (isDragging) setDragFromEvent(e); }, { passive: true });
+        levC.addEventListener("touchend", () => { isDragging = false; });
+        document.getElementById("lev-reset").addEventListener("click", () => { dragPt = { x: 8.2, y: 8.6 }; drawLev(); });
+        drawLev();
+
+        document.getElementById("vif-r").addEventListener("input", drawVIF);
+        drawVIF();
+
+        ["int-b2", "int-b3"].forEach(id => document.getElementById(id).addEventListener("input", drawInt));
+        drawInt();
+
+        X.onRedraw(() => { drawGD(); drawLev(); drawVIF(); drawInt(); });
+      });
+    })();
+  </script>
+</body>
+</html>
